@@ -373,6 +373,7 @@ body.touch #ed-tip { display: none; }
   <div class="kroster" id="k-roster" hidden></div>
   <div class="kmenu" id="k-menu" hidden></div>
   <div class="hint" id="k-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> attack · <b>Q</b> piece move · <b>1–8 / Tab</b> switch · <b>O</b> order all · <b>M</b> map</div>
+  <div class="hint" id="pz-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> hold to pull a hooked crate or weight, tap to turn a mirror · <b>T</b> hint · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="hs-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>1</b> smoke · <b>2</b> decoy · <b>3</b> EMP · <b>4</b> zip hook · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="sv-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> yank a hooked monster · <b>Hold X, C×3</b> Grit Blast · weapons fire on their own · <b>Esc</b> pause</div>
   <div class="hint" id="d-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> or <b>Click</b> slash · <b>Q</b> sword power · <b>W</b> reel / yank · <b>Esc</b> pause</div>
@@ -413,6 +414,7 @@ body.touch #ed-tip { display: none; }
           <button class="mode" id="m-story"><i class="mi" aria-hidden="true">📖</i><b>Story Mode</b><small>The Fallen Spire. The whole story, in five chapters. Play solo or with a friend.</small></button>
           <button class="mode" id="m-dive"><i class="mi" aria-hidden="true">🤿</i><b>Treasure Dive</b><small>10 underwater caves. Grab treasure and get back up before your air runs out. Solo or co-op.</small></button>
           <button class="mode" id="m-heist"><i class="mi" aria-hidden="true">💰</i><b>Heist</b><small>Sneak through 8 guarded vaults. Dodge flashlights, lasers, cameras and dogs, grab the loot and the prize, and get out. Gadgets, stars and Ultra Tokens. Solo or co-op.</small></button>
+          <button class="mode" id="m-puz"><i class="mi" aria-hidden="true">🧩</i><b>Puzzle Chambers</b><small>12 physics puzzles: pull crates onto switches, swing weights, bounce lasers off mirrors, go through portals and flip gravity. Plus co-op chambers.</small></button>
           <button class="mode" id="m-bld"><i class="mi" aria-hidden="true">🧱</i><b>Level Builder</b><small>Build your own levels with blocks, rings, hazards and coins. Play them, share them with a code, or build together online.</small></button>
         </div>
       </div>
@@ -985,6 +987,33 @@ body.touch #ed-tip { display: none; }
     <div class="row"><button class="btn primary" id="b-hr2-next">Next vault</button><button class="btn" id="b-hr2-again">Try again</button><button class="btn" id="b-hr2-menu">Back to the vaults</button></div>
   </section>
 
+  <section class="panel wide" id="scr-puz" hidden>
+    <div class="head-row"><h2>Puzzle Chambers</h2><span class="note" id="pz-rec"></span></div>
+    <p>Get to the exit of each chamber. Your hook does more than swing here: hook a crate or a weight and <b>hold E</b> to pull it, and <b>tap E</b> near a mirror (or while hooked to it) to turn it. Doors open when their switches, buttons or light receivers are on. Stuck? Press <b>T</b> for a hint.</p>
+    <div id="pz-list" class="snodes"></div>
+    <div class="adm-sec">
+      <h3 style="color:var(--mint)">Co-op chambers</h3>
+      <p class="note" id="pz-coop-msg"></p>
+      <div id="pz-coop-box" hidden style="display:grid;gap:8px">
+        <div class="code-box"><div><div class="label">Co-op code</div><div class="code" id="pz-code"></div></div><button class="btn" id="b-pz-copy">Copy code</button></div>
+        <div class="team" id="pz-team"></div>
+        <div id="pz-clist" class="snodes"></div>
+      </div>
+      <div class="row"><button class="btn" id="b-pz-host">Host co-op</button></div>
+      <div class="join" id="pz-join"><label for="pz-code-in">Join a friend</label><input type="text" id="pz-code-in" maxlength="6" placeholder="Co-op code" autocomplete="off" spellcheck="false"><button class="btn" id="b-pz-join">Join</button></div>
+      <p class="err" id="pz-err" hidden></p>
+    </div>
+    <p class="note">Rewards: tokens for every new chamber, and an Ultra Token for each set of 4 chambers you finish (3 sets), plus one for all 3 co-op chambers.</p>
+    <button class="link" id="b-pz-back">Back to menu</button>
+  </section>
+
+  <section class="panel" id="scr-pzres" hidden>
+    <h2 id="pr3-title"></h2>
+    <p id="pr3-sub"></p>
+    <p class="note" id="pr3-msg"></p>
+    <div class="row"><button class="btn primary" id="b-pr3-next">Next chamber</button><button class="btn" id="b-pr3-again">Play again</button><button class="btn" id="b-pr3-menu">Back to the chambers</button></div>
+  </section>
+
   <section class="panel wide" id="scr-hr" hidden>
     <h2>Hook Racing</h2>
     <p>Race 3 laps around a looping track. Pass every gate in order: the next one glows green, and a checkered line marks the finish. Fly through orange boost rings, find the narrow shortcuts in the middle wall, and grab <b>?</b> boxes for items (press <kbd>E</kbd> to use one).</p>
@@ -1457,7 +1486,7 @@ const fmtClock = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 6
 
 // ---------- save (this device only) ----------
 const SAVE_KEY = 'hookspire.save.v1';
-const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null };
+const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
   if (s && typeof s === 'object') {
@@ -1501,6 +1530,7 @@ try {
     if (Array.isArray(s.look)) save.look = s.look.slice(0, 7);
     if (s.surv && typeof s.surv === 'object') save.surv = s.surv;
     if (s.heist && typeof s.heist === 'object') save.heist = s.heist;
+    if (s.puz && typeof s.puz === 'object') save.puz = s.puz;
     if (s.bldBest && typeof s.bldBest === 'object') save.bldBest = s.bldBest;
     if (Array.isArray(s.bldDone)) save.bldDone = s.bldDone.slice(0, 500);
     if (typeof s.last === 'string' && /^m-[a-z]+$/.test(s.last)) save.last = s.last;
@@ -1664,7 +1694,7 @@ function musicWant() {
   if (state === 'menu') return 'menu';
   if (mode === 'story') return story && story.L && story.L.goal === 'boss' ? 'boss' : 'story';
   if (mode === 'pvp') return 'pvp';
-  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') return 'world';
+  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') return 'world';
   return 'climb';
 }
 function musicTick() {
@@ -1862,11 +1892,12 @@ addEventListener('keydown', (e0) => {
     if (save.adm && !e.repeat && (e.code === 'KeyG' || e.code === 'KeyF')) admToggle(e.code === 'KeyG' ? 'god' : 'fly');
     if (e.code === 'Escape' && (kfMenuOpen() || (pvp && pvp.chess && pvp.chess.picking))) { kfCloseMenu(); pvp.chess.picking = null; }
     else if (e.code === 'Escape' || e.code === 'KeyP') pause();
-    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') {
+    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') {
       if (mode === 'pvp' && pvp && pvp.chess) chessKey(e);
       else if (mode === 'story') { if (e.code === 'KeyR' && !e.repeat && story && !story.done) storyRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'trial') { if (e.code === 'KeyR' && !e.repeat && trial) startTrial(trial.n); }
       else if (mode === 'surv') { if (e.code === 'KeyE' && !e.repeat) svYank(); }
+      else if (mode === 'puzzle') { if (e.code === 'KeyE' && !e.repeat) pzPress(); else if (e.code === 'KeyT' && !e.repeat && puz) banner('Hint', '', puz.D.hint); else if (e.code === 'KeyR' && !e.repeat && puz && !puz.done) { if (teamKind === 'puzzle' && !puzHost) banner('Restart', '', 'Only the host can restart a co-op chamber.'); else pzPick(puz.id); } }
       else if (mode === 'heist') { if (!e.repeat && /^Digit[1-4]$/.test(e.code)) hxUseGadget(+e.code.slice(5) - 1); else if (e.code === 'KeyR' && !e.repeat && heist && !heist.done) hxPick(heist.n); }
       else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); }
       else if (mode === 'dive') { if (e.code === 'KeyR' && !e.repeat && dive && !dive.done) { diveSurface(true); banner('Back to the boat', 'You dropped what you were carrying'); } else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
@@ -1934,7 +1965,7 @@ function rayCircle(ox, oy, ux, uy, cx, cy, r) {
 // ---------- rope wrapping: the rope bends around corners it swings into ----------
 function ropeCorners(x0, y0, x1, y1) {
   const out = [];
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') && hw) {
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') && hw) {
     const vx0 = Math.floor(x0 / TS), vx1 = Math.ceil(x1 / TS), vy0 = Math.floor(y0 / TS), vy1 = Math.ceil(y1 / TS);
     if ((vx1 - vx0 + 1) * (vy1 - vy0 + 1) > 1600) return out;
     for (let vy = vy0; vy <= vy1; vy++) for (let vx = vx0; vx <= vx1; vx++) {
@@ -1955,7 +1986,7 @@ function ropeBlocked(ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);
   if (d < 24) return false;
   const sx = ax + dx / d * 8, sy = ay + dy / d * 8; // skip the bit of rope right at the hook or corner
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') && hw) return !wLos(sx, sy, bx, by);
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') && hw) return !wLos(sx, sy, bx, by);
   return lineBlocked(sx, sy, bx, by, chunksBetween(Math.min(ay, by) - 60, Math.max(ay, by) + 60));
 }
 const triSide = (p, a, b) => (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
@@ -2239,7 +2270,7 @@ function burst(x, y, color, n, spd) {
 }
 let bannerTimer = 0;
 function banner(small, big, detail) {
-  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
+  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
   el.textContent = '';
   const s = document.createElement('small'); s.textContent = small;
   el.append(s, document.createTextNode(big));
@@ -2388,7 +2419,7 @@ function syncPeers(dt) {
     const age = Math.min(0.15, Math.max(0, (now - pe.updatedAt) / 1000));
     const vx = clamp(num(pr.vx) || 0, -MAXV, MAXV), vy = clamp(num(pr.vy) || 0, -MAXV, MAXV);
     let s = peerState.get(pe.peer);
-    const wb = teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist', WB = hw ? hw.wt * TS : WPX, HB = hw ? hw.ht * TS : HPX;
+    const wb = teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist' || teamKind === 'puzzle', WB = hw ? hw.wt * TS : WPX, HB = hw ? hw.ht * TS : HPX;
     const tx = clamp(x + vx * age, 0, wb ? WB : W), ty = clamp(y + vy * age, wb ? 0 : SUMMIT_Y - 800, wb ? HB : 10);
     if (!s) { s = { id: pe.peer, rx: tx, ry: ty, hist: [], bots: [], trailAcc: 0 }; peerState.set(pe.peer, s); }
     s.tx = tx; s.ty = ty; s.vx = vx; s.vy = vy;
@@ -2470,6 +2501,7 @@ function sendPresence(dt) {
   if (teamKind === 'build') bldPresence(pr);
   if (teamKind === 'surv') svPresence(pr);
   if (teamKind === 'heist') hxPresence(pr);
+  if (teamKind === 'puzzle') pzPresence(pr);
   if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story') pr.fx = (ab.active.invis > 0 ? 1 : 0) | (ab.active.shrink > 0 ? 2 : 0) | (ab.active.fly > 0 ? 4 : 0) | (ab.active.shield > 0 ? 8 : 0);
   if (teamKind === 'pvp') pvpPresence(pr);
   const kk = admKicks();
@@ -2574,7 +2606,7 @@ function followerCheck() {
 }
 
 // ---------- screens ----------
-const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
+const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
 let helpReturn = 'scr-menu', current = 'scr-menu';
 var menuReturn = null;
 function show(id) {
@@ -2666,7 +2698,7 @@ function toMenu() {
   ab.active = {}; ab.cd = {};
   kfCloseMenu();
   if (typeof sDlg !== 'undefined') { sDlg.lines = null; $('dlg').hidden = true; $('radio').hidden = true; }
-  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
+  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
   trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
   toCheckpoint(0);
@@ -4563,6 +4595,7 @@ function useAbility(i) {
   if (mode === 'pvp' && pvp && pvp.duel) return; // duels are sword + hook only
   if (mode === 'build') return; // custom levels: hook only, so best times are fair
   if (mode === 'heist') return; // Heist: gadgets on 1-4 instead
+  if (mode === 'puzzle') return; // Puzzle Chambers: just your hook
   if (mode === 'surv') return; // Survival Waves: your wave weapons, the hook and the Grit Blast
   if (mode === 'pvp' && pvp && (Date.now() < pvp.start || !pvp.me.alive || pvp.over || Date.now() < pvp.me.freezeUntil)) return;
   if (ab.cd[id] > 0 || ab.active[id] > 0) return;
@@ -4865,6 +4898,7 @@ function updateWorldHud(dt) {
   if (mode === 'build' && bld) bldHud();
   if (mode === 'surv' && surv) survHud();
   if (mode === 'heist' && heist) heistHud();
+  if (mode === 'puzzle' && puz) puzzleHud();
   wHudT -= dt;
   if (wHudT > 0) return;
   wHudT = 0.4;
@@ -4951,6 +4985,7 @@ function sceneKey() {
   if (mode === 'edit' || mode === 'build') return 'day';
   if (mode === 'surv') return 'dusk';
   if (mode === 'heist') return 'neon';
+  if (mode === 'puzzle') return 'cave';
   return 'day';
 }
 const hsh = (i) => { const v = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -5245,8 +5280,8 @@ function renderWorld(dt) {
   ctx.fillStyle = '#ff5a6e';
   for (const s of hw.shots) if (inView(s.x, s.y)) { ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, 6.283); ctx.fill(); }
   // teammates
-  if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist') for (const s of peerState.values()) {
-    if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || (mode === 'surv' && (!surv || !s.raw || !s.raw.sg || s.raw.sg.id !== surv.sid || !s.raw.sg.al)) || (mode === 'heist' && (!heist || !s.raw || !s.raw.hg || s.raw.hg.sid !== heist.sid)) || mode === 'train') continue;
+  if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist' || teamKind === 'puzzle') for (const s of peerState.values()) {
+    if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || (mode === 'surv' && (!surv || !s.raw || !s.raw.sg || s.raw.sg.id !== surv.sid || !s.raw.sg.al)) || (mode === 'heist' && (!heist || !s.raw || !s.raw.hg || s.raw.hg.sid !== heist.sid)) || (mode === 'puzzle' && (!puz || !s.raw || !s.raw.pz || s.raw.pz.sid !== puz.sid)) || mode === 'train') continue;
     const fx = s.fx || 0;
     const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, look: peerLook(s), face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, alpha: fx & 1 ? (mode === 'pvp' ? 0.12 : 0.3) : 1, sc: fx & 2 ? 0.55 : 1, title: s.ti ? TITLE : '' };
     emitTrail(o, dt, particles); s.trailAcc = o.trailAcc;
@@ -5288,6 +5323,7 @@ function renderWorld(dt) {
   if ((mode === 'edit' || mode === 'build') && bld) bldRender();
   if (mode === 'surv' && surv) survRender();
   if (mode === 'heist' && heist) heistRender();
+  if (mode === 'puzzle' && puz) puzzleRender();
   if (mode !== 'edit' && (mode !== 'pvp' || (pvp && pvp.me.alive))) {
     if (A) drawRopeW(P.x, P.y, A, rope.w, rope.L, ab.active.static > 0 ? 'r_bolt' : save.eq.rope);
     if (ab.active.flip > 0) { ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, -1); ctx.translate(-P.x, -P.y); drawClimber(me); ctx.restore(); } else drawClimber(me);
@@ -5320,6 +5356,7 @@ function worldFrame(dt) {
     else if (mode === 'build' && bld) bldTick(dt);
     else if (mode === 'surv' && surv) svTick(dt);
     else if (mode === 'heist' && heist) hxTick(dt);
+    else if (mode === 'puzzle' && puz) pzTick(dt);
   } else if (state === 'edit' && mode === 'edit' && bld) { edTick(dt); gt += dt;
   } else { acc = 0; wAim = null; gt += dt; }
   if (mode === 'pvp' && pvp && (state === 'play' || (pvp.online && state !== 'menu'))) pvpTick(dt);
@@ -5484,6 +5521,7 @@ function kosOf(id, views) { let n = 0; for (const v of views || pvpViews()) n +=
 function pvpPeerVisible(s) { if (pvp && pvp.chess) return false; const v = pvp && s.raw && s.raw.pv; return !!(v && typeof v === 'object' && v.id === pvp.id && v.al === 1); }
 function hookTargets() {
   if (mode === 'pvp' && pvp) return pvpViews().filter(v => !v.me && v.alive).map(v => ({ id: v.id, x: v.x, y: v.y }));
+  if (mode === 'puzzle' && puz) return [...puz.crates.map((k, i) => ({ id: 'pc' + i, x: k.x, y: k.y })), ...puz.weights.map((w, i) => ({ id: 'pw' + i, x: w.bx != null ? w.bx : w.ax, y: w.by != null ? w.by : w.ay + w.L })), ...puz.mirrors.map((m, i) => ({ id: 'pm' + i, x: m.x, y: m.y }))];
   if (mode === 'surv' && surv) return svEnemyViews().filter(e => e.k !== 'boss').map(e => ({ id: 'sv' + e.id, x: e.x, y: e.y }));
   if (teamKind === 'world') return [...peerState.values()].filter(s => s.playing).map(s => ({ id: s.id, x: s.rx, y: s.ry }));
   if (mode === 'story' && story) {
@@ -5497,6 +5535,7 @@ function hookTargets() {
 function targetPos(id) {
   if (mode === 'story' && story && typeof id === 'string' && /^core[0-2]$/.test(id)) { const i = +id[4]; return story.cores[i] && crystalsOpen() ? storyCorePos(i) : null; } // a crystal freezing over drops your hook
   if (mode === 'pvp' && pvp) { const v = pvpViews().find(w => w.id === id); return v && v.alive ? { x: v.x, y: v.y } : null; }
+  if (mode === 'puzzle' && puz && typeof id === 'string' && /^p[cwm]\d+$/.test(id)) { const i = +id.slice(2), o = id[1] === 'c' ? puz.crates[i] : id[1] === 'm' ? puz.mirrors[i] : puz.weights[i]; if (!o) return null; return id[1] === 'w' ? { x: o.bx != null ? o.bx : o.ax, y: o.by != null ? o.by : o.ay + o.L } : { x: o.x, y: o.y }; }
   if (mode === 'surv' && surv && typeof id === 'string' && id.startsWith('sv')) { const e = svEnemyViews().find(q => 'sv' + q.id === id); return e ? { x: e.x, y: e.y } : null; }
   const s = peerState.get(id);
   return s ? { x: s.rx, y: s.ry } : null;
@@ -8228,7 +8267,7 @@ function refreshLast() {
   b.hidden = !src || src.disabled;
   if (src) b.textContent = '▶ Continue: ' + src.querySelector('b').textContent;
 }
-document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
+document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
 document.querySelectorAll('#scr-coll .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-coll'; }, true));
 document.querySelectorAll('#scr-menu .mm-item').forEach((el) => el.addEventListener('click', () => { menuReturn = null; }, true));
 for (const [box, out] of [['scr-play', 'pl-desc'], ['scr-coll', 'co-desc']]) document.querySelectorAll('#' + box + ' .mode').forEach((el) => {
@@ -8269,7 +8308,7 @@ function drawLookPreview() {
 for (const id of ['b-pl-back', 'b-co-back', 'b-pf-back']) $(id).addEventListener('click', () => { menuReturn = null; refreshMenu(); show('scr-menu'); });
 $('m-last').addEventListener('click', () => { const src = save.last && document.getElementById(save.last); if (src) { menuReturn = 'scr-play'; src.click(); } });
 refreshLast();
-const BACKS = ['b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
+const BACKS = ['b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
 function menuBack() {
   const sec = document.getElementById(current);
   const b = sec && BACKS.map(id => sec.querySelector('#' + id)).find(Boolean);
@@ -8321,7 +8360,7 @@ function touchSeen() { if (!touchUsed) { touchUsed = true; touchRefresh(); } }
 addEventListener('touchstart', touchSeen, { passive: true, capture: true });
 function snapAim() {
   // touch aim assist: snap to the nearest ring within a thumb's width of your finger
-  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') || !hw;
+  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') || !hw;
   let best = null, bd = R2;
   const consider = (x, y, toScreen) => {
     if (Math.hypot(x - P.x, y - P.y) > (tower ? RANGE * gRng() : curRange()) * 0.97) return;
@@ -8409,6 +8448,7 @@ function touchLayout() {
     tbtn(pad, 'big', tag ? 'Tag<br>shot' : pvp.hr ? 'Use<br>item' : 'Shoot', keyOf('attack'), pvp.hr ? { tap: true } : undefined);
   }
   if (mode === 'surv') tbtn(pad, 'big', 'Yank', 'KeyE', { tap: true });
+  if (mode === 'puzzle') { tbtn(pad, 'big', 'Pull /<br>Turn', 'KeyE'); tbtn(side, 'sm', '💡', 'KeyT', { tap: true }).title = 'Hint'; }
   if (mode === 'heist') for (let i = 0; i < 4; i++) { const b = tbtn(abl, 'ab', '<b>' + (i + 1) + '</b>' + HX_GADGETS[i].ic, 'Digit' + (i + 1), { tap: true }); if (i >= hxGadgetsOpen()) b.style.opacity = '.4'; }
   if (mode === 'world' || mode === 'story' || mode === 'train' || mode === 'dive' || (pv && !kf)) {
     const h = hs();
@@ -8416,7 +8456,7 @@ function touchLayout() {
   }
   if (mode === 'world') tbtn(side, 'sm', '⚙', keyOf('equip'), { tap: true }).title = 'Equip';
   if (mode === 'world' || pv) tbtn(side, 'sm', '🗺', keyOf('map'), { tap: true }).title = 'Map';
-  if ((pv && pvp.hr) || mode === 'world' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'build' || mode === 'heist' || mode === 'solo' || mode === 'coop' || (mode === 'race' && !raceCountdown())) tbtn(side, 'sm', mode === 'world' ? '🔥' : '↺', keyOf('reset'), { tap: true }).title = mode === 'world' ? 'Campfire' : mode === 'trial' ? 'Restart' : 'Checkpoint';
+  if ((pv && pvp.hr) || mode === 'world' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'build' || mode === 'heist' || mode === 'puzzle' || mode === 'solo' || mode === 'coop' || (mode === 'race' && !raceCountdown())) tbtn(side, 'sm', mode === 'world' ? '🔥' : '↺', keyOf('reset'), { tap: true }).title = mode === 'world' ? 'Campfire' : mode === 'trial' ? 'Restart' : 'Checkpoint';
   tbtn(side, 'sm', SET.mute ? '🔇' : '🔊', keyOf('mute'), { tap: true }).title = 'Mute';
   tbtn(side, 'sm', '?', keyOf('help'), { tap: true }).title = 'How to play';
   tbtn(side, 'sm', 'II', 'Escape', { tap: true }).title = 'Pause';
@@ -11979,6 +12019,272 @@ $('b-hx-join').addEventListener('click', tryHxJoin);
 $('hx-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryHxJoin(); });
 $('b-hx-copy').addEventListener('click', () => copyCode($('b-hx-copy'), $('hx-code')));
 
+
+// =================================================================
+// ---------- Puzzle Chambers: crates, switches, weights, mirrors, portals and gravity ----------
+// =================================================================
+const PZ_DATA = [{"id": 1, "n": "First Switch", "hint": "The door only stays open while something is on the switch. Push the crate onto it by walking into it.", "rows": ["================================", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "crate", "x": 6, "y": 16}, {"t": "switch", "x": 14, "y": 16, "ch": 1}, {"t": "door", "x": 22, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 2, "n": "Hook and Pull", "hint": "Hook the crate on the ledge, then hold E to pull it toward you. Push it onto the switch.", "rows": ["================================", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=............o........#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=..######.............#........=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "crate", "x": 6, "y": 9}, {"t": "switch", "x": 16, "y": 16, "ch": 1}, {"t": "door", "x": 22, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 3, "n": "Two Crates", "hint": "The door needs both switches. Pull the second crate down from the high ledge.", "rows": ["================================", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.........o...........o.#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.............######....#......=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "crate", "x": 5, "y": 16}, {"t": "crate", "x": 16, "y": 9}, {"t": "switch", "x": 11, "y": 16, "ch": 1}, {"t": "switch", "x": 19, "y": 16, "ch": 2}, {"t": "door", "x": 24, "y": 11, "h": 6, "need": [1, 2], "hold": 0}], "coop": false}, {"id": 4, "n": "Pendulum", "hint": "Hook the weight, hold E to pull it back toward you, then let go. Let it swing hard into the glass.", "rows": ["================================", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "=.................g............=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 27, "y": 16}, {"t": "weight", "x": 14, "y": 1, "L": 10}], "coop": false}, {"id": 5, "n": "Wall Button", "hint": "Swing the weight into the red button on the wall. Buttons stay pressed.", "rows": ["================================", "=.........................#....=", "=.........................#....=", "=.........................#....=", "=.........................#....=", "=......................#..#....=", "=......................#..#....=", "=......................#..#....=", "=......................#..#....=", "=......................#..#....=", "=......................#..#....=", "=......................#.......=", "=......................#.......=", "=......................#.......=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "weight", "x": 19, "y": 1, "L": 8}, {"t": "button", "x": 22, "y": 9, "ch": 1}, {"t": "door", "x": 26, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 6, "n": "Bounce the Light", "hint": "Press E next to a mirror (or hook it and press E) to turn it. Guide the beam up and through the window to the receiver.", "rows": ["================================", "=.......................#......=", "=...........o...........#......=", "=.......................#......=", "=.......................w......=", "=.......................#......=", "=.......................#......=", "=..........####.........#......=", "=.......................#......=", "=................o......#......=", "=.......................#......=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "emit", "x": 1, "y": 15, "d": 0}, {"t": "mirror", "x": 10, "y": 15, "o": 1}, {"t": "mirror", "x": 10, "y": 4, "o": 1}, {"t": "recv", "x": 29, "y": 4, "ch": 1}, {"t": "door", "x": 24, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 7, "n": "Light and Crate", "hint": "The door needs the receiver lit AND the switch pressed. Turn the mirror so the beam hits the receiver on the floor.", "rows": ["================================", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=........o..........o...#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "emit", "x": 1, "y": 12, "d": 0}, {"t": "mirror", "x": 17, "y": 12, "o": 0}, {"t": "recv", "x": 17, "y": 16, "ch": 1}, {"t": "crate", "x": 5, "y": 16}, {"t": "switch", "x": 12, "y": 16, "ch": 2}, {"t": "door", "x": 24, "y": 11, "h": 6, "need": [1, 2], "hold": 0}], "coop": false}, {"id": 8, "n": "Through the Portal", "hint": "Portals carry you and crates to the other portal. Send the crate through first.", "rows": ["================================", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#......#...=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 29, "y": 16}, {"t": "crate", "x": 6, "y": 16}, {"t": "portal", "x": 15, "y": 16, "p": 1}, {"t": "portal", "x": 22, "y": 16, "p": 1}, {"t": "switch", "x": 24, "y": 16, "ch": 1}, {"t": "door", "x": 27, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 9, "n": "Upside Down", "hint": "Swing up into the purple zone. Gravity flips and you fall onto the ceiling. Walk to the exit upside down.", "rows": ["================================", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=.............o................=", "=..............................=", "=........o............#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "=.....................#........=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 1, "up": 1}, {"t": "grav", "x0": 12, "y0": 1, "x1": 30, "y1": 7}], "coop": false}, {"id": 10, "n": "Ceiling Switch", "hint": "The switch is on the ceiling. Push the crate into the purple zone so it falls up onto the switch.", "rows": ["================================", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=.......................#......=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "crate", "x": 8, "y": 16}, {"t": "grav", "x0": 15, "y0": 1, "x1": 17, "y1": 16}, {"t": "switch", "x": 16, "y": 1, "ch": 1}, {"t": "door", "x": 24, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 11, "n": "Light Portal", "hint": "Light portals only carry laser beams. Turn the first mirror so the beam goes up, then into the portal.", "rows": ["================================", "=...................#..........=", "=...................#..........=", "=...........o.......#..........=", "=...o...............#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=...................#..........=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "emit", "x": 1, "y": 14, "d": 0}, {"t": "mirror", "x": 6, "y": 14, "o": 1}, {"t": "mirror", "x": 6, "y": 8, "o": 0}, {"t": "portal", "x": 12, "y": 8, "p": 2, "light": 1}, {"t": "portal", "x": 25, "y": 3, "p": 2, "light": 1}, {"t": "recv", "x": 29, "y": 3, "ch": 1}, {"t": "door", "x": 20, "y": 11, "h": 6, "need": [1], "hold": 0}], "coop": false}, {"id": 12, "n": "The Grand Chamber", "hint": "Three locks: a crate on the switch, the weight on the button, and the beam on the receiver.", "rows": ["================================", "=.........................#....=", "=.........................#....=", "=.........................#....=", "=.........................#....=", "=.........................#....=", "=...........o..........o..#....=", "=...................#.....#....=", "=...................#.....#....=", "=...................#.....#....=", "=..#####............#.....#....=", "=...................#..........=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "exit", "x": 29, "y": 16}, {"t": "crate", "x": 5, "y": 9}, {"t": "switch", "x": 10, "y": 16, "ch": 1}, {"t": "weight", "x": 16, "y": 1, "L": 8}, {"t": "button", "x": 19, "y": 9, "ch": 2}, {"t": "emit", "x": 1, "y": 4, "d": 0}, {"t": "mirror", "x": 24, "y": 4, "o": 0}, {"t": "recv", "x": 24, "y": 10, "ch": 3}, {"t": "door", "x": 26, "y": 11, "h": 6, "need": [1, 2, 3], "hold": 0}], "coop": false}, {"id": 101, "n": "Hold the Door", "hint": "One of you holds the switch while the other goes through. Then swap.", "rows": ["================================", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=.........#.........#..........=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "start2", "x": 3, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "switch", "x": 6, "y": 16, "ch": 1}, {"t": "switch", "x": 13, "y": 16, "ch": 1}, {"t": "switch", "x": 16, "y": 16, "ch": 2}, {"t": "switch", "x": 24, "y": 16, "ch": 2}, {"t": "door", "x": 10, "y": 11, "h": 6, "need": [1], "hold": 0}, {"t": "door", "x": 20, "y": 11, "h": 6, "need": [2], "hold": 0}], "coop": true}, {"id": 102, "n": "Quick Feet", "hint": "Both switches at once open the door for 3 seconds. Stand on them together, then run!", "rows": ["================================", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=...............#..............=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "start2", "x": 4, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "switch", "x": 3, "y": 16, "ch": 1}, {"t": "switch", "x": 11, "y": 16, "ch": 2}, {"t": "door", "x": 16, "y": 11, "h": 6, "need": [1, 2], "hold": 3}], "coop": true}, {"id": 103, "n": "Light Relay", "hint": "Hold the door for your partner. Inside, turn the mirror to light the receiver.", "rows": ["================================", "=..........#............w......=", "=..........#............w......=", "=..........#............#......=", "=..........#......o.....#......=", "=..........#............#......=", "=..........#............#......=", "=..........#............#......=", "=..........#............#......=", "=..........#............#......=", "=..........#............#......=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "=..............................=", "================================"], "objs": [{"t": "start", "x": 2, "y": 16}, {"t": "start2", "x": 3, "y": 16}, {"t": "exit", "x": 28, "y": 16}, {"t": "switch", "x": 8, "y": 16, "ch": 1}, {"t": "switch", "x": 14, "y": 16, "ch": 1}, {"t": "emit", "x": 30, "y": 2, "d": 2}, {"t": "mirror", "x": 20, "y": 2, "o": 1}, {"t": "recv", "x": 20, "y": 14, "ch": 2}, {"t": "door", "x": 11, "y": 11, "h": 6, "need": [1], "hold": 0}, {"t": "door", "x": 24, "y": 11, "h": 6, "need": [2], "hold": 0}], "coop": true}];
+const PZ_MAIN = PZ_DATA.filter(c => !c.coop), PZ_COOP = PZ_DATA.filter(c => c.coop), PZ_BY = Object.create(null); for (const c of PZ_DATA) PZ_BY[c.id] = c;
+const PZ_DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const PZ_MIR = [[3, 2, 1, 0], [1, 0, 3, 2]]; // '/' and '\': new direction for each incoming direction
+let puz = null, puzHost = false, puzLast = 0;
+function pzSave() { let d = save.puz; if (!d || typeof d !== 'object') d = save.puz = {}; if (!d.done || typeof d.done !== 'object') d.done = {}; if (!d.ult || typeof d.ult !== 'object') d.ult = {}; return d; }
+function startPuzzle(id, sid) {
+  const D = PZ_BY[id], rows = D.rows, ht = rows.length, wt = rows[0].length, g = new Uint8Array(wt * ht);
+  const get = (x, y) => (x >= 0 && y >= 0 && x < wt && y < ht) ? g[y * wt + x] : TMETAL;
+  const pal = { n: D.n, top: '#9aa4b8', rock: '#4a5268', deep: '#363c50' };
+  hw = { name: (D.coop ? 'Co-op: ' : 'Chamber ' + D.id + ': ') + D.n, wt, ht, g, get, surf: new Int16Array(wt).fill(ht + 20), colB: new Array(wt).fill(pal), rings: [], img: null,
+    shrines: [], chests: [], camps: [], trees: [], towers: [], turrets: [], drones: [], bars: [], shots: [], sentry: null, vault: null, treasure: null };
+  const px = (t) => t * TS + TS / 2;
+  const Z = { id, D, sid: sid || 0, time: 0, restarts: puz && puz.id === id ? puz.restarts + 1 : 0, done: false, crates: [], weights: [], mirrors: [], switches: [], buttons: [], recvs: [], doors: [], portals: [], zones: [], emits: [], glass: new Set(), win: new Set(), beams: [], on: {}, exit: null, start: null, start2: null, at: false, cd: 0 };
+  for (let y = 0; y < ht; y++) for (let x = 0; x < wt; x++) {
+    const ch = rows[y][x], i = y * wt + x;
+    if (ch === '=') g[i] = TMETAL; else if (ch === '#') g[i] = TROCK;
+    else if (ch === 'g') { g[i] = TCRYS; Z.glass.add(i); }
+    else if (ch === 'w') { g[i] = TMETAL; Z.win.add(i); }
+    else if (ch === 'o') hw.rings.push({ x: px(x), y: px(y) });
+  }
+  for (const o of D.objs) {
+    const x = px(o.x), y = px(o.y);
+    if (o.t === 'start') Z.start = { x, y: (o.y + 1) * TS - PR - 2 };
+    else if (o.t === 'start2') Z.start2 = { x, y: (o.y + 1) * TS - PR - 2 };
+    else if (o.t === 'exit') Z.exit = { x, y, up: !!o.up };
+    else if (o.t === 'crate') Z.crates.push({ x, y: (o.y + 1) * TS - 18, vx: 0, vy: 0, cd: 0, ground: false });
+    else if (o.t === 'switch') Z.switches.push({ x, y, ch: o.ch, up: get(o.x, o.y - 1) !== TAIR && get(o.x, o.y + 1) === TAIR, on: false });
+    else if (o.t === 'button') Z.buttons.push({ x, y, ch: o.ch, on: false });
+    else if (o.t === 'recv') Z.recvs.push({ x, y, cx: o.x, cy: o.y, ch: o.ch, on: false });
+    else if (o.t === 'door') { const cells = []; for (let k = 0; k < o.h; k++) cells.push((o.y + k) * wt + o.x); Z.doors.push({ cells, need: o.need, hold: o.hold || 0, open: false, until: 0 }); for (const c2 of cells) g[c2] = TMETAL; }
+    else if (o.t === 'weight') Z.weights.push({ ax: px(o.x), ay: o.y * TS + 6, L: o.L * TS, th: 0, om: 0 });
+    else if (o.t === 'mirror') Z.mirrors.push({ x, y, cx: o.x, cy: o.y, o: o.o, v: 0 });
+    else if (o.t === 'emit') Z.emits.push({ x, y, cx: o.x, cy: o.y, d: o.d });
+    else if (o.t === 'portal') Z.portals.push({ x, y, cx: o.x, cy: o.y, p: o.p, light: !!o.light });
+    else if (o.t === 'grav') Z.zones.push({ x0: o.x0 * TS, y0: o.y0 * TS, x1: (o.x1 + 1) * TS, y1: (o.y1 + 1) * TS });
+  }
+  puz = Z; mode = 'puzzle'; story = null; train = null; dive = null; trial = null; bld = null; surv = null; heist = null;
+  ab.active = {}; ab.cd = {}; ab.dashLeft = 2; ab.shieldHits = 0;
+  // in co-op the second player starts at the second spot
+  const second = teamKind === 'puzzle' && !puzHost && Z.start2;
+  const st = second ? Z.start2 : Z.start;
+  detach(); P.x = st.x; P.y = st.y; P.vx = 0; P.vy = 0; P.hist.length = 0; P.inv = 0; P.stun = 0;
+  particles.length = 0; runHeight = 0;
+  const sc = wScale();
+  wcamX = clamp(P.x - cw / sc / 2, 0, Math.max(0, wt * TS - cw / sc)); wcamY = clamp(P.y - ch / sc * 0.55, 0, Math.max(0, ht * TS - ch / sc));
+  wRegion = hw.name; $('w-region').textContent = hw.name; regionT = gt;
+  state = 'play'; show(null);
+  $('hud').hidden = true; $('whud').hidden = false;
+  $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true; $('t-hint').hidden = true; $('pz-hint').hidden = false;
+  $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = true;
+  canvas.focus();
+  if (!Z.restarts) banner(D.coop ? 'Co-op chamber' : 'Chamber ' + D.id, D.n, 'Press T for a hint.');
+}
+const pzInZone = (x, y) => puz.zones.some(z => x > z.x0 && x < z.x1 && y > z.y0 && y < z.y1);
+const pzCell = (x, y) => [Math.floor(x / TS), Math.floor(y / TS)];
+function pzPress() {
+  // E: turn the mirror you're hooked to, or the one you're next to
+  const Z = puz; if (!Z || Z.done) return;
+  let m = null;
+  if (rope && rope.kind === 'peer' && String(rope.ref).startsWith('pm')) m = Z.mirrors[+String(rope.ref).slice(2)];
+  if (!m) { let bd = 115; for (const q of Z.mirrors) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < bd) { bd = d; m = q; } } }
+  if (!m) return;
+  m.o = 1 - m.o; m.v = Math.max(m.v, ...Z.mirrors.map(q => q.v)) + 1; sfx('click'); burst(m.x, m.y, '#ff5a6e', 8, 120); presenceClock = 0;
+}
+function pzTick(dt) {
+  const Z = puz, c = hw; if (!Z || Z.done) return;
+  Z.time += dt;
+  if (teamKind === 'puzzle') pzCoopSync();
+  // gravity zones flip you
+  if (pzInZone(P.x, P.y)) ab.active.flip = 0.12;
+  const tugging = keys.KeyE && rope && rope.kind === 'peer';
+  // crates
+  for (let i = 0; i < Z.crates.length; i++) {
+    const k = Z.crates[i], grav = pzInZone(k.x, k.y) ? -G : G;
+    if (tugging && rope.ref === 'pc' + i) { const dx = P.x - k.x, dy = P.y - k.y, d = Math.hypot(dx, dy) || 1; k.vx += Math.sign(dx) * 1900 * dt; k.vy += dy / d * 700 * dt; if (rope.L > d) rope.L = Math.max(MINL, d); }
+    k.vy += grav * dt; k.vx *= 1 - (k.ground ? 7 : 0.6) * dt;
+    const sp = Math.hypot(k.vx, k.vy); if (sp > 700) { k.vx *= 700 / sp; k.vy *= 700 / sp; }
+    k.x += k.vx * dt; k.y += k.vy * dt;
+    const vy0 = k.vy; collideBody(k, 17, dt); k.ground = Math.abs(k.vy) < 1 && Math.abs(vy0) > 0.5 || k.ground && Math.abs(k.vy) < 1;
+    // you push crates and can stand on them
+    const dx = P.x - k.x, dy = P.y - k.y, rr = PR + 18;
+    if (Math.abs(dx) < rr && Math.abs(dy) < rr) {
+      const flip = ab.active.flip > 0;
+      if (!flip && dy < -8 && P.vy >= -10) { P.y = k.y - rr; P.vy = 0; P.ground = true; }
+      else if (flip && dy > 8 && P.vy <= 10) { P.y = k.y + rr; P.vy = 0; P.ground = true; }
+      else { const push = (rr - Math.abs(dx)) * Math.sign(dx || 1); k.x -= push * 0.85; P.x += push * 0.15; k.vx = P.vx * 0.6; }
+    }
+    // crates bump each other
+    for (let j = i + 1; j < Z.crates.length; j++) { const o = Z.crates[j], ox = o.x - k.x, oy = o.y - k.y; if (Math.abs(ox) < 36 && Math.abs(oy) < 36) { if (Math.abs(oy) > Math.abs(ox)) { if (oy > 0) { k.y = o.y - 36; k.vy = Math.min(0, k.vy); k.ground = true; } else { o.y = k.y - 36; o.vy = Math.min(0, o.vy); o.ground = true; } } else { const p2 = (36 - Math.abs(ox)) / 2 * Math.sign(ox || 1); k.x -= p2; o.x += p2; } } }
+    // portals take crates too
+    k.cd -= dt; if (k.cd <= 0) for (const q of Z.portals) { if (q.light || Math.hypot(k.x - q.x, k.y - q.y) > 26) continue; const t = Z.portals.find(r => r !== q && r.p === q.p); if (!t) continue; k.x = t.x + Math.sign(k.vx || 1) * 30; k.y = t.y; k.cd = 0.7; burst(t.x, t.y, '#ff9a3d', 12, 160); sfx('hook'); break; }
+  }
+  // portals take you
+  Z.cd -= dt;
+  if (Z.cd <= 0) for (const q of Z.portals) { if (q.light || Math.hypot(P.x - q.x, P.y - q.y) > 24) continue; const t = Z.portals.find(r => r !== q && r.p === q.p); if (!t) continue; detach(); const dir = Math.abs(P.vx) > 30 ? Math.sign(P.vx) : (P.face || 1); P.x = t.x + dir * 28; P.y = t.y; P.hist.length = 0; Z.cd = 0.7; burst(t.x, t.y, '#ff9a3d', 16, 200); sfx('hook'); break; }
+  // weights swing on their chains
+  for (let i = 0; i < Z.weights.length; i++) {
+    const w = Z.weights[i], n = 4, h = dt / n;
+    for (let k2 = 0; k2 < n; k2++) {
+      let alpha = -(G / w.L) * Math.sin(w.th) - 0.05 * w.om;
+      if (tugging && rope.ref === 'pw' + i) { const bx = w.ax + Math.sin(w.th) * w.L, by = w.ay + Math.cos(w.th) * w.L, dx = P.x - bx, dy = P.y - by, d = Math.hypot(dx, dy) || 1; alpha += (dx / d * Math.cos(w.th) - dy / d * Math.sin(w.th)) * 2400 / w.L; }
+      const th0 = w.th; w.om += alpha * h; w.th += w.om * h;
+      const bx = w.ax + Math.sin(w.th) * w.L, by = w.ay + Math.cos(w.th) * w.L, speed = Math.abs(w.om) * w.L;
+      // smash glass, press buttons, bounce off walls
+      let hit = false;
+      for (const [ox, oy] of [[18, 0], [-18, 0], [0, 18], [0, -18]]) { const [cx, cy] = pzCell(bx + ox, by + oy); const ci = cy * c.wt + cx; if (cx < 0 || cy < 0 || cx >= c.wt || cy >= c.ht || c.g[ci] === TAIR) continue; if (Z.glass.has(ci) && speed > 120) { pzBreakGlass(ci); continue; } hit = true; }
+      if (hit) { w.th = th0; w.om = -w.om * 0.35; }
+      for (const b of Z.buttons) if (!b.on && Math.hypot(bx - b.x, by - b.y) < 36) { b.on = true; sfx('capture'); burst(b.x, b.y, '#5ee6c1', 16, 200); banner('Button pressed', ''); }
+    }
+    const bx = w.ax + Math.sin(w.th) * w.L, by = w.ay + Math.cos(w.th) * w.L;
+    if (Math.hypot(P.x - bx, P.y - by) < PR + 18 && !(rope && rope.ref === 'pw' + i)) { w.om += clamp(P.vx, -600, 600) / w.L * 0.05; const d = Math.hypot(P.x - bx, P.y - by) || 1; P.x = bx + (P.x - bx) / d * (PR + 18); }
+    w.bx = bx; w.by = by;
+  }
+  pzLight();
+  // switches: you, your friends or a crate
+  const bodies = [{ x: P.x, y: P.y }, ...Z.crates.map(k => ({ x: k.x, y: k.y }))];
+  if (teamKind === 'puzzle') for (const p of peerState.values()) if (p.raw && p.raw.pz && p.raw.pz.sid === Z.sid) bodies.push({ x: p.rx, y: p.ry });
+  for (const sw of Z.switches) { const was = sw.on; sw.on = bodies.some(b => Math.abs(b.x - sw.x) < 32 && Math.abs(b.y - sw.y) < 26); if (sw.on && !was) sfx('click'); }
+  const on = {}; for (const a of [...Z.switches, ...Z.buttons, ...Z.recvs]) if (a.on) on[a.ch] = true; Z.on = on;
+  for (const d of Z.doors) {
+    const want = d.need.every(ch => on[ch]);
+    if (want) d.until = gt + d.hold;
+    let open = want || gt < d.until;
+    if (!open && d.open) { // don't close on someone
+      const blocked = d.cells.some(ci => { const x = (ci % c.wt) * TS, y = Math.floor(ci / c.wt) * TS; return bodies.some(b => b.x > x - 16 && b.x < x + TS + 16 && b.y > y - 16 && b.y < y + TS + 16); });
+      if (blocked) open = true;
+    }
+    if (open !== d.open) { d.open = open; for (const ci of d.cells) c.g[ci] = open ? TAIR : TMETAL; sfx(open ? 'capture' : 'click', 0.5); }
+  }
+  // the exit
+  Z.at = !!Z.exit && Math.hypot(P.x - Z.exit.x, P.y - Z.exit.y) < 42;
+  if (Z.at) {
+    if (teamKind === 'puzzle') { const ps = [...peerState.values()].filter(p => p.raw && p.raw.pz && p.raw.pz.sid === Z.sid); if (ps.length && ps.every(p => p.raw.pz.at === 1)) pzWin(); else if (!Z.waitT || gt - Z.waitT > 4) { Z.waitT = gt; banner('Waiting', 'Everyone has to reach the exit'); } }
+    else pzWin();
+  }
+}
+function pzBreakGlass(ci) {
+  const Z = puz, c = hw;
+  for (const i of [...Z.glass]) { c.g[i] = TAIR; burst((i % c.wt) * TS + 20, Math.floor(i / c.wt) * TS + 20, '#bff3ff', 6, 220); }
+  Z.glass.clear(); sfx('hit'); if (!reduceMotion) shake = 0.3; banner('Smash!', 'The glass broke');
+}
+function pzLight() {
+  // trace every laser through mirrors and light portals until it hits something
+  const Z = puz, c = hw; Z.beams = []; for (const r of Z.recvs) r.on = false;
+  for (const e of Z.emits) {
+    let cx = e.cx, cy = e.cy, d = e.d, sx = e.x, sy = e.y, from = null;
+    for (let step = 0; step < 300; step++) {
+      cx += PZ_DIRS[d][0]; cy += PZ_DIRS[d][1];
+      const mx = cx * TS + TS / 2, my = cy * TS + TS / 2;
+      if (cx < 0 || cy < 0 || cx >= c.wt || cy >= c.ht) { Z.beams.push([sx, sy, mx, my]); break; }
+      const ci = cy * c.wt + cx;
+      if (c.g[ci] !== TAIR && !Z.glass.has(ci) && !Z.win.has(ci)) { Z.beams.push([sx, sy, mx - PZ_DIRS[d][0] * TS / 2, my - PZ_DIRS[d][1] * TS / 2]); break; }
+      const r = Z.recvs.find(q => q.cx === cx && q.cy === cy); if (r) { r.on = true; Z.beams.push([sx, sy, mx, my]); break; }
+      if (Z.crates.some(k => Math.abs(k.x - mx) < 20 && Math.abs(k.y - my) < 20)) { Z.beams.push([sx, sy, mx - PZ_DIRS[d][0] * 18, my - PZ_DIRS[d][1] * 18]); break; }
+      const m = Z.mirrors.find(q => q.cx === cx && q.cy === cy); if (m) { Z.beams.push([sx, sy, mx, my]); sx = mx; sy = my; d = PZ_MIR[m.o][d]; continue; }
+      const p = Z.portals.find(q => q.cx === cx && q.cy === cy && q !== from); if (p) { const t = Z.portals.find(q => q !== p && q.p === p.p); Z.beams.push([sx, sy, mx, my]); if (!t) break; cx = t.cx; cy = t.cy; sx = t.x; sy = t.y; from = t; continue; }
+      from = null;
+    }
+  }
+}
+function pzWin() {
+  const Z = puz; if (Z.done) return;
+  Z.done = true; detach(); for (const k in keys) keys[k] = false; presenceClock = 0;
+  const d = pzSave(), first = !d.done[Z.id], extra = []; let tok = 0, ult = 0;
+  if (first) { d.done[Z.id] = 1; tok = 15; }
+  for (const [key, ids, n] of [['c1', [1, 2, 3, 4], 'Chambers 1–4'], ['c2', [5, 6, 7, 8], 'Chambers 5–8'], ['c3', [9, 10, 11, 12], 'Chambers 9–12'], ['co', [101, 102, 103], 'All co-op chambers']])
+    if (!d.ult[key] && ids.every(i => d.done[i])) { d.ult[key] = 1; ult++; extra.push(n + ' done: +1 Ultra Token'); }
+  if (ult) hxSave().ultra += ult;
+  if (tok) addTokens(tok, P.x, P.y);
+  writeSave(); sfx('win'); state = 'over';
+  banner('Solved!', Z.D.n);
+  Z.res = { tok, ult, extra };
+  setTimeout(() => { if (puz && puz.done) pzShowRes(); }, 1200);
+}
+function pzShowRes() {
+  const Z = puz, r = Z.res, joiner = teamKind === 'puzzle' && !puzHost, list = Z.D.coop ? PZ_COOP : PZ_MAIN, i = list.indexOf(Z.D);
+  $('pr3-title').textContent = Z.D.n + ' solved!';
+  $('pr3-sub').textContent = fmtTime(Z.time) + (Z.restarts ? ' · ' + Z.restarts + (Z.restarts === 1 ? ' restart' : ' restarts') : ' · no restarts') + (r.tok ? ' · +' + r.tok + ' tokens' : '');
+  $('pr3-msg').textContent = r.extra.join(' · ') + (joiner ? ' The host picks the next chamber.' : '');
+  $('b-pr3-next').hidden = joiner || i < 0 || i >= list.length - 1; $('b-pr3-again').hidden = joiner;
+  show('scr-pzres');
+}
+// ----- co-op: positions press switches; mirror turns and the exit are shared -----
+function pzPresence(pr) {
+  if (puzHost && puzLast && puz) pr.pl = [puz.id, puzLast];
+  if (puz && puz.sid) pr.pz = { sid: puz.sid, at: puz.at ? 1 : 0, m: puz.mirrors.map(q => [q.o, q.v]) };
+}
+function pzCoopSync() {
+  const Z = puz;
+  for (const p of peerState.values()) {
+    const q = p.raw && p.raw.pz; if (!q || q.sid !== Z.sid || !Array.isArray(q.m)) continue;
+    q.m.forEach((e, i) => { const m = Z.mirrors[i]; if (m && Array.isArray(e) && num(e[1]) != null && e[1] > m.v) { m.o = e[0] ? 1 : 0; m.v = e[1]; } });
+  }
+}
+function pzLobbyTick() {
+  if (teamKind !== 'puzzle') return;
+  if (current === 'scr-puz') renderPuzzleMenu();
+  if (puzHost) return;
+  for (const p of peerState.values()) {
+    const pl = p.raw && p.raw.pl;
+    if (!Array.isArray(pl) || !PZ_BY[pl[0]] || num(pl[1]) == null || pl[1] === puzLast) continue;
+    puzLast = pl[1]; startPuzzle(pl[0], pl[1]);
+  }
+}
+function pzPick(id) {
+  if (teamKind === 'puzzle') { if (!puzHost) return; puzLast = Date.now() % 1e9; presenceClock = 0; startPuzzle(id, puzLast); }
+  else startPuzzle(id, 0);
+}
+// ----- drawing -----
+function puzzleRender() {
+  const Z = puz, c = hw;
+  for (const z of Z.zones) { ctx.fillStyle = 'rgba(183,124,255,0.13)'; ctx.fillRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); ctx.strokeStyle = 'rgba(183,124,255,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); ctx.fillStyle = 'rgba(199,155,255,0.6)'; for (let x = z.x0 + 30; x < z.x1; x += 60) for (let y = z.y0 + 30; y < z.y1; y += 80) { const yy = y - ((gt * 40) % 80); if (yy < z.y0) continue; ctx.beginPath(); ctx.moveTo(x, yy - 8); ctx.lineTo(x + 7, yy + 4); ctx.lineTo(x - 7, yy + 4); ctx.closePath(); ctx.fill(); } }
+  for (const i of Z.glass) { const x = (i % c.wt) * TS, y = Math.floor(i / c.wt) * TS; ctx.fillStyle = 'rgba(191,243,255,0.35)'; ctx.fillRect(x, y, TS, TS); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 8, y + 30); ctx.lineTo(x + 30, y + 8); ctx.stroke(); }
+  for (const i of Z.win) { const x = (i % c.wt) * TS, y = Math.floor(i / c.wt) * TS; ctx.fillStyle = '#2a3048'; ctx.fillRect(x, y, TS, TS); ctx.fillStyle = 'rgba(191,243,255,0.4)'; ctx.fillRect(x + 6, y + 6, TS - 12, TS - 12); }
+  for (const d of Z.doors) for (const ci of d.cells) { const x = (ci % c.wt) * TS, y = Math.floor(ci / c.wt) * TS; if (d.open) { ctx.strokeStyle = 'rgba(94,230,193,0.35)'; ctx.lineWidth = 2; ctx.strokeRect(x + 3, y + 3, TS - 6, TS - 6); } else { ctx.fillStyle = '#c2402a'; ctx.fillRect(x + 4, y + 2, TS - 8, TS - 4); ctx.fillStyle = '#ffd34d'; ctx.fillRect(x + 4, y + 16, TS - 8, 5); } }
+  // which channels each door needs, shown above it
+  for (const d of Z.doors) { const top = d.cells[0], x = (top % c.wt) * TS + TS / 2, y = Math.floor(top / c.wt) * TS - 10; d.need.forEach((ch, k) => { ctx.fillStyle = Z.on[ch] ? '#5ee6c1' : '#ff5a6e'; ctx.beginPath(); ctx.arc(x + (k - (d.need.length - 1) / 2) * 14, y, 5, 0, 6.283); ctx.fill(); }); }
+  const chCol = ['#fff', '#ffd34d', '#7fb2ff', '#ff8ad8'];
+  for (const sw of Z.switches) { const yy = sw.up ? sw.y - 20 : sw.y + 14; ctx.fillStyle = '#3a3550'; ctx.fillRect(sw.x - 18, sw.up ? yy : yy, 36, 6); ctx.fillStyle = sw.on ? '#5ee6c1' : chCol[sw.ch] || '#ff5a6e'; ctx.fillRect(sw.x - 14, sw.up ? yy + (sw.on ? 2 : 5) : yy - (sw.on ? 1 : 4), 28, 4); }
+  for (const b of Z.buttons) { ctx.fillStyle = '#3a3550'; ctx.beginPath(); ctx.arc(b.x, b.y, 14, 0, 6.283); ctx.fill(); ctx.fillStyle = b.on ? '#5ee6c1' : '#ff2846'; ctx.beginPath(); ctx.arc(b.x, b.y, 9, 0, 6.283); ctx.fill(); }
+  for (const r of Z.recvs) { ctx.strokeStyle = r.on ? '#ffd34d' : '#8a86a0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, 13, 0, 6.283); ctx.stroke(); ctx.fillStyle = r.on ? '#fff1c9' : '#3a3550'; ctx.beginPath(); ctx.arc(r.x, r.y, 7, 0, 6.283); ctx.fill(); }
+  for (const p of Z.portals) { ctx.save(); ctx.translate(p.x, p.y); ctx.strokeStyle = p.light ? '#c79bff' : '#ff9a3d'; ctx.lineWidth = 5; ctx.shadowBlur = 14; ctx.shadowColor = ctx.strokeStyle; ctx.beginPath(); ctx.ellipse(0, 0, 14 + Math.sin(gt * 4) * 2, 22, 0, 0, 6.283); ctx.stroke(); ctx.restore(); }
+  for (const e of Z.emits) { ctx.fillStyle = '#5a6478'; ctx.fillRect(e.x - 14, e.y - 14, 28, 28); ctx.fillStyle = '#ff2846'; ctx.beginPath(); ctx.arc(e.x + PZ_DIRS[e.d][0] * 10, e.y + PZ_DIRS[e.d][1] * 10, 5, 0, 6.283); ctx.fill(); }
+  ctx.lineCap = 'round';
+  for (const [a, b, x2, y2] of Z.beams) { ctx.strokeStyle = 'rgba(255,40,70,0.35)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = '#ff5a6e'; ctx.lineWidth = 3; ctx.stroke(); }
+  for (const m of Z.mirrors) { ctx.save(); ctx.translate(m.x, m.y); ctx.fillStyle = '#5a6478'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 6.283); ctx.fill(); ctx.rotate(m.o ? Math.PI / 4 : -Math.PI / 4); ctx.fillStyle = '#e8fbff'; ctx.fillRect(-19, -3, 38, 6); ctx.fillStyle = '#7fd8ff'; ctx.fillRect(-19, 1, 38, 2); ctx.restore(); if (Math.hypot(P.x - m.x, P.y - m.y) < 115) { ctx.font = '700 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd34d'; ctx.fillText('E: turn', m.x, m.y - 26); } }
+  for (const w of Z.weights) { const bx = w.bx != null ? w.bx : w.ax + Math.sin(w.th) * w.L, by = w.by != null ? w.by : w.ay + Math.cos(w.th) * w.L; ctx.strokeStyle = '#8a86a0'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(w.ax, w.ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#5a6478'; ctx.fillRect(w.ax - 8, w.ay - 6, 16, 8); ctx.fillStyle = 'rgba(18,14,32,0.8)'; ctx.beginPath(); ctx.arc(bx, by, 20, 0, 6.283); ctx.fill(); ctx.fillStyle = '#4b4552'; ctx.beginPath(); ctx.arc(bx, by, 18, 0, 6.283); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(bx - 6, by - 6, 6, 0, 6.283); ctx.fill(); }
+  for (const k of Z.crates) { ctx.fillStyle = 'rgba(18,14,32,0.8)'; ctx.fillRect(k.x - 19, k.y - 19, 38, 38); ctx.fillStyle = '#a0703a'; ctx.fillRect(k.x - 17, k.y - 17, 34, 34); ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 3; ctx.strokeRect(k.x - 14, k.y - 14, 28, 28); ctx.beginPath(); ctx.moveTo(k.x - 14, k.y - 14); ctx.lineTo(k.x + 14, k.y + 14); ctx.stroke(); }
+  if (Z.exit) { const e = Z.exit; ctx.save(); ctx.translate(e.x, e.y); if (e.up) ctx.scale(1, -1); ctx.fillStyle = '#2a4a3a'; ctx.fillRect(-18, -30, 36, 50); ctx.strokeStyle = '#5ee6c1'; ctx.lineWidth = 3; ctx.strokeRect(-18, -30, 36, 50); ctx.restore(); ctx.font = '700 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#5ee6c1'; ctx.fillText('EXIT', e.x, e.up ? e.y + 46 : e.y - 36); }
+}
+function puzzleHud() {
+  const Z = puz, el = $('t-timer');
+  const txt = Z.D.n + ' · ' + fmtTime(Z.time) + (Z.restarts ? ' · restarts ' + Z.restarts : '') + ' · T: hint';
+  if (el.textContent !== txt) el.textContent = txt;
+  $('w-found').textContent = '';
+}
+function renderPuzzleMenu() {
+  const d = pzSave(), inRoom = teamKind === 'puzzle';
+  const node = (C, box, open) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'snode' + (open ? '' : ' locked'); const nm = document.createElement('b'); nm.textContent = (C.coop ? '' : C.id + '. ') + C.n; const sm = document.createElement('small'); sm.textContent = d.done[C.id] ? '✓ solved' : open ? 'not solved yet' : '🔒 solve the one before'; b.append(nm, sm); b.disabled = !open; if (open) b.addEventListener('click', () => pzPick(C.id)); box.append(b); };
+  const box = $('pz-list'); box.textContent = '';
+  PZ_MAIN.forEach((C, i) => node(C, box, !inRoom && (i === 0 || d.done[PZ_MAIN[i - 1].id])));
+  const cb = $('pz-clist'); cb.textContent = '';
+  PZ_COOP.forEach((C) => node(C, cb, inRoom && puzHost));
+  const solved = PZ_MAIN.filter(C => d.done[C.id]).length;
+  $('pz-rec').textContent = solved + ' / ' + PZ_MAIN.length + ' chambers · co-op ' + PZ_COOP.filter(C => d.done[C.id]).length + ' / ' + PZ_COOP.length;
+  $('pz-coop-box').hidden = !inRoom; $('pz-code').textContent = teamCode;
+  $('b-pz-host').hidden = inRoom || !roomApi; $('pz-join').hidden = inRoom || !roomApi;
+  $('pz-coop-msg').textContent = !roomApi ? 'Co-op needs an online connection.' : inRoom ? (puzHost ? 'You\'re the host: pick a co-op chamber when your partner has joined.' : 'The host picks the chamber. You\'ll join it automatically.') : 'Three chambers that need two players: one holds a switch while the other goes through.';
+  if (inRoom) renderWorldTeam($('pz-team'));
+}
+$('m-puz').addEventListener('click', () => { renderPuzzleMenu(); $('pz-err').hidden = true; show('scr-puz'); });
+$('b-pz-back').addEventListener('click', () => { if (teamKind === 'puzzle') toMenu(); else show('scr-menu'); });
+$('b-pr3-next').addEventListener('click', () => { const list = puz.D.coop ? PZ_COOP : PZ_MAIN, i = list.indexOf(puz.D); if (list[i + 1]) pzPick(list[i + 1].id); });
+$('b-pr3-again').addEventListener('click', () => { if (puz) pzPick(puz.id); });
+$('b-pr3-menu').addEventListener('click', () => { puz = null; state = 'menu'; mode = 'solo'; $('whud').hidden = true; $('t-timer').hidden = true; $('pz-hint').hidden = true; $('w-hp').hidden = false; refreshMenu(); renderPuzzleMenu(); show('scr-puz'); });
+$('b-pz-host').addEventListener('click', async () => { const err = $('pz-err'); err.hidden = true; try { await joinRoom('puzzle', newCode()); puzHost = true; renderPuzzleMenu(); } catch (e) { team = null; err.textContent = 'Could not open a co-op room. Try again in a moment.'; err.hidden = false; } });
+const tryPzJoin = async () => { const err = $('pz-err'); err.hidden = true; const code = readCode($('pz-code-in')); if (code.length < 4) { err.textContent = 'Codes are 5 letters and numbers.'; err.hidden = false; return; } try { await joinRoom('puzzle', code); puzHost = false; puzLast = 0; renderPuzzleMenu(); } catch (e) { team = null; err.textContent = joinErr(e, 'Could not join "' + code + '". Check the code and try again.'); err.hidden = false; } };
+$('b-pz-join').addEventListener('click', tryPzJoin);
+$('pz-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryPzJoin(); });
+$('b-pz-copy').addEventListener('click', () => copyCode($('b-pz-copy'), $('pz-code')));
+
 // =================================================================
 // ---------- Achievements and skins ----------
 // =================================================================
@@ -12783,7 +13089,7 @@ $('b-adm-tower').addEventListener('click', () => goTower($('adm-m').value));
 $('b-adm-summit').addEventListener('click', () => goTower(TOP_M));
 
 // ---------- loop ----------
-let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0;
+let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0, pzLobbyT = 0;
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   st = sharedTime();
@@ -12791,12 +13097,13 @@ function frame(ts) {
   touchTick(dt);
   admTick(dt);
   syncPeers(dt);
+  if (teamKind === 'puzzle') { pzLobbyT -= dt; if (pzLobbyT <= 0) { pzLobbyT = 0.3; pzLobbyTick(); } }
   if (teamKind === 'heist') { hxLobbyT -= dt; if (hxLobbyT <= 0) { hxLobbyT = 0.3; hxLobbyTick(); } }
   if (teamKind === 'surv') { svLobbyT -= dt; if (svLobbyT <= 0) { svLobbyT = 0.2; svLobbyTick(); } }
   if (teamKind === 'build') { bldRoomT -= dt; if (bldRoomT <= 0) { bldRoomT = 0.2; bldRoomTick(); } }
   if (teamKind === 'dive') { diveLobbyT -= dt; if (diveLobbyT <= 0) { diveLobbyT = 0.3; diveLobbyTick(); } }
   if (teamKind === 'story') { storyLobbyT -= dt; if (storyLobbyT <= 0) { storyLobbyT = 0.3; storyLobbyTick(); } }
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
   const camX = (W - viewW()) / 2;
   mouse.wx = camX + mouse.sx / scale; mouse.wy = camY + mouse.sy / scale;
   if (state === 'play') {
