@@ -54,6 +54,14 @@ body { background: var(--night); color: var(--ink); font-family: var(--ui); font
 #banner.show, #wbanner.show { opacity: 1; }
 
 /* Overlay */
+.lookbox { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; }
+#lk-prev { width: 180px; height: 213px; border-radius: 14px; background: radial-gradient(ellipse at 50% 40%, #3a3366, #17132c); border: 1px solid var(--line); }
+.lookopts { display: grid; gap: 10px; }
+.lookopts .lrow { display: grid; gap: 5px; }
+.lookopts .lsw { display: flex; flex-wrap: wrap; gap: 6px; }
+.lookopts .lsw button.dotb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); cursor: pointer; }
+.lookopts .lsw button.dotb[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--mint); }
+@media (max-width: 560px) { .lookbox { grid-template-columns: 1fr; } #lk-prev { justify-self: center; } }
 #overlay.main { place-items: center start; background: linear-gradient(90deg, rgba(8,6,18,.85) 0%, rgba(8,6,18,.55) 32%, rgba(8,6,18,0) 62%); }
 .mainmenu { display: grid; gap: clamp(18px, 4vh, 34px); align-content: center; padding: 10px clamp(8px, 5vw, 72px); }
 .mainmenu .logo { font-size: clamp(52px, 10vw, 96px); text-shadow: 0 4px 24px rgba(0,0,0,.5); }
@@ -431,7 +439,12 @@ body.touch #ed-tip { display: none; }
       <label for="name">Climber name</label>
       <input type="text" id="name" maxlength="16" placeholder="Climber" autocomplete="off" spellcheck="false">
       <p class="titled" id="m-title" hidden></p>
+      <span class="label">Outfit color</span>
       <div class="swatches" id="swatches" role="radiogroup" aria-label="Climber color"></div>
+    </div>
+    <div class="lookbox">
+      <canvas id="lk-prev" width="220" height="260" aria-label="Your climber"></canvas>
+      <div class="lookopts" id="lk-opts"></div>
     </div>
     <dl class="stats">
       <div><dt>Best height</dt><dd id="s-best">0 m</dd></div>
@@ -1364,7 +1377,7 @@ const fmtClock = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 6
 
 // ---------- save (this device only) ----------
 const SAVE_KEY = 'hookspire.save.v1';
-const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null };
+const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
   if (s && typeof s === 'object') {
@@ -1405,6 +1418,7 @@ try {
     if (typeof s.pet === 'string') save.pet = s.pet.slice(0, 20);
     if (s.duel && typeof s.duel === 'object') save.duel = s.duel;
     if (Array.isArray(s.blds)) save.blds = s.blds.slice(0, 10);
+    if (Array.isArray(s.look)) save.look = s.look.slice(0, 7);
     if (s.bldBest && typeof s.bldBest === 'object') save.bldBest = s.bldBest;
     if (Array.isArray(s.bldDone)) save.bldDone = s.bldDone.slice(0, 500);
     if (typeof s.last === 'string' && /^m-[a-z]+$/.test(s.last)) save.last = s.last;
@@ -2354,7 +2368,7 @@ function sendPresence(dt) {
     x: Math.round(P.x), y: Math.round(P.y), vx: Math.round(P.vx), vy: Math.round(P.vy),
     a: A ? [Math.round(A.x), Math.round(A.y)] : null,
     aw: A && rope.w && rope.w.length ? rope.w.slice(-8).map(q => [Math.round(q.x), Math.round(q.y)]) : null,
-    h: Math.round(runHeight * 10) / 10, cp: Math.min(reachedCp, MAX_CP),
+    h: Math.round(runHeight * 10) / 10, cp: Math.min(reachedCp, MAX_CP), lk: packLook(myLook()),
   };
   if (teamKind === 'race') {
     pr.host = raceHosting ? 1 : 0;
@@ -3551,7 +3565,23 @@ function drawHistTrail(o) {
 
 // ---------- the climber's body: a little cartoon mountaineer ----------
 // your color (or skin) is the outfit; skin tone and hair are natural, and differ from climber to climber
-const SKIN_TONES = ['#f6d2b0', '#eab58e', '#cf9466', '#a26a44', '#74492f'], HAIR_COLS = ['#2a1d16', '#5a3a26', '#9a5a2a', '#d9b25a', '#1d1d2a', '#b04a2a', '#e8e4f0'];
+const SKIN_TONES = ['#fbe0c8', '#f6d2b0', '#eab58e', '#cf9466', '#b47a50', '#a26a44', '#74492f', '#563322'];
+const HAIR_COLS = ['#2a1d16', '#5a3a26', '#9a5a2a', '#d9b25a', '#1d1d2a', '#b04a2a', '#e8e4f0', '#4f8cff', '#ff6fb5', '#5ee66b', '#a974ff'];
+const HAIR_STYLES = ['Short', 'Spiky', 'Long', 'Ponytail', 'Buzz', 'Curly'];
+const EYE_COLS = ['#1b1631', '#5a3a1e', '#3f7fd8', '#3f9a4a', '#8a7a3a', '#7a8494'];
+const GLASSES = ['None', 'Round', 'Shades'], BEARDS = ['None', 'Stubble', 'Full'];
+const LOOK_KEYS = [['skin', SKIN_TONES.length], ['hair', HAIR_COLS.length], ['style', HAIR_STYLES.length], ['eye', EYE_COLS.length], ['frk', 2], ['gls', GLASSES.length], ['brd', BEARDS.length]];
+function cleanLook(v) {
+  // a look is 7 small numbers; anything else (old saves, other players) is checked and clamped
+  const arr = Array.isArray(v) ? v : v && typeof v === 'object' ? LOOK_KEYS.map(([k]) => v[k]) : null;
+  if (!arr) return null;
+  const o = {}; LOOK_KEYS.forEach(([k, n], i) => { o[k] = clampInt(arr[i] || 0, 0, n - 1); }); return o;
+}
+const packLook = (l) => LOOK_KEYS.map(([k]) => l[k]);
+const lookColors = (l) => ({ skin: SKIN_TONES[l.skin], hair: HAIR_COLS[l.hair], style: l.style, eye: EYE_COLS[l.eye], frk: !!l.frk, gls: l.gls, brd: l.brd });
+function autoLook(key) { let h = 7; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0; return { skin: 1 + h % 6, hair: (h >> 3) % 7, style: (h >> 6) % 6, eye: (h >> 9) % 4, frk: (h >> 12) % 5 === 0 ? 1 : 0, gls: 0, brd: 0 }; }
+function myLook() { const l = cleanLook(save.look); return l || autoLook(save.name || 'Climber'); }
+function peerLook(s2) { const l = s2 && s2.raw && cleanLook(s2.raw.lk); return lookColors(l || autoLook(String(s2 && s2.n || 'Climber'))); }
 function shadeHex(c, k) {
   // k < 0 darkens, k > 0 lightens
   if (typeof c !== 'string' || c[0] !== '#' || (c.length !== 7 && c.length !== 4)) return k < 0 ? '#2e2a40' : '#f3ecdf';
@@ -3561,9 +3591,8 @@ function shadeHex(c, k) {
 }
 function looksOf(o) {
   if (o.look) return o.look;
-  const key = o.me || o.label == null || o.label === '' || o.label === (save.name || 'You') ? (save.name || 'Climber') : String(o.label);
-  let h = 7; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return { skin: SKIN_TONES[h % SKIN_TONES.length], hair: HAIR_COLS[(h >> 3) % HAIR_COLS.length], style: (h >> 6) % 3 };
+  if (o.me) return lookColors(myLook());
+  return lookColors(autoLook(o.label ? String(o.label) : 'Climber'));
 }
 function drawBody(o, bs, tilt) {
   const f = o.face || 1, L = looksOf(o), coat = bs.c, flat = typeof bs.c === 'string' ? bs.c : (bs.flat || '#8a86a0');
@@ -3617,15 +3646,31 @@ function drawBody(o, bs, tilt) {
   ctx.fillStyle = L.skin; ctx.fillRect(-1, -6.4, 2, 1.6);
   dot(0, -10.6, 5.3, L.skin);
   ctx.fillStyle = 'rgba(255,120,110,0.35)'; ctx.beginPath(); ctx.arc(2.6, -8.9, 1.2, 0, 6.283); ctx.fill();
+  // back hair (long and ponytail styles hang behind the head)
+  if (L.style === 2) { ctx.fillStyle = L.hair; ctx.beginPath(); ctx.moveTo(-5.4, -12); ctx.quadraticCurveTo(-7.4, -4, -5.4, -1.4); ctx.lineTo(-1.6, -3.6); ctx.lineTo(-1, -12); ctx.closePath(); ctx.fill(); }
+  if (L.style === 3) { ctx.strokeStyle = L.hair; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-4.6, -13); ctx.quadraticCurveTo(-9.5, -12.5 + Math.sin(gt * 6) * 0.8, -8.6, -6.4); ctx.stroke(); ctx.fillStyle = '#ff6b8b'; ctx.fillRect(-6.2, -13.6, 1.6, 1.6); }
+  // face extras: freckles and beard go on the skin, under the hair
+  if (L.frk) { ctx.fillStyle = 'rgba(140,70,40,0.55)'; for (const [fx, fy] of [[1.6, -8.6], [3, -8.2], [2.2, -7.8], [4, -8.9]]) { ctx.beginPath(); ctx.arc(fx, fy, 0.38, 0, 6.283); ctx.fill(); } }
+  if (L.brd === 1) { ctx.fillStyle = 'rgba(40,28,24,0.35)'; ctx.beginPath(); ctx.arc(0.6, -8.6, 4.4, 0.05 * Math.PI, 0.95 * Math.PI); ctx.fill(); }
+  else if (L.brd === 2) { ctx.fillStyle = L.hair; ctx.beginPath(); ctx.moveTo(-3.6, -9.6); ctx.quadraticCurveTo(-2.4, -4.4, 1.6, -4.6); ctx.quadraticCurveTo(5.2, -5.4, 5.2, -9.6); ctx.quadraticCurveTo(2.6, -7.4, -3.6, -9.6); ctx.fill(); }
+  // the hair on top
   ctx.fillStyle = L.hair; ctx.beginPath();
   if (L.style === 0) { ctx.arc(0, -11.4, 5.5, Math.PI * 0.92, Math.PI * 2.08); ctx.lineTo(-3.5, -9.5); ctx.closePath(); }
-  else if (L.style === 1) { ctx.arc(-0.4, -11.6, 5.6, Math.PI * 0.85, Math.PI * 1.95); ctx.lineTo(1, -14.5); ctx.lineTo(3.4, -13.2); ctx.lineTo(-5.4, -7.5); ctx.closePath(); }
-  else { ctx.arc(0, -11.2, 5.6, Math.PI * 0.95, Math.PI * 2.0); ctx.lineTo(-5.8, -6); ctx.lineTo(-4.4, -6); ctx.closePath(); }
-  ctx.fill();
+  else if (L.style === 1) { ctx.moveTo(-5.5, -9.4); for (let k = 0; k <= 10; k++) { const a2 = Math.PI * (0.98 + k * 0.105), r1 = k % 2 ? 8.4 : 5.4; ctx.lineTo(Math.cos(a2) * r1, -11 + Math.sin(a2) * r1); } ctx.lineTo(4.4, -13.2); ctx.quadraticCurveTo(0, -14.2, -3.6, -11.6); ctx.closePath(); }
+  else if (L.style === 2) { ctx.arc(0, -11.4, 5.6, Math.PI * 0.85, Math.PI * 2.05); ctx.lineTo(-1.5, -12.6); ctx.closePath(); }
+  else if (L.style === 3) { ctx.arc(0, -11.6, 5.5, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); }
+  else if (L.style === 4) { ctx.arc(0, -11, 5.4, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.globalAlpha *= 0.75; }
+  else { for (const [cx, cy, r2] of [[-4, -12, 2.6], [-2, -14.6, 2.7], [1.2, -15.4, 2.7], [4, -13.8, 2.5], [-4.6, -9.6, 2.2]]) { ctx.moveTo(cx + r2, cy); ctx.arc(cx, cy, r2, 0, 6.283); } }
+  ctx.fill(); if (L.style === 4) ctx.globalAlpha /= 0.75;
+  // eye, brow and smile
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(2.5, -11, 1.25, 1.45, 0, 0, 6.283); ctx.fill();
-  ctx.fillStyle = '#1b1631'; ctx.beginPath(); ctx.arc(2.9, -10.9, 0.8, 0, 6.283); ctx.fill();
+  ctx.fillStyle = L.eye || '#1b1631'; ctx.beginPath(); ctx.arc(2.9, -10.9, 0.8, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.arc(3, -10.9, 0.4, 0, 6.283); ctx.fill();
   ctx.strokeStyle = L.hair; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(1.4, -13); ctx.lineTo(3.8, -12.8); ctx.stroke();
-  ctx.strokeStyle = 'rgba(60,30,30,0.7)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(2.6, -7.9); ctx.quadraticCurveTo(3.6, -7.3, 4.3, -8); ctx.stroke();
+  if (L.brd !== 2) { ctx.strokeStyle = 'rgba(60,30,30,0.7)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(2.6, -7.9); ctx.quadraticCurveTo(3.6, -7.3, 4.3, -8); ctx.stroke(); }
+  // glasses
+  if (L.gls === 1) { ctx.strokeStyle = '#2a2230'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(2.6, -11, 1.9, 0, 6.283); ctx.moveTo(0.7, -11.2); ctx.lineTo(-2.4, -11.6); ctx.stroke(); }
+  else if (L.gls === 2) { ctx.fillStyle = '#12101f'; ctx.beginPath(); ctx.roundRect(0.6, -12.2, 4.6, 2.4, 0.9); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(1.4, -11.8, 1.2, 0.6); ctx.strokeStyle = '#12101f'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(0.7, -11.2); ctx.lineTo(-2.4, -11.6); ctx.stroke(); }
   ctx.restore();
 }
 
@@ -3760,7 +3805,7 @@ function render(dt) {
   }
   for (const s of peerState.values()) {
     if (!s.playing || teamKind === 'world') continue;
-    const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, title: s.ti ? TITLE : '' };
+    const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, look: peerLook(s), face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, title: s.ti ? TITLE : '' };
     emitTrail(o, dt, particles); s.trailAcc = o.trailAcc;
     if (o.anchor) drawRopeW(o.x, o.y, o.anchor, s.aw, 0, s.eq.rope, 0.85);
     drawClimber(o);
@@ -3789,7 +3834,7 @@ function render(dt) {
   // you
   const A = ropeAnchor();
   pushHist(P.hist, P.x, P.y);
-  const me = { x: P.x, y: P.y, vx: P.vx, vy: P.vy, base: COLORS[save.color], eq: save.eq, anchor: A, flash: P.inv > 0 && Math.floor(gt * 14) % 2 === 0, label: (peerState.size || (race && race.bots.length)) ? (save.name || 'You') : '', face: P.face, hist: P.hist, trailAcc: P.trailAcc, title: hasTitle() ? TITLE : '' };
+  const me = { x: P.x, y: P.y, vx: P.vx, vy: P.vy, me: 1, base: COLORS[save.color], eq: save.eq, anchor: A, flash: P.inv > 0 && Math.floor(gt * 14) % 2 === 0, label: (peerState.size || (race && race.bots.length)) ? (save.name || 'You') : '', face: P.face, hist: P.hist, trailAcc: P.trailAcc, title: hasTitle() ? TITLE : '' };
   if (state === 'play') { emitTrail(me, dt, particles); P.trailAcc = me.trailAcc; }
   if (A) drawRopeW(P.x, P.y, A, rope.w, rope.L, save.eq.rope);
   drawClimber(me);
@@ -3816,7 +3861,7 @@ function renderPreview(cv, eq, dt) {
   const dth = Math.cos(gt * wv) * wv * amp;
   const vx = Math.cos(th) * L * dth * 4, vy = -Math.sin(th) * L * dth * 4;
   ctx.strokeStyle = '#5ee6c1'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 6.283); ctx.stroke();
-  const o = { x, y, vx, vy, base: COLORS[save.color], eq, anchor: { x: 0, y: 0 }, face: vx >= 0 ? 1 : -1, hist: previewHist, trailAcc: previewTrailAcc };
+  const o = { x, y, vx, vy, me: 1, base: COLORS[save.color], eq, anchor: { x: 0, y: 0 }, face: vx >= 0 ? 1 : -1, hist: previewHist, trailAcc: previewTrailAcc };
   pushHist(previewHist, x, y);
   emitTrail(o, dt, previewParticles); previewTrailAcc = o.trailAcc;
   updateParticles(previewParticles, dt);
@@ -4964,7 +5009,7 @@ function renderMenuScene(dt) {
   ctx.globalAlpha = 0.75;
   for (let i = 0; i < N; i++) { const r = ring(i); drawWRing(r.x / k, r.y / k, false); }
   ctx.globalAlpha = alpha * 0.85;
-  const me = { x: pos.x / k, y: pos.y / k, vx, vy, base: COLORS[save.color], eq: save.eq, anchor: anchor ? { x: anchor.x / k, y: anchor.y / k } : null, face: vx < 0 ? -1 : 1, hist: menuHist, label: '', trailAcc: menuTrail };
+  const me = { x: pos.x / k, y: pos.y / k, vx, vy, me: 1, base: COLORS[save.color], eq: save.eq, anchor: anchor ? { x: anchor.x / k, y: anchor.y / k } : null, face: vx < 0 ? -1 : 1, hist: menuHist, label: '', trailAcc: menuTrail };
   pushHist(menuHist, me.x, me.y);
   if (me.anchor) drawRope(me.x, me.y, me.anchor.x, me.anchor.y, 0, save.eq.rope, alpha);
   if (!done) { emitTrail(me, dt, menuParts); menuTrail = me.trailAcc; }
@@ -5108,7 +5153,7 @@ function renderWorld(dt) {
   if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive') for (const s of peerState.values()) {
     if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || mode === 'train') continue;
     const fx = s.fx || 0;
-    const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, alpha: fx & 1 ? (mode === 'pvp' ? 0.12 : 0.3) : 1, sc: fx & 2 ? 0.55 : 1, title: s.ti ? TITLE : '' };
+    const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, look: peerLook(s), face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, alpha: fx & 1 ? (mode === 'pvp' ? 0.12 : 0.3) : 1, sc: fx & 2 ? 0.55 : 1, title: s.ti ? TITLE : '' };
     emitTrail(o, dt, particles); s.trailAcc = o.trailAcc;
     if (o.anchor) drawRopeW(o.x, o.y, o.anchor, s.aw, 0, s.eq.rope, 0.85);
     drawClimber(o);
@@ -5134,7 +5179,7 @@ function renderWorld(dt) {
   // you
   const A = ropeAnchor();
   pushHist(P.hist, P.x, P.y);
-  const me = { x: P.x, y: P.y, vx: P.vx, vy: P.vy, base: COLORS[save.color], eq: save.eq, anchor: A, flash: P.inv > 0 && Math.floor(gt * 14) % 2 === 0, label: (peerState.size || mode === 'pvp') ? (save.name || 'You') : '', face: P.face, hist: P.hist, trailAcc: P.trailAcc, alpha: ab.active.invis > 0 ? 0.35 : 1, sc: ab.active.shrink > 0 ? 0.55 : 1, title: hasTitle() ? TITLE : '' };
+  const me = { x: P.x, y: P.y, vx: P.vx, vy: P.vy, me: 1, base: COLORS[save.color], eq: save.eq, anchor: A, flash: P.inv > 0 && Math.floor(gt * 14) % 2 === 0, label: (peerState.size || mode === 'pvp') ? (save.name || 'You') : '', face: P.face, hist: P.hist, trailAcc: P.trailAcc, alpha: ab.active.invis > 0 ? 0.35 : 1, sc: ab.active.shrink > 0 ? 0.55 : 1, title: hasTitle() ? TITLE : '' };
   if (mode === 'pvp' && pvp && pvp.chess) { const mt = chessMyType(); me.base = KF_COL[pvp.chess.mySide]; me.eq = NOEQ; me.label = KF_TYPES[mt].g[pvp.chess.mySide] + ' ' + KF_TYPES[mt].n + ' (you)'; me.title = ''; }
   if (state === 'play') {
     emitTrail(me, dt, particles); P.trailAcc = me.trailAcc;
@@ -8090,7 +8135,35 @@ for (const [box, out] of [['scr-play', 'pl-desc'], ['scr-coll', 'co-desc']]) doc
 });
 $('mm-play').addEventListener('click', () => show('scr-play'));
 $('mm-coll').addEventListener('click', () => show('scr-coll'));
-$('mm-prof').addEventListener('click', () => show('scr-prof'));
+$('mm-prof').addEventListener('click', () => { renderLookOpts(); show('scr-prof'); });
+
+// ---------- Profile: change how your climber looks ----------
+function renderLookOpts() {
+  const box = $('lk-opts'), L = myLook(); box.textContent = '';
+  const set = (k, v) => { const l = myLook(); l[k] = v; save.look = packLook(l); writeSave(); presenceClock = 0; renderLookOpts(); };
+  const row = (title, build) => { const r = document.createElement('div'); r.className = 'lrow'; const t = document.createElement('span'); t.className = 'label'; t.textContent = title; const w = document.createElement('div'); w.className = 'lsw'; build(w); r.append(t, w); box.append(r); };
+  const dots = (k, cols) => (w) => cols.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dotb'; b.style.background = c; b.setAttribute('aria-pressed', String(L[k] === i)); b.setAttribute('aria-label', title(k) + ' ' + (i + 1)); b.addEventListener('click', () => set(k, i)); w.append(b); });
+  const seg = (k, names) => (w) => { w.classList.add('seg'); names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(L[k] === i)); b.addEventListener('click', () => set(k, i)); w.append(b); }); };
+  const title = (k) => ({ skin: 'Skin tone', hair: 'Hair color', eye: 'Eye color' })[k] || k;
+  row('Skin tone', dots('skin', SKIN_TONES));
+  row('Hair color', dots('hair', HAIR_COLS));
+  row('Hairstyle', seg('style', HAIR_STYLES));
+  row('Eye color', dots('eye', EYE_COLS));
+  row('Glasses', seg('gls', GLASSES));
+  row('Beard', seg('brd', BEARDS));
+  row('Freckles', seg('frk', ['No', 'Yes']));
+  row('', (w) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '🎲 Random look'; b.addEventListener('click', () => { const r = {}; LOOK_KEYS.forEach(([k, n]) => { r[k] = Math.floor(Math.random() * n); }); r.gls = Math.random() < 0.25 ? 1 + Math.floor(Math.random() * 2) : 0; r.brd = Math.random() < 0.25 ? 1 + Math.floor(Math.random() * 2) : 0; save.look = packLook(r); writeSave(); presenceClock = 0; renderLookOpts(); }); w.append(b); });
+}
+function drawLookPreview() {
+  const cv = $('lk-prev'), c2 = cv.getContext('2d'), keep = ctx;
+  c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height);
+  ctx = c2; c2.save(); c2.translate(110, 150); c2.scale(3, 3);
+  const t = gt;
+  try { drawClimber({ x: 0, y: 0, vx: 0, vy: 0, me: 1, base: COLORS[save.color], eq: save.eq, face: Math.sin(t * 0.6) > -0.6 ? 1 : -1, label: '' }); } catch (e) {}
+  c2.restore(); ctx = keep;
+}
+(function lookLoop() { if (current === 'scr-prof') { if (!$('lk-opts').childElementCount) renderLookOpts(); drawLookPreview(); } else if ($('lk-opts').childElementCount) $('lk-opts').textContent = ''; requestAnimationFrame(lookLoop); })();
+
 for (const id of ['b-pl-back', 'b-co-back', 'b-pf-back']) $(id).addEventListener('click', () => { menuReturn = null; refreshMenu(); show('scr-menu'); });
 $('m-last').addEventListener('click', () => { const src = save.last && document.getElementById(save.last); if (src) { menuReturn = 'scr-play'; src.click(); } });
 refreshLast();
