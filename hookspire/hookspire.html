@@ -365,6 +365,7 @@ body.touch #ed-tip { display: none; }
   <div class="kroster" id="k-roster" hidden></div>
   <div class="kmenu" id="k-menu" hidden></div>
   <div class="hint" id="k-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> attack · <b>Q</b> piece move · <b>1–8 / Tab</b> switch · <b>O</b> order all · <b>M</b> map</div>
+  <div class="hint" id="hs-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>1</b> smoke · <b>2</b> decoy · <b>3</b> EMP · <b>4</b> zip hook · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="sv-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> yank a hooked monster · <b>Hold X, C×3</b> Grit Blast · weapons fire on their own · <b>Esc</b> pause</div>
   <div class="hint" id="d-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> or <b>Click</b> slash · <b>Q</b> sword power · <b>W</b> reel / yank · <b>Esc</b> pause</div>
   <div class="hint" id="r-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / jump / yank · <b>E</b> use item · <b>R</b> back to last gate · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
@@ -403,6 +404,7 @@ body.touch #ed-tip { display: none; }
           <button class="mode" id="m-world"><i class="mi" aria-hidden="true">🌍</i><b>Hookworld</b><small>An open world to swing around. Find hidden abilities.</small></button>
           <button class="mode" id="m-story"><i class="mi" aria-hidden="true">📖</i><b>Story Mode</b><small>The Fallen Spire. The whole story, in five chapters. Play solo or with a friend.</small></button>
           <button class="mode" id="m-dive"><i class="mi" aria-hidden="true">🤿</i><b>Treasure Dive</b><small>10 underwater caves. Grab treasure and get back up before your air runs out. Solo or co-op.</small></button>
+          <button class="mode" id="m-heist"><i class="mi" aria-hidden="true">💰</i><b>Heist</b><small>Sneak through 8 guarded vaults. Dodge flashlights, lasers, cameras and dogs, grab the loot and the prize, and get out. Gadgets, stars and Ultra Tokens. Solo or co-op.</small></button>
           <button class="mode" id="m-bld"><i class="mi" aria-hidden="true">🧱</i><b>Level Builder</b><small>Build your own levels with blocks, rings, hazards and coins. Play them, share them with a code, or build together online.</small></button>
         </div>
       </div>
@@ -423,7 +425,7 @@ body.touch #ed-tip { display: none; }
 
   <section class="panel" id="scr-coll" hidden>
     <div class="head-row"><h2>Shop &amp; Collection</h2><button class="link" id="b-co-back">Back</button></div>
-    <p class="mm-foot"><span class="tok"><span class="coin"></span><span id="co-tokens">0</span> tokens</span> · <span id="co-pearls">0</span> pearls</p>
+    <p class="mm-foot"><span class="tok"><span class="coin"></span><span id="co-tokens">0</span> tokens</span> · <span id="co-pearls">0</span> pearls · <span id="co-ultra">0</span> Ultra Tokens</p>
     <div class="modes two">
       <button class="mode shop" id="m-gacha"><i class="mi" aria-hidden="true">🎰</i><b>Gacha</b><small>Spend 5 tokens to spin for hats, colors, ropes, trails and auras.</small></button>
       <button class="mode" id="m-dshop"><i class="mi" aria-hidden="true">🐚</i><b>Pearl Shop</b><small>Spend pearls from Treasure Dive on diving gear, pets that follow you everywhere, and ocean items.</small></button>
@@ -947,6 +949,34 @@ body.touch #ed-tip { display: none; }
     <div class="row"><button class="btn primary" id="b-sr2-again">Play again</button><button class="btn" id="b-sr2-menu">Back</button></div>
   </section>
 
+  <section class="panel wide" id="scr-heist" hidden>
+    <div class="head-row"><h2>Heist</h2><span class="note" id="hx-rec"></span></div>
+    <p>Sneak in, grab the loot and the vault's <b>prize</b>, and get back out the exit. Guards see you in their flashlight beams, cameras sweep the halls, lasers trip the alarm and dogs smell you nearby. If the alarm goes off, guards chase you and the exit locks when the timer runs out. Caught 3 times and you're busted.</p>
+    <div id="hx-vaults" class="snodes"></div>
+    <p class="note" id="hx-gadgets"></p>
+    <div class="adm-sec">
+      <h3 style="color:var(--mint)">Co-op</h3>
+      <p class="note" id="hx-coop-msg"></p>
+      <div id="hx-coop-box" hidden style="display:grid;gap:8px">
+        <div class="code-box"><div><div class="label">Co-op code</div><div class="code" id="hx-code"></div></div><button class="btn" id="b-hx-copy">Copy code</button></div>
+        <div class="team" id="hx-team"></div>
+      </div>
+      <div class="row"><button class="btn" id="b-hx-host">Host co-op</button></div>
+      <div class="join" id="hx-join"><label for="hx-code-in">Join a friend's heist</label><input type="text" id="hx-code-in" maxlength="6" placeholder="Co-op code" autocomplete="off" spellcheck="false"><button class="btn" id="b-hx-join">Join</button></div>
+      <p class="err" id="hx-err" hidden></p>
+    </div>
+    <p class="note">Stars: ⭐ escape with the prize · ⭐ no alarm · ⭐ all the loot. Loot and new stars give tokens. The first time you steal each vault's prize you get an <b>Ultra Token</b>, and another for your first 3 stars on it. Get all 24 stars for the Phantom Thief skin.</p>
+    <button class="link" id="b-hx-back">Back to menu</button>
+  </section>
+
+  <section class="panel" id="scr-hxres" hidden>
+    <h2 id="hr2-title"></h2>
+    <p id="hr2-stars" style="font-size:28px;margin:0"></p>
+    <p id="hr2-sub"></p>
+    <p class="note" id="hr2-msg"></p>
+    <div class="row"><button class="btn primary" id="b-hr2-next">Next vault</button><button class="btn" id="b-hr2-again">Try again</button><button class="btn" id="b-hr2-menu">Back to the vaults</button></div>
+  </section>
+
   <section class="panel wide" id="scr-hr" hidden>
     <h2>Hook Racing</h2>
     <p>Race 3 laps around a looping track. Pass every gate in order: the next one glows green, and a checkered line marks the finish. Fly through orange boost rings, find the narrow shortcuts in the middle wall, and grab <b>?</b> boxes for items (press <kbd>E</kbd> to use one).</p>
@@ -1099,6 +1129,10 @@ body.touch #ed-tip { display: none; }
         <div class="row">
           <input class="adm-in" type="number" id="adm-pearl" min="0" max="9999999" value="500" aria-label="Pearls">
           <button class="btn" id="b-adm-padd">Add pearls</button><button class="btn" id="b-adm-pset">Set pearls</button>
+        </div>
+        <div class="row">
+          <input class="adm-in" type="number" id="adm-ultra" min="0" max="999999" value="10" aria-label="Ultra Tokens">
+          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button>
         </div>
         <div class="seg small">
           <button type="button" id="b-adm-items">All items and skins</button>
@@ -1335,6 +1369,7 @@ const PALETTES = [
   { id: 'r_sand', n: 'Sand Racer', cols: ['#fff1c9', '#f0d58a', '#c49a5a', '#8a6a3a'], hat: 'racehelm', hc: '#f0d58a', rope: 'plain', rc: '#c49a5a', trail: 'dot', aura: 'glow', ac: '#f0d58a', glow: 8, race: 'hr_dunes' },
   { id: 'r_jungle', n: 'Jungle Racer', cols: ['#c8ff9e', '#5fd36b', '#2f8a3a', '#2f4a26'], hat: 'racehelm', hc: '#5fd36b', rope: 'plain', rc: '#8a6d52', trail: 'leaf', aura: 'orbit', ac: '#5fd36b', glow: 8, race: 'hr_jungle' },
   { id: 'r_crystal', n: 'Crystal Racer', cols: ['#ffffff', '#c7a8ff', '#7fd8ff', '#4a4068'], hat: 'racehelm', hc: '#c7a8ff', rope: 'glow', rc: '#c7a8ff', trail: 'star', aura: 'rainbowring', ac: '#c7a8ff', glow: 14, race: 'hr_crystal' },
+  { id: 'phantom', n: 'Phantom Thief', cols: ['#2a2f3d', '#1b1631', '#ffd34d', '#12101f'], hat: 'top', hc: '#1b1631', rope: 'chain', rc: '#ffd34d', trail: 'dot', aura: 'pulse', ac: '#ffd34d', glow: 6, heist: true },
   { id: 'survivor', n: 'Survivor', cols: ['#9aa4b8', '#5a6478', '#c2402a', '#2a2f3d'], hat: 'viking', hc: '#9aa4b8', rope: 'chain', rc: '#c2402a', trail: 'spark', aura: 'pulse', ac: '#ff5a6e', glow: 10, surv: true },
   { id: 'builder', n: 'Builder', cols: ['#ffd34d', '#ff9a3d', '#5a6478', '#2a2f3d'], hat: 'cap', hc: '#ffd34d', rope: 'chain', rc: '#ffd34d', trail: 'sq', aura: 'pulse', ac: '#ffd34d', glow: 8, bld: true },
   { id: 'duelist', n: 'Duelist', cols: ['#f3f0ff', '#c0c8d8', '#5a6478', '#2a2f3d'], hat: 'forgehelm', hc: '#c0c8d8', rope: 'chain', rc: '#e8e4f0', trail: 'spark', aura: 'pulse', ac: '#ff5a6e', glow: 10, duel: true },
@@ -1353,7 +1388,7 @@ for (const s of PALETTES) PAL_BY[s.id] = s;
 const SKINS = SKIN_ORDER.map(id => PAL_BY[id]);
 const HAT_NAMES = { cap: 'Cap', beanie: 'Beanie', band: 'Headband', top: 'Top Hat', bucket: 'Hat', crown: 'Crown', prop: 'Propeller', halo: 'Halo', comet: 'Crown', flame: 'Flame', antenna: 'Antenna', tricorn: 'Tricorn', flower: 'Blossom', horns: 'Horns', bubble: 'Helmet', shards: 'Shards', moon: 'Moon', boltcrown: 'Bolt Crown', icecrown: 'Ice Crown', coralcrown: 'Coral Crown', glacier: 'Glacier Crown', forgehelm: 'Forge Helm', spirecrown: 'Spire Crown', racehelm: 'Racing Helmet' };
 const SKIN_BY = Object.create(null);
-for (const s of [...SKINS, PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, ...PALETTES.filter(p => p.race)]) {
+for (const s of [...SKINS, PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, ...PALETTES.filter(p => p.race)]) {
   SKIN_BY[s.id] = s;
   const base = { r: 5, ex: true, sk: s.id };
   ITEMS.push(Object.assign({ cat: 'hat', id: 'k_' + s.id + '_h', n: s.n + ' ' + HAT_NAMES[s.hat], k: s.hat, c: s.hc || s.cols[1], c2: s.cols[0] }, base));
@@ -1414,7 +1449,7 @@ const fmtClock = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 6
 
 // ---------- save (this device only) ----------
 const SAVE_KEY = 'hookspire.save.v1';
-const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null };
+const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
   if (s && typeof s === 'object') {
@@ -1457,6 +1492,7 @@ try {
     if (Array.isArray(s.blds)) save.blds = s.blds.slice(0, 10);
     if (Array.isArray(s.look)) save.look = s.look.slice(0, 7);
     if (s.surv && typeof s.surv === 'object') save.surv = s.surv;
+    if (s.heist && typeof s.heist === 'object') save.heist = s.heist;
     if (s.bldBest && typeof s.bldBest === 'object') save.bldBest = s.bldBest;
     if (Array.isArray(s.bldDone)) save.bldDone = s.bldDone.slice(0, 500);
     if (typeof s.last === 'string' && /^m-[a-z]+$/.test(s.last)) save.last = s.last;
@@ -1620,7 +1656,7 @@ function musicWant() {
   if (state === 'menu') return 'menu';
   if (mode === 'story') return story && story.L && story.L.goal === 'boss' ? 'boss' : 'story';
   if (mode === 'pvp') return 'pvp';
-  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv') return 'world';
+  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') return 'world';
   return 'climb';
 }
 function musicTick() {
@@ -1818,11 +1854,12 @@ addEventListener('keydown', (e0) => {
     if (save.adm && !e.repeat && (e.code === 'KeyG' || e.code === 'KeyF')) admToggle(e.code === 'KeyG' ? 'god' : 'fly');
     if (e.code === 'Escape' && (kfMenuOpen() || (pvp && pvp.chess && pvp.chess.picking))) { kfCloseMenu(); pvp.chess.picking = null; }
     else if (e.code === 'Escape' || e.code === 'KeyP') pause();
-    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv') {
+    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') {
       if (mode === 'pvp' && pvp && pvp.chess) chessKey(e);
       else if (mode === 'story') { if (e.code === 'KeyR' && !e.repeat && story && !story.done) storyRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'trial') { if (e.code === 'KeyR' && !e.repeat && trial) startTrial(trial.n); }
       else if (mode === 'surv') { if (e.code === 'KeyE' && !e.repeat) svYank(); }
+      else if (mode === 'heist') { if (!e.repeat && /^Digit[1-4]$/.test(e.code)) hxUseGadget(+e.code.slice(5) - 1); else if (e.code === 'KeyR' && !e.repeat && heist && !heist.done) hxPick(heist.n); }
       else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); }
       else if (mode === 'dive') { if (e.code === 'KeyR' && !e.repeat && dive && !dive.done) { diveSurface(true); banner('Back to the boat', 'You dropped what you were carrying'); } else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'train') { if (e.code === 'KeyR' && !e.repeat) trainRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
@@ -1889,7 +1926,7 @@ function rayCircle(ox, oy, ux, uy, cx, cy, r) {
 // ---------- rope wrapping: the rope bends around corners it swings into ----------
 function ropeCorners(x0, y0, x1, y1) {
   const out = [];
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv') && hw) {
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') && hw) {
     const vx0 = Math.floor(x0 / TS), vx1 = Math.ceil(x1 / TS), vy0 = Math.floor(y0 / TS), vy1 = Math.ceil(y1 / TS);
     if ((vx1 - vx0 + 1) * (vy1 - vy0 + 1) > 1600) return out;
     for (let vy = vy0; vy <= vy1; vy++) for (let vx = vx0; vx <= vx1; vx++) {
@@ -1910,7 +1947,7 @@ function ropeBlocked(ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);
   if (d < 24) return false;
   const sx = ax + dx / d * 8, sy = ay + dy / d * 8; // skip the bit of rope right at the hook or corner
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv') && hw) return !wLos(sx, sy, bx, by);
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') && hw) return !wLos(sx, sy, bx, by);
   return lineBlocked(sx, sy, bx, by, chunksBetween(Math.min(ay, by) - 60, Math.max(ay, by) + 60));
 }
 const triSide = (p, a, b) => (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
@@ -2194,7 +2231,7 @@ function burst(x, y, color, n, spd) {
 }
 let bannerTimer = 0;
 function banner(small, big, detail) {
-  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
+  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
   el.textContent = '';
   const s = document.createElement('small'); s.textContent = small;
   el.append(s, document.createTextNode(big));
@@ -2343,7 +2380,7 @@ function syncPeers(dt) {
     const age = Math.min(0.15, Math.max(0, (now - pe.updatedAt) / 1000));
     const vx = clamp(num(pr.vx) || 0, -MAXV, MAXV), vy = clamp(num(pr.vy) || 0, -MAXV, MAXV);
     let s = peerState.get(pe.peer);
-    const wb = teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv', WB = hw ? hw.wt * TS : WPX, HB = hw ? hw.ht * TS : HPX;
+    const wb = teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist', WB = hw ? hw.wt * TS : WPX, HB = hw ? hw.ht * TS : HPX;
     const tx = clamp(x + vx * age, 0, wb ? WB : W), ty = clamp(y + vy * age, wb ? 0 : SUMMIT_Y - 800, wb ? HB : 10);
     if (!s) { s = { id: pe.peer, rx: tx, ry: ty, hist: [], bots: [], trailAcc: 0 }; peerState.set(pe.peer, s); }
     s.tx = tx; s.ty = ty; s.vx = vx; s.vy = vy;
@@ -2424,6 +2461,7 @@ function sendPresence(dt) {
   if (teamKind === 'dive') divePresence(pr);
   if (teamKind === 'build') bldPresence(pr);
   if (teamKind === 'surv') svPresence(pr);
+  if (teamKind === 'heist') hxPresence(pr);
   if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story') pr.fx = (ab.active.invis > 0 ? 1 : 0) | (ab.active.shrink > 0 ? 2 : 0) | (ab.active.fly > 0 ? 4 : 0) | (ab.active.shield > 0 ? 8 : 0);
   if (teamKind === 'pvp') pvpPresence(pr);
   const kk = admKicks();
@@ -2528,12 +2566,12 @@ function followerCheck() {
 }
 
 // ---------- screens ----------
-const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
+const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
 let helpReturn = 'scr-menu', current = 'scr-menu';
 var menuReturn = null;
 function show(id) {
   if (id === 'scr-menu' && menuReturn) id = menuReturn;
-  if (id === 'scr-coll') { $('co-tokens').textContent = String(save.tokens); $('co-pearls').textContent = String(dv().pearls); }
+  if (id === 'scr-coll') { $('co-tokens').textContent = String(save.tokens); $('co-pearls').textContent = String(dv().pearls); $('co-ultra').textContent = String(hxSave().ultra); }
   current = id;
   $('overlay').hidden = !id;
   $('overlay').classList.toggle('main', id === 'scr-menu');
@@ -2620,7 +2658,7 @@ function toMenu() {
   ab.active = {}; ab.cd = {};
   kfCloseMenu();
   if (typeof sDlg !== 'undefined') { sDlg.lines = null; $('dlg').hidden = true; $('radio').hidden = true; }
-  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
+  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
   trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
   toCheckpoint(0);
@@ -4516,6 +4554,7 @@ function useAbility(i) {
   if (!id || state !== 'play') return;
   if (mode === 'pvp' && pvp && pvp.duel) return; // duels are sword + hook only
   if (mode === 'build') return; // custom levels: hook only, so best times are fair
+  if (mode === 'heist') return; // Heist: gadgets on 1-4 instead
   if (mode === 'surv') return; // Survival Waves: your wave weapons, the hook and the Grit Blast
   if (mode === 'pvp' && pvp && (Date.now() < pvp.start || !pvp.me.alive || pvp.over || Date.now() < pvp.me.freezeUntil)) return;
   if (ab.cd[id] > 0 || ab.active[id] > 0) return;
@@ -4804,7 +4843,7 @@ function updateWorldHud(dt) {
   if (wHP !== lastHP) {
     lastHP = wHP;
     const el = $('w-hp'); el.textContent = '';
-    const mx = mode === 'surv' && surv ? surv.st.maxhp : mode === 'story' ? W_HP : mode === 'pvp' ? (pvp && pvp.duel ? DUEL_HP : P_HP + gHP()) : wMax();
+    const mx = mode === 'heist' ? 3 : mode === 'surv' && surv ? surv.st.maxhp : mode === 'story' ? W_HP : mode === 'pvp' ? (pvp && pvp.duel ? DUEL_HP : P_HP + gHP()) : wMax();
     el.classList.toggle('low', wHP === 1);
     for (let i = 0; i < mx; i++) { const pip = document.createElement('i'); if (i >= wHP) pip.className = 'off'; if (i >= W_HP && mode !== 'story') pip.style.background = i < wHP ? '#ff9a3d' : ''; el.append(pip); }
     el.setAttribute('aria-label', 'Health ' + wHP + ' of ' + mx);
@@ -4817,12 +4856,14 @@ function updateWorldHud(dt) {
   if (mode === 'dive' && dive) diveHud();
   if (mode === 'build' && bld) bldHud();
   if (mode === 'surv' && surv) survHud();
+  if (mode === 'heist' && heist) heistHud();
   wHudT -= dt;
   if (wHudT > 0) return;
   wHudT = 0.4;
   if (mode === 'story' && story) storyHudSlow();
   else if (mode === 'train' && train) trainHudSlow();
   else if (mode === 'dive' && dive) diveHudSlow();
+  else if (mode === 'heist' && heist) heistHudSlow();
   else if (mode === 'surv' && surv) $('w-found').textContent = 'Weapons: ' + surv.weps.map(w => SV_WEP[w.id].ic + '★'.repeat(w.t)).join('  ') + ' · ❤ ' + surv.st.hp + '/' + surv.st.maxhp;
   else if (mode === 'trial' && trial) {
     $('w-found').textContent = 'Falls ' + trial.deaths + (trState().best[trial.n] ? ' · Best ' + fmtTime(trState().best[trial.n]) : '');
@@ -4901,6 +4942,7 @@ function sceneKey() {
   if (mode === 'dive') return 'ruins';
   if (mode === 'edit' || mode === 'build') return 'day';
   if (mode === 'surv') return 'dusk';
+  if (mode === 'heist') return 'neon';
   return 'day';
 }
 const hsh = (i) => { const v = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -5195,8 +5237,8 @@ function renderWorld(dt) {
   ctx.fillStyle = '#ff5a6e';
   for (const s of hw.shots) if (inView(s.x, s.y)) { ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, 6.283); ctx.fill(); }
   // teammates
-  if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv') for (const s of peerState.values()) {
-    if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || (mode === 'surv' && (!surv || !s.raw || !s.raw.sg || s.raw.sg.id !== surv.sid || !s.raw.sg.al)) || mode === 'train') continue;
+  if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist') for (const s of peerState.values()) {
+    if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || (mode === 'surv' && (!surv || !s.raw || !s.raw.sg || s.raw.sg.id !== surv.sid || !s.raw.sg.al)) || (mode === 'heist' && (!heist || !s.raw || !s.raw.hg || s.raw.hg.sid !== heist.sid)) || mode === 'train') continue;
     const fx = s.fx || 0;
     const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, look: peerLook(s), face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, alpha: fx & 1 ? (mode === 'pvp' ? 0.12 : 0.3) : 1, sc: fx & 2 ? 0.55 : 1, title: s.ti ? TITLE : '' };
     emitTrail(o, dt, particles); s.trailAcc = o.trailAcc;
@@ -5237,6 +5279,7 @@ function renderWorld(dt) {
   if (mode === 'dive' && dive) diveRender();
   if ((mode === 'edit' || mode === 'build') && bld) bldRender();
   if (mode === 'surv' && surv) survRender();
+  if (mode === 'heist' && heist) heistRender();
   if (mode !== 'edit' && (mode !== 'pvp' || (pvp && pvp.me.alive))) {
     if (A) drawRopeW(P.x, P.y, A, rope.w, rope.L, ab.active.static > 0 ? 'r_bolt' : save.eq.rope);
     if (ab.active.flip > 0) { ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, -1); ctx.translate(-P.x, -P.y); drawClimber(me); ctx.restore(); } else drawClimber(me);
@@ -5251,6 +5294,7 @@ function renderWorld(dt) {
   drawParticles(particles);
   if (mode === 'story' && story) storyOverlay();
   if (mode === 'dive' && dive) diveOverlay();
+  if (mode === 'heist' && heist) heistOverlay();
   if ((mode === 'edit' || mode === 'build') && bld) bldOverlay();
 }
 function worldFrame(dt) {
@@ -5267,6 +5311,7 @@ function worldFrame(dt) {
     else if (mode === 'dive' && dive) diveTick(dt);
     else if (mode === 'build' && bld) bldTick(dt);
     else if (mode === 'surv' && surv) svTick(dt);
+    else if (mode === 'heist' && heist) hxTick(dt);
   } else if (state === 'edit' && mode === 'edit' && bld) { edTick(dt); gt += dt;
   } else { acc = 0; wAim = null; gt += dt; }
   if (mode === 'pvp' && pvp && (state === 'play' || (pvp.online && state !== 'menu'))) pvpTick(dt);
@@ -8175,7 +8220,7 @@ function refreshLast() {
   b.hidden = !src || src.disabled;
   if (src) b.textContent = '▶ Continue: ' + src.querySelector('b').textContent;
 }
-document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
+document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
 document.querySelectorAll('#scr-coll .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-coll'; }, true));
 document.querySelectorAll('#scr-menu .mm-item').forEach((el) => el.addEventListener('click', () => { menuReturn = null; }, true));
 for (const [box, out] of [['scr-play', 'pl-desc'], ['scr-coll', 'co-desc']]) document.querySelectorAll('#' + box + ' .mode').forEach((el) => {
@@ -8216,7 +8261,7 @@ function drawLookPreview() {
 for (const id of ['b-pl-back', 'b-co-back', 'b-pf-back']) $(id).addEventListener('click', () => { menuReturn = null; refreshMenu(); show('scr-menu'); });
 $('m-last').addEventListener('click', () => { const src = save.last && document.getElementById(save.last); if (src) { menuReturn = 'scr-play'; src.click(); } });
 refreshLast();
-const BACKS = ['b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
+const BACKS = ['b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
 function menuBack() {
   const sec = document.getElementById(current);
   const b = sec && BACKS.map(id => sec.querySelector('#' + id)).find(Boolean);
@@ -8268,7 +8313,7 @@ function touchSeen() { if (!touchUsed) { touchUsed = true; touchRefresh(); } }
 addEventListener('touchstart', touchSeen, { passive: true, capture: true });
 function snapAim() {
   // touch aim assist: snap to the nearest ring within a thumb's width of your finger
-  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv') || !hw;
+  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') || !hw;
   let best = null, bd = R2;
   const consider = (x, y, toScreen) => {
     if (Math.hypot(x - P.x, y - P.y) > (tower ? RANGE * gRng() : curRange()) * 0.97) return;
@@ -8356,13 +8401,14 @@ function touchLayout() {
     tbtn(pad, 'big', tag ? 'Tag<br>shot' : pvp.hr ? 'Use<br>item' : 'Shoot', keyOf('attack'), pvp.hr ? { tap: true } : undefined);
   }
   if (mode === 'surv') tbtn(pad, 'big', 'Yank', 'KeyE', { tap: true });
+  if (mode === 'heist') for (let i = 0; i < 4; i++) { const b = tbtn(abl, 'ab', '<b>' + (i + 1) + '</b>' + HX_GADGETS[i].ic, 'Digit' + (i + 1), { tap: true }); if (i >= hxGadgetsOpen()) b.style.opacity = '.4'; }
   if (mode === 'world' || mode === 'story' || mode === 'train' || mode === 'dive' || (pv && !kf)) {
     const h = hs();
     for (let i = 0; i < 5; i++) { const id = h.slots[i]; const b = tbtn(abl, 'ab', '<b>' + (i + 1) + '</b>' + (id ? ABIL[id].n.split(' ')[0] : '—'), 'Digit' + (i + 1), { tap: true }); if (!id) b.style.opacity = '.4'; }
   }
   if (mode === 'world') tbtn(side, 'sm', '⚙', keyOf('equip'), { tap: true }).title = 'Equip';
   if (mode === 'world' || pv) tbtn(side, 'sm', '🗺', keyOf('map'), { tap: true }).title = 'Map';
-  if ((pv && pvp.hr) || mode === 'world' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'build' || mode === 'solo' || mode === 'coop' || (mode === 'race' && !raceCountdown())) tbtn(side, 'sm', mode === 'world' ? '🔥' : '↺', keyOf('reset'), { tap: true }).title = mode === 'world' ? 'Campfire' : mode === 'trial' ? 'Restart' : 'Checkpoint';
+  if ((pv && pvp.hr) || mode === 'world' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'build' || mode === 'heist' || mode === 'solo' || mode === 'coop' || (mode === 'race' && !raceCountdown())) tbtn(side, 'sm', mode === 'world' ? '🔥' : '↺', keyOf('reset'), { tap: true }).title = mode === 'world' ? 'Campfire' : mode === 'trial' ? 'Restart' : 'Checkpoint';
   tbtn(side, 'sm', SET.mute ? '🔇' : '🔊', keyOf('mute'), { tap: true }).title = 'Mute';
   tbtn(side, 'sm', '?', keyOf('help'), { tap: true }).title = 'How to play';
   tbtn(side, 'sm', 'II', 'Escape', { tap: true }).title = 'Pause';
@@ -11638,6 +11684,293 @@ $('b-sv-join').addEventListener('click', trySvJoin);
 $('sv-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') trySvJoin(); });
 $('b-sv-copy').addEventListener('click', () => copyCode($('b-sv-copy'), $('sv-code')));
 
+
+// =================================================================
+// ---------- Heist: 8 guarded vaults, gadgets, stars and Ultra Tokens ----------
+// =================================================================
+const HX_MAPS = {"1": ["============================================================", "=..........................................................=", "=..........................................................=", "=..........................................................=", "=..........................................................=", "=..........................................................=", "=..........................................................=", "=..........................................................=", "=..........................................................=", "=....................o.....................................=", "=..........................................................=", "=..........................................................=", "=.......................................$.......g......V...=", "=.......############...####################################=", "=..........................................................=", "=....................o.....................................=", "=..........................................................=", "=..........................................................=", "=X.S..........................$.....g.......$..............=", "============================================================"], "2": ["================================================================", "=.......................l......................................=", "=..............................................................=", "=..............................................................=", "=..............................................................=", "=..............................................................=", "=..............................................................=", "=..............................................................=", "=..............................................................=", "=..............o...............................o...............=", "=..............................................................=", "=..............................................................=", "=...........................$.............................$.V..=", "=.......######...#############################...##############=", "=.........................l.......L.c...l......................=", "=..............o...............................o...............=", "=..............................................................=", "=..............................................................=", "=X.S..........................$.....................$...g......=", "================================================================"], "3": ["====================================================================", "=...........................................l......................=", "=..................................................................=", "=..................................................................=", "=..................................................................=", "=..................................................................=", "=..................................................................=", "=..................................................................=", "=..................................................................=", "=..................o...............................o...............=", "=..................................................................=", "=..................................................................=", "=.............................$.........d...................g...V..=", "=.......##########...#############################...##############=", "=...........................l...........................l..........=", "=..................o...............................o...............=", "=..................................................................=", "=..................................................................=", "=X.S............................d...$.....................$........=", "===================================================================="], "4": ["================================================================", "=.......................................................D......=", "=.......................................................D......=", "=..........................o............................D......=", "=.......................................................D......=", "=.......................................................D......=", "=.........k.............................$.....d.........D......=", "=#########################...##########################.D......=", "=.....................c.................................D......=", "=..............o...........o.................o..........D......=", "=.......................................................D......=", "=.......................................................D......=", "=.............................g.........................D...V..=", "=.......######...###########################...################=", "=..............................................................=", "=..............o.............................o.................=", "=..............................................................=", "=..............................................................=", "=X.S................$.............g.................$..........=", "================================================================"], "5": ["========================================================================", "=......................................................................=", "=......................................................................=", "=..................................o...................................=", "=......................................................................=", "=......................................................................=", "=.........................g.................$..........................=", "=#################################...########################..........=", "=.............................c...................c....................=", "=................o.................o.................o.................=", "=.........................................................H............=", "=......................................................................=", "=...................$...............................................V..=", "=.......########...#################################...################=", "=.......................c.................c.....................L......=", "=................o...................................o.................=", "=.......................................h..............................=", "=......................................................................=", "=X.S..........................$...............g...............$........=", "========================================================================"], "6": ["================================================================================================", "=..............................................................................................=", "=..............................................................................................=", "=................................o...............................o.............................=", "=..............................................................................................=", "=..............................................................................................=", "=...........$.......g.............................g.........................$..................=", "=###############################...#############################...######################......=", "=.......................................................c......................................=", "=................o...............o...............o...............o...............o.............=", "=...................................................................................h..........=", "=..............................................................................................=", "=...................................g.......$.....................d.....$...................V..=", "=.......########...#############################...#############################...############=", "=.......................................c...........l.................L........................=", "=................o...............................o...............................o.............=", "=..............................................................................................=", "=..............................................................................................=", "=X.S....................$...g...........................$...g.............d.............$......=", "================================================================================================"], "7": ["================================================================================", "=.......................................................................D......=", "=.......................................................................D......=", "=........................................o..............................D......=", "=.............................h.........................................D......=", "=.......................................................................D......=", "=.......k.......$.....g.................................d.......$.......D......=", "=#######################################...############################.D......=", "=...............................................L.................c.....D......=", "=..................o.....................o.................o............D......=", "=.......................................................................D......=", "=.......................................................................D......=", "=.................................g...........$.........................D...V..=", "=.......##########...#####################################...##################=", "=.....................................l.............c..........................=", "=..................o.......................................o...................=", "=..............................................................................=", "=..............................................................................=", "=X.S......................$...g...............d.................$..............=", "================================================================================"], "8": ["====================================================================================================", "=.............................................c.............l.................................D....=", "=.............................................................................................D....=", "=..................................o.................................o........................D....=", "=...................................................h.........................................D....=", "=.............................................................................................D....=", "=.....k.......$.........g...............................$.......................g.......$.....D....=", "=#################################...###############################...######################.D....=", "=.......................................c...................L.................................D....=", "=..................o...............o...............o.................o...............o........D....=", "=.............................................................................................D....=", "=.............................................................................................D....=", "=.............................g.............$...........................d.....$.............g.D..V.=", "=.......##########...#############################...###############################...############=", "=.............................................l...........c...................l....................=", "=..................o...............................o.................................o.............=", "=..................................................................................................=", "=..................................................................................................=", "=X.S..................$.....g...........d...................$.....g...................$...d........=", "===================================================================================================="]};
+const HX_N = 8;
+const HX_NAMES = ['Corner Shop Safe', 'Laser Gallery', 'The Kennel', 'Keycard Offices', 'Camera Hall', 'The Long Vault', 'Sky Bank', 'The Spire Reserve'];
+const HX_GADGETS = [
+  { k: 'smoke', n: 'Smoke bomb', ic: '💨', d: 'Guards and cameras can\'t see you for 4 seconds.' },
+  { k: 'decoy', n: 'Decoy', ic: '📢', d: 'Throw a noisemaker where you aim. Guards and dogs go to check it.' },
+  { k: 'emp', n: 'EMP', ic: '⚡', d: 'Shuts off nearby lasers and cameras for 6 seconds.' },
+  { k: 'zip', n: 'Zip hook', ic: '🪝', d: 'For 3 seconds your hook reels you in super fast.' },
+];
+let heist = null, heistHost = false, heistLast = 0;
+function hxSave() { let d = save.heist; if (!d || typeof d !== 'object') d = save.heist = {}; if (!d.stars || typeof d.stars !== 'object') d.stars = {}; if (!d.prize || typeof d.prize !== 'object') d.prize = {}; d.ultra = clampInt(d.ultra || 0, 0, 1e6); d.lv = clampInt(d.lv || 0, 0, HX_N); return d; }
+const hxStarsTotal = () => { const d = hxSave(); let n = 0; for (let i = 1; i <= HX_N; i++) n += clampInt(d.stars[i] || 0, 0, 3); return n; };
+const hxGadgetsOpen = () => Math.min(4, hxSave().lv);
+function buildHeist(n) {
+  const rows = HX_MAPS[n], ht = rows.length, wt = rows[0].length, g = new Uint8Array(wt * ht);
+  const get = (x, y) => (x >= 0 && y >= 0 && x < wt && y < ht) ? g[y * wt + x] : TMETAL;
+  const pal = { n: HX_NAMES[n - 1], top: '#8a86a0', rock: '#3a3550', deep: '#2a2640' };
+  const c = { name: 'Vault ' + n + ': ' + HX_NAMES[n - 1], wt, ht, g, get, surf: new Int16Array(wt).fill(ht + 20), colB: new Array(wt).fill(pal), rings: [], img: null,
+    loot: [], guards: [], cams: [], lasers: [], doors: [], key: null, prize: null, exit: null, start: null,
+    shrines: [], chests: [], camps: [], trees: [], towers: [], turrets: [], drones: [], bars: [], shots: [], sentry: null, vault: null, treasure: null };
+  const px = (x) => x * TS + TS / 2, fl = (y) => (y + 1) * TS;
+  for (let y = 0; y < ht; y++) for (let x = 0; x < wt; x++) {
+    const ch = rows[y][x], i = y * wt + x;
+    if (ch === '=') g[i] = TMETAL; else if (ch === '#') g[i] = TROCK;
+    else if (ch === 'D') { g[i] = TMETAL; c.doors.push(i); }
+    else if (ch === 'o') c.rings.push({ x: px(x), y: px(y) });
+    else if (ch === 'S') c.start = { x: px(x), y: fl(y) - PR - 2 };
+    else if (ch === 'X') c.exit = { x: px(x), y: fl(y) - 30 };
+    else if (ch === '$') c.loot.push({ id: 'l' + x + '_' + y, x: px(x), y: fl(y) - 14 });
+    else if (ch === 'V') c.prize = { id: 'prize', x: px(x), y: fl(y) - 26 };
+    else if (ch === 'k') c.key = { id: 'key', x: px(x), y: fl(y) - 14 };
+    else if (ch === 'g' || ch === 'd') c.guards.push({ dog: ch === 'd', tx: x, ty: y, y: fl(y) - (ch === 'd' ? 12 : 22), x: px(x) });
+    else if (ch === 'c') c.cams.push({ x: px(x), y: y * TS + 6, ph: (x * 0.37) % 6 });
+    else if ('LlHh'.includes(ch)) c.lasers.push({ x: px(x), y: px(y), tx: x, ty: y, horiz: ch === 'H' || ch === 'h', blink: ch === 'l' || ch === 'h', ph: (x * 0.21) % 3 });
+  }
+  // guard patrols: along their floor until a wall or an edge
+  for (const q of c.guards) {
+    let a = q.tx, b = q.tx; const lim = q.dog ? 9 : 12;
+    while (a > 1 && q.tx - a < lim && !get(a - 1, q.ty) && get(a - 1, q.ty + 1)) a--;
+    while (b < wt - 2 && b - q.tx < lim && !get(b + 1, q.ty) && get(b + 1, q.ty + 1)) b++;
+    q.x0 = px(a); q.x1 = px(b); q.sp = q.dog ? 95 : 65; q.sus = 0;
+  }
+  // laser beams run until they hit something solid
+  for (const L of c.lasers) {
+    if (L.horiz) { let x = L.tx; while (x < wt - 1 && !get(x + 1, L.ty)) x++; L.x0 = L.tx * TS; L.x1 = (x + 1) * TS; L.y0 = L.y1 = L.y; }
+    else { let y = L.ty; while (y < ht - 1 && !get(L.tx, y + 1)) y++; L.y0 = L.ty * TS; L.y1 = (y + 1) * TS; L.x0 = L.x1 = L.x; }
+  }
+  return c;
+}
+function startHeist(n, sid) {
+  hw = buildHeist(n); mode = 'heist'; story = null; train = null; dive = null; trial = null; bld = null; surv = null;
+  ab.active = {}; ab.cd = {}; ab.dashLeft = 2; ab.shieldHits = 0;
+  const gOpen = hxGadgetsOpen();
+  heist = { n, sid: sid || 0, time: 0, got: new Set(), alarm: 0, alarmT: 0, everAlarm: false, hearts: 3, caught: 0, done: false, res: null, count: 1.2,
+    gad: HX_GADGETS.map((q, i) => i < gOpen ? 2 : 0), smoke: 0, emp: null, decoy: null, zip: 0, fx: [] };
+  detach(); P.x = hw.start.x; P.y = hw.start.y; P.vx = 0; P.vy = 0; P.hist.length = 0; P.inv = 0; P.stun = 0;
+  particles.length = 0; runHeight = 0; wHP = 3; lastHP = -1;
+  const sc = wScale();
+  wcamX = clamp(P.x - cw / sc / 2, 0, Math.max(0, hw.wt * TS - cw / sc)); wcamY = clamp(P.y - ch / sc * 0.55, 0, Math.max(0, hw.ht * TS - ch / sc));
+  wRegion = hw.name; $('w-region').textContent = hw.name; regionT = gt;
+  state = 'play'; show(null);
+  $('hud').hidden = true; $('whud').hidden = false;
+  $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true; $('t-hint').hidden = true; $('hs-hint').hidden = false;
+  $('t-timer').hidden = false; $('w-hp').hidden = false; $('w-slots').hidden = true;
+  canvas.focus();
+  banner('Vault ' + n, HX_NAMES[n - 1], 'Grab the prize and get back to the exit. Stay out of the light.' + (n === 4 || n === 7 || n === 8 ? ' Find the keycard to open the vault door.' : ''));
+}
+const hxPingPong = (q, t) => { const L = q.x1 - q.x0; if (L <= 0) return { x: q.x0, f: 1 }; const per = 2 * L / q.sp + 3, u = ((t + q.tx * 0.7) % per + per) % per, half = L / q.sp + 1.5; if (u < half) { const k = clamp((u - 0.75) * q.sp / L, 0, 1); return { x: q.x0 + k * L, f: 1 }; } const k = clamp((u - half - 0.75) * q.sp / L, 0, 1); return { x: q.x1 - k * L, f: -1 }; };
+const hxLaserOn = (L) => !(heist.emp && heist.emp.until > gt && Math.hypot(L.x - heist.emp.x, L.y - heist.emp.y) < 380) && (!L.blink || ((gt + L.ph) % 3.4) < 2);
+const hxCamOff = (c2) => heist.emp && heist.emp.until > gt && Math.hypot(c2.x - heist.emp.x, c2.y - heist.emp.y) < 380;
+const hxCamAng = (c2) => Math.PI / 2 + Math.sin(gt * 0.7 + c2.ph) * 0.85;
+function hxAlarm(why) {
+  const H = heist; if (H.alarm > 0 || H.done) return;
+  H.alarm = 45; H.everAlarm = true; H.alarmBy = why; sfx('hurt'); presenceClock = 0;
+  banner('ALARM!', why, 'Guards are coming. Get the prize and get out before the exit locks!');
+}
+function hxCaught() {
+  const H = heist; if (P.inv > 0 || ADM.god) return;
+  H.hearts--; H.caught++; wHP = H.hearts; sfx('ko'); burst(P.x, P.y, '#ff5a6e', 24, 260);
+  if (H.hearts <= 0) { hxEnd(false, 'Busted!'); return; }
+  detach(); P.x = hw.start.x; P.y = hw.start.y; P.vx = 0; P.vy = 0; P.hist.length = 0; P.inv = 2.5;
+  banner('Caught!', H.hearts + (H.hearts === 1 ? ' chance' : ' chances') + ' left', 'You keep what you grabbed.');
+}
+function hxUseGadget(i) {
+  const H = heist; if (!H || H.done || H.count > 0 || !H.gad[i]) { if (H && i >= hxGadgetsOpen()) banner('Locked', HX_GADGETS[i].n + ' unlocks after vault ' + (i + 1)); return; }
+  H.gad[i]--; const G2 = HX_GADGETS[i];
+  if (G2.k === 'smoke') { H.smoke = gt + 4; burst(P.x, P.y, '#c0c8d8', 40, 200); }
+  else if (G2.k === 'decoy') { const dx = mouse.wx - P.x, dy = mouse.wy - P.y, d = Math.min(420, Math.hypot(dx, dy)) || 1, a = Math.atan2(dy, dx); let x = P.x, y = P.y; for (let k = 0; k < d; k += 10) { const nx = P.x + Math.cos(a) * k, ny = P.y + Math.sin(a) * k; if (wSolid(Math.floor(nx / TS), Math.floor(ny / TS))) break; x = nx; y = ny; } H.decoy = { x, y, until: gt + 5 }; }
+  else if (G2.k === 'emp') { H.emp = { x: P.x, y: P.y, until: gt + 6 }; burst(P.x, P.y, '#7fd8ff', 30, 320); }
+  else if (G2.k === 'zip') H.zip = gt + 3;
+  sfx('ult', 0.5); banner(G2.ic + ' ' + G2.n, H.gad[i] + ' left');
+}
+function hxSees(x, y, ang, range, half) {
+  if (heist.smoke > gt) return false;
+  const dx = P.x - x, dy = P.y - y, d = Math.hypot(dx, dy); if (d > range) return false;
+  const da = Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang));
+  return Math.abs(da) < half && wLos(x, y, P.x, P.y);
+}
+function hxTick(dt) {
+  const H = heist, c = hw; if (!H || H.done) return;
+  if (H.count > 0) { H.count -= dt; return; }
+  H.time += dt;
+  if (teamKind === 'heist') hxCoopSync();
+  // the keycard opens the vault door for good
+  if (H.got.has('key') && c.doors.length) { for (const i of c.doors) c.g[i] = TAIR; c.doors.length = 0; banner('Door open', 'The keycard opened the vault door'); sfx('capture'); }
+  // alarm countdown: the exit locks when it hits zero
+  if (H.alarm > 0) { H.alarm -= dt; if (Math.random() < dt * 2) sfx('jump', 0.15); if (H.alarm <= 0) { hxEnd(false, 'The exit locked!'); return; } }
+  // zip hook: reel in fast
+  if (H.zip > gt && rope) rope.L = Math.max(MINL, rope.L - 900 * dt);
+  const caughtR = PR + 10;
+  for (const q of c.guards) {
+    let pos;
+    if (H.decoy && H.decoy.until > gt && Math.abs(H.decoy.y - q.y) < 160 && H.decoy.x > q.x0 - 200 && H.decoy.x < q.x1 + 200) { const tx = clamp(H.decoy.x, q.x0, q.x1), dir = Math.sign(tx - q.x) || q.f || 1; q.x += clamp(tx - q.x, -q.sp * 1.6 * dt, q.sp * 1.6 * dt); q.f = dir; q.chase = false; }
+    else if (H.alarm > 0 && Math.abs(P.y - q.y) < 200) { const dir = Math.sign(P.x - q.x) || 1; q.x = clamp(q.x + dir * (q.dog ? 230 : 170) * dt, q.x0, q.x1); q.f = dir; q.chase = true; }
+    else { pos = hxPingPong(q, H.time); q.x += clamp(pos.x - q.x, -q.sp * 2 * dt, q.sp * 2 * dt); q.f = pos.f; q.chase = false; }
+    // spotting: a flashlight cone for guards, a nose for dogs
+    let seen = false;
+    if (q.dog) seen = Math.hypot(P.x - q.x, P.y - q.y) < 110 && Math.abs(P.y - q.y) < 80;
+    else seen = hxSees(q.x + q.f * 8, q.y - 6, q.f > 0 ? 0.12 : Math.PI - 0.12, 270, 0.42);
+    if (P.inv > 0) seen = false;
+    q.sus = clamp(q.sus + (seen ? dt * 2.2 : -dt * 0.8), 0, 1);
+    if (q.sus >= 1) hxAlarm(q.dog ? 'A guard dog smelled you!' : 'A guard spotted you!');
+    if (Math.hypot(P.x - q.x, P.y - q.y) < caughtR && (H.alarm > 0 || q.sus > 0.3)) { hxAlarm('Caught red-handed!'); hxCaught(); if (H.done) return; }
+  }
+  for (const cam of c.cams) {
+    if (hxCamOff(cam)) { cam.sus = 0; continue; }
+    const seen = P.inv <= 0 && hxSees(cam.x, cam.y + 8, hxCamAng(cam), 330, 0.28);
+    cam.sus = clamp((cam.sus || 0) + (seen ? dt * 2 : -dt), 0, 1);
+    if (cam.sus >= 1) hxAlarm('A camera saw you!');
+  }
+  for (const L of c.lasers) {
+    if (!hxLaserOn(L) || P.inv > 0) continue;
+    const hit = L.horiz ? (Math.abs(P.y - L.y) < PR - 2 && P.x > L.x0 && P.x < L.x1) : (Math.abs(P.x - L.x) < PR - 4 && P.y > L.y0 && P.y < L.y1);
+    if (hit) hxAlarm('You tripped a laser!');
+  }
+  // loot, keycard and prize
+  const grab = (it, what) => { if (!it || H.got.has(it.id) || Math.hypot(P.x - it.x, P.y - it.y) > 34) return; H.got.add(it.id); sfx('pickup'); burst(it.x, it.y, what === 'prize' ? '#7fe3ff' : '#ffd34d', what === 'prize' ? 30 : 14, 220); presenceClock = 0; if (what === 'prize') banner('Got the prize!', 'Now get back to the exit'); else if (what === 'key') banner('Keycard', 'Head for the vault door'); };
+  for (const it of c.loot) grab(it, 'loot');
+  grab(c.key, 'key'); grab(c.prize, 'prize');
+  if (H.got.has('prize') && Math.hypot(P.x - c.exit.x, P.y - c.exit.y) < 50) hxEnd(true);
+  wHP = H.hearts;
+}
+function hxEnd(won, why, fromPeer) {
+  const H = heist; if (H.done) return;
+  H.done = true; detach(); for (const k in keys) keys[k] = false; presenceClock = 0;
+  const d = hxSave(), n = H.n, loot = hw.loot.filter(q => H.got.has(q.id)).length, all = loot === hw.loot.length;
+  const stars = won ? 1 + (H.everAlarm ? 0 : 1) + (all ? 1 : 0) : 0, old = clampInt(d.stars[n] || 0, 0, 3), extra = [];
+  let tok = loot * 3 + (won ? 10 : 0), ultra = 0;
+  if (won) {
+    if (stars > old) { tok += (stars - old) * 10; d.stars[n] = stars; }
+    if (!d.prize[n]) { d.prize[n] = 1; ultra++; }
+    if (stars === 3 && d.prize[n] < 2) { d.prize[n] = 2; ultra++; }
+    if (d.lv < n) { d.lv = n; if (n <= 4) extra.push('New gadget: ' + HX_GADGETS[n - 1].ic + ' ' + HX_GADGETS[n - 1].n + '!'); }
+    d.ultra += ultra;
+    if (hxStarsTotal() >= HX_N * 3 && !ownsSkin('phantom')) { for (const iid of Object.values(skinEq('phantom'))) save.owned[iid] = Math.max(1, save.owned[iid] || 0); extra.push('New skin: Phantom Thief!'); }
+  }
+  if (tok) addTokens(tok, P.x, P.y);
+  writeSave(); sfx(won ? 'win' : 'lose'); state = 'over';
+  banner(won ? 'Clean getaway!' : why || 'Busted!', won ? '⭐'.repeat(stars) : HX_NAMES[n - 1]);
+  H.res = { won, why, stars, loot, all, tok, ultra, extra, fromPeer };
+  setTimeout(() => { if (heist && heist.done) hxShowRes(); }, 1400);
+}
+function hxShowRes() {
+  const H = heist, r = H.res, joiner = teamKind === 'heist' && !heistHost;
+  $('hr2-title').textContent = r.won ? 'Vault ' + H.n + ' cracked!' : (r.why || 'Busted!');
+  $('hr2-stars').textContent = r.won ? '⭐'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : '';
+  $('hr2-sub').textContent = HX_NAMES[H.n - 1] + ' · ' + fmtTime(H.time) + ' · loot ' + r.loot + '/' + hw.loot.length + (H.everAlarm ? ' · alarm went off' : ' · no alarm') + ' · +' + r.tok + ' tokens' + (r.ultra ? ' · +' + r.ultra + ' Ultra Token' + (r.ultra > 1 ? 's' : '') : '');
+  $('hr2-msg').textContent = (r.extra.length ? r.extra.join(' · ') + ' · ' : '') + (joiner ? 'The host picks the next vault.' : '') + (r.won && !r.all ? ' Some loot is still in there.' : '');
+  $('b-hr2-next').hidden = joiner || !r.won || H.n >= HX_N; $('b-hr2-again').hidden = joiner;
+  show('scr-hxres');
+}
+// ----- co-op: the same vault, shared loot, keycard, prize and alarm -----
+function hxPresence(pr) {
+  if (heistHost && heistLast && heist) pr.hl = [heist.n, heistLast];
+  pr.hh = heistHost ? 1 : 0;
+  if (heist && heist.sid) pr.hg = { sid: heist.sid, got: [...heist.got].slice(0, 30), al: heist.alarm > 0 ? 1 : 0, dn: heist.done && heist.res && heist.res.won && !heist.res.fromPeer ? 1 : 0 };
+}
+function hxCoopSync() {
+  const H = heist;
+  for (const p of peerState.values()) {
+    const g2 = p.raw && p.raw.hg; if (!g2 || g2.sid !== H.sid) continue;
+    if (Array.isArray(g2.got)) for (const id of g2.got.slice(0, 30)) if (typeof id === 'string' && !H.got.has(id)) H.got.add(id);
+    if (g2.al === 1 && H.alarm <= 0 && !H.everAlarm) hxAlarm('Your partner set off the alarm!');
+    if (g2.dn === 1 && !H.done) { hxEnd(true, null, true); return; }
+  }
+}
+function hxLobbyTick() {
+  if (teamKind !== 'heist') return;
+  if (current === 'scr-heist') renderHeistMenu();
+  if (heistHost) return;
+  for (const p of peerState.values()) {
+    const hl = p.raw && p.raw.hl;
+    if (!Array.isArray(hl) || num(hl[0]) == null || num(hl[1]) == null || hl[1] === heistLast) continue;
+    heistLast = hl[1]; startHeist(clampInt(hl[0], 1, HX_N), hl[1]);
+  }
+}
+function hxPick(n) { if (teamKind === 'heist') { if (!heistHost) return; heistLast = Date.now() % 1e9; presenceClock = 0; startHeist(n, heistLast); } else startHeist(n, 0); }
+// ----- drawing -----
+function hxCone(x, y, a, half, range) {
+  // the lit area, stopped by walls and floors
+  ctx.beginPath(); ctx.moveTo(x, y);
+  for (let k = 0; k <= 14; k++) { const b = a - half + 2 * half * k / 14, ux = Math.cos(b), uy = Math.sin(b), h = gridRay(x, y, ux, uy, range), t = h ? h.t : range; ctx.lineTo(x + ux * t, y + uy * t); }
+  ctx.closePath(); ctx.fill();
+}
+function heistRender() {
+  const H = heist, c = hw;
+  // exit
+  { const e = c.exit, open = H.got.has('prize'); ctx.fillStyle = '#2a2640'; ctx.fillRect(e.x - 18, e.y - 22, 36, 52); ctx.strokeStyle = open ? '#5ee6c1' : '#8a86a0'; ctx.lineWidth = 3; ctx.strokeRect(e.x - 18, e.y - 22, 36, 52);
+    ctx.font = '700 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = open ? '#5ee6c1' : '#8a86a0'; ctx.fillText('EXIT', e.x, e.y - 28); }
+  // doors
+  for (const i of c.doors) { const x = (i % c.wt) * TS, y = Math.floor(i / c.wt) * TS; ctx.fillStyle = '#c2402a'; ctx.fillRect(x + 14, y + 16, 12, 6); }
+  // lasers
+  for (const L of c.lasers) {
+    const on = hxLaserOn(L);
+    ctx.fillStyle = '#3a3550'; ctx.fillRect(L.horiz ? L.x0 : L.x - 6, L.horiz ? L.y - 6 : L.y0, 12, 12);
+    if (!on) continue;
+    ctx.strokeStyle = 'rgba(255,40,70,0.35)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(L.x0, L.y0); ctx.lineTo(L.x1, L.y1); ctx.stroke();
+    ctx.strokeStyle = '#ff2846'; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  // loot, keycard, prize
+  for (const it of c.loot) if (!H.got.has(it.id)) { const y = it.y + Math.sin(gt * 3 + it.x) * 2; ctx.fillStyle = '#b8862b'; ctx.beginPath(); ctx.ellipse(it.x, y + 4, 11, 9, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#d9a441'; ctx.fillRect(it.x - 4, y - 8, 8, 5); ctx.fillStyle = '#fff1c9'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', it.x, y + 8); }
+  if (c.key && !H.got.has('key')) { const k = c.key, y = k.y + Math.sin(gt * 3) * 3; ctx.fillStyle = '#7fd8ff'; ctx.shadowBlur = 10; ctx.shadowColor = '#7fd8ff'; ctx.fillRect(k.x - 10, y - 7, 20, 14); ctx.shadowBlur = 0; ctx.fillStyle = '#1b1631'; ctx.fillRect(k.x - 7, y - 3, 8, 3); }
+  if (c.prize && !H.got.has('prize')) { const q = c.prize; ctx.fillStyle = '#5a5470'; ctx.fillRect(q.x - 14, q.y + 12, 28, 14); ctx.fillStyle = '#7fe3ff'; ctx.shadowBlur = 20; ctx.shadowColor = '#7fe3ff'; ctx.beginPath(); ctx.moveTo(q.x, q.y - 14 + Math.sin(gt * 2) * 2); ctx.lineTo(q.x + 11, q.y); ctx.lineTo(q.x, q.y + 11); ctx.lineTo(q.x - 11, q.y); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; }
+  // cameras and their view
+  for (const cam of c.cams) {
+    const off = hxCamOff(cam), a = hxCamAng(cam);
+    if (!off) { ctx.fillStyle = cam.sus > 0.01 ? 'rgba(255,90,90,' + (0.18 + cam.sus * 0.25) + ')' : 'rgba(255,240,170,0.16)'; hxCone(cam.x, cam.y + 8, a, 0.28, 330); }
+    ctx.save(); ctx.translate(cam.x, cam.y); ctx.fillStyle = '#5a6478'; ctx.fillRect(-4, -6, 8, 8); ctx.rotate(a - Math.PI / 2); ctx.fillStyle = '#c0c8d8'; ctx.fillRect(-7, 2, 14, 12); ctx.fillStyle = off ? '#444' : (Math.sin(gt * 6) > 0 ? '#ff2846' : '#7a1020'); ctx.beginPath(); ctx.arc(0, 12, 2.5, 0, 6.283); ctx.fill(); ctx.restore();
+  }
+  // guards and dogs
+  for (const q of c.guards) {
+    if (!q.dog) { const a = q.f > 0 ? 0.12 : Math.PI - 0.12; ctx.fillStyle = H.smoke > gt ? 'rgba(200,200,200,0.06)' : q.sus > 0.01 || q.chase ? 'rgba(255,90,90,' + (0.2 + q.sus * 0.25) + ')' : 'rgba(255,240,170,0.2)'; hxCone(q.x + q.f * 8, q.y - 6, a, 0.42, 270);
+      ctx.save(); ctx.translate(q.x, 0); ctx.scale(q.f, 1); drawPerson(0, q.y + 6, { skin: '#d8a57e', hair: '#2a1d16', coat: '#2f3f6a', coatLen: 7, pants: '#1e2438', hat: ['cap', '#1e2a4a'] }); ctx.restore(); }
+    else { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(q.f, 1); const leg = Math.sin(gt * 14) * 3; ctx.fillStyle = '#5a3a26'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 8, 0, 0, 6.283); ctx.fill(); ctx.fillRect(-12, 4, 4, 9 + leg); ctx.fillRect(8, 4, 4, 9 - leg); ctx.beginPath(); ctx.ellipse(16, -6, 8, 6, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#3a2416'; ctx.beginPath(); ctx.moveTo(12, -12); ctx.lineTo(15, -18); ctx.lineTo(17, -11); ctx.fill(); ctx.fillStyle = '#12101f'; ctx.beginPath(); ctx.arc(22, -6, 1.8, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#5a3a26'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-15, -2); ctx.lineTo(-22, -8 + Math.sin(gt * 10) * 2); ctx.stroke(); ctx.restore();
+      if (q.sus > 0.05) { ctx.strokeStyle = 'rgba(255,200,120,' + q.sus + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 110, 0, 6.283); ctx.stroke(); } }
+    if (q.sus > 0.05 || q.chase) { ctx.font = '900 22px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = q.chase || q.sus >= 1 ? '#ff2846' : '#ffd34d'; ctx.fillText(q.chase || q.sus >= 1 ? '!' : '?', q.x, q.y - (q.dog ? 26 : 50)); }
+  }
+  // gadgets
+  if (H.decoy && H.decoy.until > gt) { const d2 = H.decoy; ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(d2.x, d2.y, 6, 0, 6.283); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,77,0.6)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { const r = ((gt * 60 + k * 30) % 90) + 8; ctx.beginPath(); ctx.arc(d2.x, d2.y, r, 0, 6.283); ctx.stroke(); } }
+  if (H.emp && H.emp.until > gt) { ctx.strokeStyle = 'rgba(127,216,255,' + (0.25 + 0.15 * Math.sin(gt * 8)) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(H.emp.x, H.emp.y, 380, 0, 6.283); ctx.stroke(); }
+}
+function heistOverlay() {
+  const H = heist, sc = wScale(), vw = cw / sc, vh = ch / sc;
+  // it's night in the vault; the alarm flashes red
+  ctx.fillStyle = 'rgba(8,6,24,0.28)'; ctx.fillRect(wcamX - 50, wcamY - 50, vw + 100, vh + 100);
+  if (H.smoke > gt) { ctx.fillStyle = 'rgba(200,205,215,0.35)'; for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.arc(P.x + Math.cos(k * 0.7 + gt) * 26, P.y + Math.sin(k * 1.3 + gt) * 18, 22, 0, 6.283); ctx.fill(); } }
+  if (H.alarm > 0) { const a = 0.12 + 0.1 * Math.sin(gt * 10); ctx.fillStyle = 'rgba(255,30,50,' + a + ')'; ctx.fillRect(wcamX - 50, wcamY - 50, vw + 100, vh + 100); }
+}
+function heistHud() {
+  const H = heist, el = $('t-timer'), c = hw;
+  const txt = 'Vault ' + H.n + ' · loot ' + c.loot.filter(q => H.got.has(q.id)).length + '/' + c.loot.length + ' · prize ' + (H.got.has('prize') ? '✓' : '—') + (c.key ? ' · keycard ' + (H.got.has('key') ? '✓' : '—') : '') + (H.alarm > 0 ? ' · 🚨 ALARM ' + Math.ceil(H.alarm) + 's' : H.everAlarm ? '' : ' · 🤫 unseen');
+  if (el.textContent !== txt) el.textContent = txt;
+  el.style.borderColor = H.alarm > 0 ? '#ff2846' : '';
+}
+function heistHudSlow() { const H = heist; $('w-found').textContent = HX_GADGETS.map((q, i) => (i + 1) + ' ' + q.ic + ' ' + (i < hxGadgetsOpen() ? '×' + H.gad[i] : '🔒')).join('   '); }
+function renderHeistMenu() {
+  const d = hxSave(), box = $('hx-vaults'), inRoom = teamKind === 'heist'; box.textContent = '';
+  for (let n = 1; n <= HX_N; n++) {
+    const open = n <= d.lv + 1, b = document.createElement('button'); b.type = 'button'; b.className = 'snode' + (open ? '' : ' locked');
+    const nm = document.createElement('b'); nm.textContent = n + '. ' + HX_NAMES[n - 1];
+    const sm = document.createElement('small'); const st = clampInt(d.stars[n] || 0, 0, 3); sm.textContent = open ? '⭐'.repeat(st) + '☆'.repeat(3 - st) + (d.prize[n] ? ' · prize taken' : '') : '🔒 crack vault ' + (n - 1);
+    b.append(nm, sm); b.disabled = !open || (inRoom && !heistHost);
+    if (open) b.addEventListener('click', () => hxPick(n));
+    box.append(b);
+  }
+  $('hx-rec').textContent = hxStarsTotal() + ' / ' + HX_N * 3 + ' stars · ' + d.ultra + ' Ultra Tokens';
+  $('hx-gadgets').textContent = 'Gadgets (2 uses each per vault, keys 1–4): ' + HX_GADGETS.map((q, i) => q.ic + ' ' + q.n + (i < hxGadgetsOpen() ? '' : ' 🔒 after vault ' + (i + 1))).join(' · ');
+  $('hx-coop-box').hidden = !inRoom; $('hx-code').textContent = teamCode;
+  $('b-hx-host').hidden = inRoom || !roomApi; $('hx-join').hidden = inRoom || !roomApi;
+  $('hx-coop-msg').textContent = !roomApi ? 'Co-op needs an online connection.' : inRoom ? (heistHost ? 'You\'re the host: pick a vault and your crew joins you.' : 'The host picks the vault. You\'ll join it automatically.') : 'Pull a heist with friends. Loot, the keycard and the prize are shared, and so is the alarm.';
+  if (inRoom) renderWorldTeam($('hx-team'));
+}
+$('m-heist').addEventListener('click', () => { renderHeistMenu(); $('hx-err').hidden = true; show('scr-heist'); });
+$('b-hx-back').addEventListener('click', () => { if (teamKind === 'heist') toMenu(); else show('scr-menu'); });
+$('b-hr2-next').addEventListener('click', () => { if (heist && heist.n < HX_N) hxPick(heist.n + 1); });
+$('b-hr2-again').addEventListener('click', () => { if (heist) hxPick(heist.n); });
+$('b-hr2-menu').addEventListener('click', () => { heist = null; state = 'menu'; mode = 'solo'; $('whud').hidden = true; $('t-timer').hidden = true; $('t-timer').style.borderColor = ''; $('hs-hint').hidden = true; $('w-hp').hidden = false; refreshMenu(); renderHeistMenu(); show('scr-heist'); });
+$('b-hx-host').addEventListener('click', async () => { const err = $('hx-err'); err.hidden = true; try { await joinRoom('heist', newCode()); heistHost = true; renderHeistMenu(); } catch (e) { team = null; err.textContent = 'Could not open a co-op room. Try again in a moment.'; err.hidden = false; } });
+const tryHxJoin = async () => { const err = $('hx-err'); err.hidden = true; const code = readCode($('hx-code-in')); if (code.length < 4) { err.textContent = 'Codes are 5 letters and numbers.'; err.hidden = false; return; } try { await joinRoom('heist', code); heistHost = false; heistLast = 0; renderHeistMenu(); } catch (e) { team = null; err.textContent = joinErr(e, 'Could not join "' + code + '". Check the code and try again.'); err.hidden = false; } };
+$('b-hx-join').addEventListener('click', tryHxJoin);
+$('hx-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryHxJoin(); });
+$('b-hx-copy').addEventListener('click', () => copyCode($('b-hx-copy'), $('hx-code')));
+
 // =================================================================
 // ---------- Achievements and skins ----------
 // =================================================================
@@ -11785,14 +12118,14 @@ function renderSkins() {
   const s = achState(), owned = SKINS.filter(k => ownsSkin(k.id)).length;
   $('l-count').textContent = 'You own ' + owned + ' of ' + SKINS.length + ' skins. Earn them with gold medals in Time Trials. Tap one to preview it.';
   const grid = $('l-items'); grid.textContent = '';
-  const list = [...(ownsSkin('admin') ? [ADMIN_SKIN] : []), PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, ...PALETTES.filter(p => p.race), ...SKINS];
+  const list = [...(ownsSkin('admin') ? [ADMIN_SKIN] : []), PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, ...PALETTES.filter(p => p.race), ...SKINS];
   for (const k of list) {
-    const need = k === ADMIN_SKIN || k.story || k.race || k.dive || k.duel || k.bld || k.surv ? 0 : SKIN_GOLDS(k.id), own = ownsSkin(k.id), hidden = false;
+    const need = k === ADMIN_SKIN || k.story || k.race || k.dive || k.duel || k.bld || k.surv || k.heist ? 0 : SKIN_GOLDS(k.id), own = ownsSkin(k.id), hidden = false;
     const eq = skinEq(k.id), wearing = own && Object.keys(eq).every(c => save.eq[c] === eq[c]);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.style.borderLeftColor = k.cols[0];
     const t = document.createElement('b'); t.textContent = hidden && !own ? 'Secret skin' : k.n;
     const sm = document.createElement('small'); sm.style.color = own ? 'var(--mint)' : 'var(--dim)';
-    sm.textContent = own ? (wearing ? 'Wearing' : 'Wear set') : k.story ? 'Unlock: finish Chapter ' + k.story + ' of Story Mode' : k.dive ? 'Unlock: beat level 10 of Treasure Dive' : k.duel ? 'Unlock: win 10 duels in Duel Arena' : k.bld ? 'Unlock: beat 5 different custom levels in the Level Builder' : k.surv ? 'Unlock: beat wave 20 in Survival Waves' : k.race ? 'Unlock: win a Hook Racing race on ' + ((HR_TRACKS.find(t => t.id === k.race) || {}).n || 'its track') : 'Unlock: ' + need + ' gold medals';
+    sm.textContent = own ? (wearing ? 'Wearing' : 'Wear set') : k.story ? 'Unlock: finish Chapter ' + k.story + ' of Story Mode' : k.dive ? 'Unlock: beat level 10 of Treasure Dive' : k.duel ? 'Unlock: win 10 duels in Duel Arena' : k.bld ? 'Unlock: beat 5 different custom levels in the Level Builder' : k.surv ? 'Unlock: beat wave 20 in Survival Waves' : k.heist ? 'Unlock: get all 24 stars in Heist' : k.race ? 'Unlock: win a Hook Racing race on ' + ((HR_TRACKS.find(t => t.id === k.race) || {}).n || 'its track') : 'Unlock: ' + need + ' gold medals';
     const strip = document.createElement('span'); strip.className = 'strip'; strip.style.background = 'linear-gradient(90deg, ' + k.cols.join(', ') + ')';
     b.append(t, sm, strip);
     b.setAttribute('aria-pressed', String(wearing));
@@ -12416,6 +12749,7 @@ function giveGrit() {
   const g = gs(); g.atk = 1; g.arena = 1; g.sec.drill = 1; g.sec.relic = 1; g.sec.code = 1;
   for (const [k] of GSTATS) g.up[k] = 15;
 }
+$('b-adm-uadd').addEventListener('click', () => { const d = hxSave(); d.ultra = Math.min(999999, d.ultra + clampInt($('adm-ultra').value, 0, 999999)); admDone('Ultra Tokens: ' + d.ultra); });
 const pearlIn = () => clampInt($('adm-pearl').value, 0, 9999999);
 $('b-adm-padd').addEventListener('click', () => { const d = dv(); d.pearls = Math.min(9999999, d.pearls + pearlIn()); admDone('Pearls: ' + d.pearls); });
 $('b-adm-pset').addEventListener('click', () => { const d = dv(); d.pearls = pearlIn(); admDone('Pearls: ' + d.pearls); });
@@ -12441,7 +12775,7 @@ $('b-adm-tower').addEventListener('click', () => goTower($('adm-m').value));
 $('b-adm-summit').addEventListener('click', () => goTower(TOP_M));
 
 // ---------- loop ----------
-let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0;
+let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0;
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   st = sharedTime();
@@ -12449,11 +12783,12 @@ function frame(ts) {
   touchTick(dt);
   admTick(dt);
   syncPeers(dt);
+  if (teamKind === 'heist') { hxLobbyT -= dt; if (hxLobbyT <= 0) { hxLobbyT = 0.3; hxLobbyTick(); } }
   if (teamKind === 'surv') { svLobbyT -= dt; if (svLobbyT <= 0) { svLobbyT = 0.2; svLobbyTick(); } }
   if (teamKind === 'build') { bldRoomT -= dt; if (bldRoomT <= 0) { bldRoomT = 0.2; bldRoomTick(); } }
   if (teamKind === 'dive') { diveLobbyT -= dt; if (diveLobbyT <= 0) { diveLobbyT = 0.3; diveLobbyTick(); } }
   if (teamKind === 'story') { storyLobbyT -= dt; if (storyLobbyT <= 0) { storyLobbyT = 0.3; storyLobbyTick(); } }
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
   const camX = (W - viewW()) / 2;
   mouse.wx = camX + mouse.sx / scale; mouse.wy = camY + mouse.sy / scale;
   if (state === 'play') {
