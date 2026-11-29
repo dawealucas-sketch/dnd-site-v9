@@ -1294,6 +1294,7 @@ body.touch #ed-tip { display: none; }
   <div class="ed-row" id="ed-tiles"></div>
   <div class="ed-row">
     <button type="button" class="ed-b" id="ed-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button type="button" class="ed-b" id="ed-pw" title="Let players use their powers (abilities) in this level">⚡ Powers: off</button>
     <button type="button" class="ed-b" id="ed-test">▶ Test</button>
     <button type="button" class="ed-b" id="ed-save">💾 Save</button>
     <button type="button" class="ed-b" id="ed-share">🔗 Share</button>
@@ -1978,7 +1979,7 @@ addEventListener('keydown', (e0) => {
       else if (mode === 'surv') { if (e.code === 'KeyE' && !e.repeat) svYank(); }
       else if (mode === 'puzzle') { if (e.code === 'KeyE' && !e.repeat) pzPress(); else if (e.code === 'KeyT' && !e.repeat && puz) banner('Hint', '', puz.D.hint); else if (e.code === 'KeyR' && !e.repeat && puz && !puz.done) { if (teamKind === 'puzzle' && !puzHost) banner('Restart', '', 'Only the host can restart a co-op chamber.'); else pzPick(puz.id); } }
       else if (mode === 'heist') { if (!e.repeat && /^Digit[1-4]$/.test(e.code)) hxUseGadget(+e.code.slice(5) - 1); else if (e.code === 'KeyR' && !e.repeat && heist && !heist.done) hxPick(heist.n); }
-      else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); }
+      else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); }
       else if (mode === 'dive') { if (e.code === 'KeyR' && !e.repeat && dive && !dive.done) { diveSurface(true); banner('Back to the boat', 'You dropped what you were carrying'); } else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'train') { if (e.code === 'KeyR' && !e.repeat) trainRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1);
@@ -4692,7 +4693,7 @@ function useAbility(i) {
   const h = hs(), id = h.slots[i];
   if (!id || state !== 'play') return;
   if (mode === 'pvp' && pvp && pvp.duel) return; // duels are sword + hook only
-  if (mode === 'build') return; // custom levels: hook only, so best times are fair
+  if (mode === 'build' && !(bld && bld.lv && bld.lv.pw)) return; // custom levels: hook only unless the creator turned powers on
   if (mode === 'heist') return; // Heist: gadgets on 1-4 instead
   if (mode === 'puzzle') return; // Puzzle Chambers: just your hook
   if (mode === 'party') return; // party races: just your hook
@@ -11018,24 +11019,27 @@ function newLevel(n, sz) {
 }
 // ----- share codes: name, size and run-length cells, packed into base64 -----
 function lvCode(lv) {
+  // HS1 = plain level; HS2 adds a settings byte after the name (bit 0: powers allowed)
   const name = new TextEncoder().encode(lv.n.slice(0, 24)), out = [lv.w >> 8, lv.w & 255, lv.h >> 8, lv.h & 255, name.length, ...name];
+  if (lv.pw) out.push(1);
   for (let i = 0; i < lv.c.length;) { const v = lv.c[i]; let n = 1; while (i + n < lv.c.length && lv.c[i + n] === v && n < 255) n++; out.push(v, n); i += n; }
   let bin = ''; for (let i = 0; i < out.length; i += 4096) bin += String.fromCharCode.apply(null, out.slice(i, i + 4096));
-  return 'HS1-' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return (lv.pw ? 'HS2-' : 'HS1-') + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function lvFromCode(code) {
   try {
     code = String(code || '').trim().replace(/\s+/g, '');
-    if (!code.startsWith('HS1-')) return null;
+    const v2 = code.startsWith('HS2-'); if (!v2 && !code.startsWith('HS1-')) return null;
     let b = code.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
     const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     const w = (u[0] << 8) | u[1], h = (u[2] << 8) | u[3], nl = u[4];
-    if (!BSIZES.some(S => S.w === w && S.h === h) || 5 + nl > u.length) return null;
+    if (!BSIZES.some(S => S.w === w && S.h === h) || 5 + nl + (v2 ? 1 : 0) > u.length) return null;
+    const pw = v2 ? !!(u[5 + nl] & 1) : false, start = 5 + nl + (v2 ? 1 : 0);
     const n = new TextDecoder().decode(u.slice(5, 5 + nl)).replace(/[\u0000-\u001f]/g, '').slice(0, 24) || 'Level', c = new Uint8Array(w * h);
     let p = 0;
-    for (let i = 5 + nl; i + 1 < u.length; i += 2) { const v = u[i], k = u[i + 1]; if (v >= BT.length || !k || p + k > c.length) return null; c.fill(v, p, p + k); p += k; }
+    for (let i = start; i + 1 < u.length; i += 2) { const v = u[i], k = u[i + 1]; if (v >= BT.length || !k || p + k > c.length) return null; c.fill(v, p, p + k); p += k; }
     if (p !== c.length) return null;
-    return { n, w, h, c };
+    return { n, w, h, c, pw };
   } catch (e) { return null; }
 }
 function lvHash(code) { let h = 2166136261; for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -11096,7 +11100,8 @@ function renderEdBar() {
 function edInfo() {
   if (!bld) return;
   const room = teamKind === 'build' ? ' · building together (' + (peerState.size + 1) + ')' + (bldHost ? ' · host' : '') + ' · code ' + teamCode : '';
-  $('ed-info').textContent = bld.lv.n + ' · ' + bld.lv.w + '×' + bld.lv.h + (bld.dirty ? ' · not saved' : '') + room;
+  $('ed-info').textContent = bld.lv.n + ' · ' + bld.lv.w + '×' + bld.lv.h + (bld.lv.pw ? ' · powers on' : '') + (bld.dirty ? ' · not saved' : '') + room;
+  const pb = $('ed-pw'), pt = '⚡ Powers: ' + (bld.lv.pw ? 'on' : 'off'); if (pb.textContent !== pt) pb.textContent = pt; pb.setAttribute('aria-pressed', String(!!bld.lv.pw));
 }
 function edSet(i, v, fromNet) {
   const lv = bld.lv; if (i < 0 || i >= lv.c.length || lv.c[i] === v) return false;
@@ -11107,6 +11112,8 @@ function edSet(i, v, fromNet) {
   if (!fromNet) bldOp(i, v);
   return true;
 }
+// the powers switch travels with the edits as cell index -1
+function edSetPw(on, fromNet) { if (!bld || !!bld.lv.pw === !!on) return; bld.lv.pw = !!on; bld.dirty = true; if (!fromNet) bldOp(-1, on ? 1 : 0); edInfo(); }
 function bldOp(i, v) { if (teamKind !== 'build') return; bld.seq++; bld.ops.push([bld.seq, i, v]); if (bld.ops.length > 400) bld.ops.splice(0, bld.ops.length - 400); if (bldHost) bldSync.v++; presenceClock = 0; }
 function edPaintAt(sx, sy, erase) {
   const sc = wScale(), x = Math.floor((wcamX + sx / sc) / TS), y = Math.floor((wcamY + sy / sc) / TS);
@@ -11196,7 +11203,8 @@ function bldStart(lv, test, slot) {
   show(null); $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   $('hud').hidden = true; $('whud').hidden = false;
   $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true;
-  $('t-hint').hidden = false; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = true;
+  $('t-hint').hidden = false; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = !(lv.pw && hs().ab.length);
+  if (lv.pw) notice('Powers are on in this level: use your abilities.');
   canvas.focus();
   banner(test ? 'Test run' : 'Custom level', lv.n, (hw.coins.length ? 'Grab the ' + hw.coins.length + ' coins and reach' : 'Reach') + ' the finish flag.' + (test ? ' B goes back to the editor.' : ''));
   return true;
@@ -11319,7 +11327,7 @@ function bldRoomTick() {
     for (const p of peerState.values()) {
       const ops = p.raw && p.raw.bo; if (!Array.isArray(ops)) continue;
       let last = bldSync.ack[p.id] || 0;
-      for (const o of ops) { if (!Array.isArray(o) || num(o[0]) == null || o[0] <= last) continue; const i = clampInt(o[1], 0, edB.lv.c.length - 1), v = clampInt(o[2], 0, BT.length - 1); if (bld.mode === 'edit') edSet(i, v, true); else { edB.lv.c[i] = v; } last = o[0]; bldSync.v++; }
+      for (const o of ops) { if (!Array.isArray(o) || num(o[0]) == null || o[0] <= last) continue; if (o[1] === -1) { if (bld.mode === 'edit') edSetPw(!!o[2], true); else edB.lv.pw = !!o[2]; last = o[0]; bldSync.v++; continue; } const i = clampInt(o[1], 0, edB.lv.c.length - 1), v = clampInt(o[2], 0, BT.length - 1); if (bld.mode === 'edit') edSet(i, v, true); else { edB.lv.c[i] = v; } last = o[0]; bldSync.v++; }
       bldSync.ack[p.id] = last;
     }
     if (bld.mode === 'edit' && bld.objDirty) { bldObjects(hw, bld.lv); bld.objDirty = false; edInfo(); }
@@ -11342,7 +11350,7 @@ function bldRoomTick() {
     const lv = lvFromCode(code); if (!lv) return;
     const ack = (h.raw.ba && num(h.raw.ba[myPeerId])) || 0;
     const mine = edB ? edB.ops.filter(o => o[0] > ack) : [];
-    for (const o of mine) lv.c[o[1]] = o[2];
+    for (const o of mine) { if (o[1] === -1) lv.pw = !!o[2]; else lv.c[o[1]] = o[2]; }
     bldSync = { hv };
     if (!edB) { openEditor(lv, -1); bld.ops = []; bld.seq = 0; notice('Joined the build: ' + lv.n); }
     else if (bld.mode === 'edit') { const cam = bld.cam, undo = bld.undo, ops = bld.ops, seq = bld.seq, slot = bld.slot; bld.lv = lv; hw.g.length === lv.c.length && lv.w === hw.wt ? (() => { for (let i = 0; i < lv.c.length; i++) hw.g[i] = bldSolid(lv.c[i]); bldObjects(hw, lv); })() : (hw = bldWorld(lv)); Object.assign(bld, { cam, undo, ops, seq, slot }); edInfo(); }
@@ -11362,7 +11370,7 @@ function renderBldMenu() {
     const lv = lvFromCode(q.d); if (!lv) return;
     const best = save.bldBest && save.bldBest[lvHash(q.d)];
     const r = document.createElement('div'); r.className = 'abrow';
-    const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + lv.n; const sp = document.createElement('span'); sp.textContent = lv.w + '×' + lv.h + (best ? ' · best ' + fmtTime(best / 1000) : ''); tx.append(b, sp);
+    const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + lv.n; const sp = document.createElement('span'); sp.textContent = lv.w + '×' + lv.h + (lv.pw ? ' · ⚡ powers on' : '') + (best ? ' · best ' + fmtTime(best / 1000) : ''); tx.append(b, sp);
     const bt = document.createElement('div'); bt.className = 'row'; bt.style.margin = '0';
     for (const [lab, fn] of [['Edit', () => openEditor(lv, i)], ['Play', () => bldStart(lv, false, i)], ['Share', () => { $('bl-share').hidden = false; $('bl-share-name').textContent = lv.n; $('bl-share-code').value = q.d; $('bl-share').scrollIntoView({ block: 'nearest' }); }], ['Delete', () => { if (!confirm('Delete "' + lv.n + '"?')) return; blds().splice(i, 1); writeSave(); renderBldMenu(); }]]) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = lab; x.addEventListener('click', fn); bt.append(x); }
     r.append(tx, bt); box.append(r);
@@ -11399,7 +11407,8 @@ const tryBldJoin = async () => {
 $('b-bl-join').addEventListener('click', tryBldJoin);
 $('bl-room').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryBldJoin(); });
 $('ed-undo').addEventListener('click', edUndo);
-$('ed-test').addEventListener('click', () => { if (bld && bld.mode === 'edit') bldStart(new Object({ n: bld.lv.n, w: bld.lv.w, h: bld.lv.h, c: bld.lv.c.slice() }), true); });
+$('ed-pw').addEventListener('click', () => { if (bld && bld.mode === 'edit') { edSetPw(!bld.lv.pw); notice(bld.lv.pw ? 'Powers are on: players can use their abilities in this level.' : 'Powers are off: hook only.'); } });
+$('ed-test').addEventListener('click', () => { if (bld && bld.mode === 'edit') bldStart(new Object({ n: bld.lv.n, w: bld.lv.w, h: bld.lv.h, c: bld.lv.c.slice(), pw: !!bld.lv.pw }), true); });
 $('ed-save').addEventListener('click', () => edSave(false));
 $('ed-share').addEventListener('click', () => { if (!bld) return; const code = lvCode(bld.lv); edSave(true); try { navigator.clipboard.writeText(code).then(() => notice('Level code copied. Paste it to a friend.'), () => notice('Your level code is in the Level Builder under Share.')); } catch (e) { notice('Your level code is in the Level Builder under Share.'); } });
 $('ed-exit').addEventListener('click', edExit);
