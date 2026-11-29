@@ -381,7 +381,7 @@ body.touch #ed-tip { display: none; }
   <div class="hint" id="k-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> attack · <b>Q</b> piece move · <b>1–8 / Tab</b> switch · <b>O</b> order all · <b>M</b> map</div>
   <div class="hint" id="pz-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> hold to pull a hooked crate or weight, tap to turn a mirror · <b>T</b> hint · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="hs-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>1</b> smoke · <b>2</b> decoy · <b>3</b> EMP · <b>4</b> zip hook · <b>R</b> restart · <b>Esc</b> pause</div>
-  <div class="hint" id="mn-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook (hold on a weak creature to catch it) · <b>Q</b> / <b>1–3</b> specials · <b>E</b> heal at camp / challenge the trainer · <b>Tab</b> team · <b>Esc</b> pause</div>
+  <div class="hint" id="mn-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook (hold on a weak creature to catch it) · <b>Q</b> / <b>1–6</b> specials · <b>E</b> heal at camp / challenge the trainer · <b>Tab</b> team · <b>Esc</b> pause</div>
   <div class="hint" id="sv-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> yank a hooked monster · <b>Hold X, C×3</b> Grit Blast · weapons fire on their own · <b>Esc</b> pause</div>
   <div class="hint" id="mg-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / yank · <b>E</b> fire your loadout weapon (hold) · <b>Q</b> call your vehicle · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
   <div class="hint" id="d-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> or <b>Click</b> slash · <b>Q</b> sword power · <b>W</b> reel / yank · <b>Esc</b> pause</div>
@@ -1229,12 +1229,11 @@ body.touch #ed-tip { display: none; }
         </div>
         <div class="row">
           <input class="adm-in" type="number" id="adm-ultra" min="0" max="999999" value="10" aria-label="Ultra Tokens">
-          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button><button class="btn" id="b-adm-ugmaps">Unlock all party maps</button><button class="btn" id="b-adm-fin">Give the mythic Fin</button>
+          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button><button class="btn" id="b-adm-ugmaps">Unlock all party maps</button><button class="btn" id="b-adm-fin">Give the mythic Fin (level 1)</button>
         </div>
         <div class="row">
           <select class="adm-in" id="adm-mon" aria-label="Hookemon creature"></select>
-          <input class="adm-in" type="number" id="adm-mon-lv" min="1" max="60" value="10" aria-label="Creature level">
-          <button class="btn" id="b-adm-mon">Give Hookemon</button>
+          <button class="btn" id="b-adm-mon">Give Hookemon (level 1)</button>
         </div>
         <div class="seg small">
           <button type="button" id="b-adm-items">All items and skins</button>
@@ -4697,7 +4696,7 @@ function useAbility(i) {
   if (mode === 'heist') return; // Heist: gadgets on 1-4 instead
   if (mode === 'puzzle') return; // Puzzle Chambers: just your hook
   if (mode === 'party') return; // party races: just your hook
-  if (mode === 'mon') return; // Hookemon: 1-3 are your team's specials
+  if (mode === 'mon') return; // Hookemon: 1-6 are your team's specials
   if (mode === 'surv') return; // Survival Waves: your wave weapons, the hook and the Grit Blast
   if (mode === 'pvp' && pvp && (Date.now() < pvp.start || !pvp.me.alive || pvp.over || Date.now() < pvp.me.freezeUntil)) return;
   if (ab.cd[id] > 0 || ab.active[id] > 0) return;
@@ -8393,7 +8392,7 @@ function modeHelp(k) {
       k: [...move, ['Hold X, C×3', 'Grit Blast'], ...abil, [K('reset'), 'Restart'], ['Esc', 'Pause']],
       tips: ['Drills: hit the targets, pass the gates, knock out the dummies.'] },
     mon: { t: 'Hookemon' + (mon ? ' · ' + mon.A.n : ''), g: 'Catch creatures, build a team of 3 and beat the trainers.',
-      k: [...move, [K('hook') + ' on a weak creature', 'Hold on to catch it (it must be below half health)'], ['Q / 1–3', 'Your team\'s special moves'], [K('attack'), 'Heal at the spring · battle the trainer'], [K('equip'), 'Team, box and Hookedex'], ['Esc', 'Pause']],
+      k: [...move, [K('hook') + ' on a weak creature', 'Hold on to catch it (it must be below half health)'], ['Q / 1–6', 'Your team\'s special moves'], [K('attack'), 'Heal at the spring · battle the trainer'], [K('equip'), 'Team, box and Hookedex'], ['Esc', 'Pause']],
       tips: ['Your team attacks wild creatures that fight back, and anything that attacks them.', 'Type matters: Fire beats Plant, Plant beats Water and Rock, Water beats Fire and Rock, Storm beats Water, Rock beats Storm and Fire.', 'Rare creatures are tougher to catch. Legendaries appear in an area after you win its badge. Somewhere out there is the mythic Fin…'] },
     chess: { t: 'Kingfall', g: 'A real-time chess battle. Play any of your 8 pieces while the rest follow your orders. Take the enemy King to win.',
       k: [...move, [K('attack'), 'Attack (each piece has its own)'], [K('special'), 'Piece move · as the King, revive a piece'], ['1–8 / ' + K('equip'), 'Switch piece'], ['Click an order', 'Give one piece a new order'], [K('map'), 'Map'], ['Esc', 'Pause']],
@@ -13179,7 +13178,10 @@ function mnSave() {
   let d = save.mon; if (!d || typeof d !== 'object') d = save.mon = {};
   if (!Array.isArray(d.team)) d.team = []; if (!Array.isArray(d.box)) d.box = []; if (!d.dex || typeof d.dex !== 'object') d.dex = {}; if (!Array.isArray(d.badges)) d.badges = [];
   const ok = (m) => m && MNB[m.sp] && Number.isFinite(m.lv);
-  d.team = d.team.filter(ok).slice(0, 3); d.box = d.box.filter(ok).slice(0, 300);
+  d.slots = clampInt(d.slots || 0, 0, MN_SLOT_COST.length);
+  // clean the lists in place: menus keep references to these arrays
+  const fix = (arr, n) => { for (let i = arr.length - 1; i >= 0; i--) if (!ok(arr[i])) arr.splice(i, 1); if (arr.length > n) arr.length = n; };
+  fix(d.team, 3 + d.slots); fix(d.box, 300);
   for (const m of [...d.team, ...d.box]) { m.lv = clampInt(m.lv, 1, 60); m.xp = clampInt(m.xp || 0, 0, 1e6); m.hp = clamp(num(m.hp) == null ? mnMax(m) : m.hp, 0, mnMax(m)); if (!m.u) m.u = (d.nid = (d.nid || 0) + 1); }
   d.area = clampInt(d.area || 0, 0, MN_AREAS.length - 1); d.ms = d.ms && typeof d.ms === 'object' ? d.ms : {};
   return d;
@@ -13188,6 +13190,8 @@ const mnMax = (m) => Math.round(MNB[m.sp].hp * (1 + 0.12 * (m.lv - 1)));
 const mnAtk = (m) => MNB[m.sp].atk * (1 + 0.1 * (m.lv - 1));
 const mnCaught = () => MN.filter(s => mnSave().dex[s.id] === 2).length;
 const mnMult = (at, dt) => (MN_STRONG[at] || []).includes(dt) ? 1.5 : (MN_STRONG[dt] || []).includes(at) ? 0.67 : 1;
+const MN_SLOT_COST = [3, 5, 8];
+function mnTeamMax() { return 3 + clampInt(mnSave().slots || 0, 0, MN_SLOT_COST.length); }
 function mnNew(sp, lv) { const d = mnSave(); const m = { u: (d.nid = (d.nid || 0) + 1), sp, lv, xp: 0 }; m.hp = mnMax(m); return m; }
 // ----- drawing a creature (also used for portraits in the menus) -----
 function drawMon(g, sp, x, y, sc, face, t, alpha) {
@@ -13389,7 +13393,7 @@ function mnCatch(w) {
   const d = mnSave(), m = w.m, S = MNB[m.sp], isNew = d.dex[m.sp] !== 2;
   w.out = true; detach(); burst(w.x, w.y, '#ffd34d', 30, 260); sfx('win');
   m.u = (d.nid = (d.nid || 0) + 1); m.hp = mnMax(m); d.dex[m.sp] = 2;
-  if (d.team.length < 3) { d.team.push(m); mon.allies.push(mnBody(m, 'ally', w.x, w.y)); } else d.box.push(m);
+  if (d.team.length < mnTeamMax()) { d.team.push(m); mon.allies.push(mnBody(m, 'ally', w.x, w.y)); } else d.box.push(m);
   banner('Caught ' + S.n + '!', MN_RAR_N[S.r] + ' · level ' + m.lv + (d.team.includes(m) ? ' · joined your team' : ' · sent to your box'));
   if (isNew) mnDexReward(m.sp);
   writeSave();
@@ -13428,7 +13432,7 @@ function mnSpecial(i) {
 }
 function mnKey(e) {
   if (e.code === 'KeyQ' && !e.repeat) mnSpecial(0);
-  else if (!e.repeat && /^Digit[1-3]$/.test(e.code)) mnSpecial(+e.code.slice(5) - 1);
+  else if (!e.repeat && /^Digit[1-6]$/.test(e.code)) mnSpecial(+e.code.slice(5) - 1);
   else if (e.code === 'KeyE' && !e.repeat) { if (Math.hypot(P.x - hw.trainer.x, P.y - hw.trainer.y) < 160) mnChallenge(); else if (Math.hypot(P.x - hw.camp.x, P.y - hw.camp.y) < 160) { for (const a of mon.allies) { a.out = false; a.m.hp = mnMax(a.m); } banner('Healed', 'Your team is back to full health'); } }
   else if (e.code === 'Tab') { e.preventDefault(); pause(); mnOpen('team'); }
 }
@@ -13489,10 +13493,15 @@ function renderMon() {
       r.append(tx, x); body.append(r);
     });
   } else if (mnTab === 'team') {
-    const h = document.createElement('h3'); h.textContent = 'Team (up to 3)'; body.append(h);
-    d.team.forEach((m, i) => body.append(card(m, (bt) => { if (d.team.length > 1) { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = 'To box'; x.addEventListener('click', () => { d.box.push(d.team.splice(i, 1)[0]); writeSave(); renderMon(); }); bt.append(x); } })));
+    const max = mnTeamMax(), all = d.team.length + d.box.length;
+    // releasing asks for a second click (browser pop-ups are blocked inside the artifact)
+    const relBtn = (m, list, idx) => { const y = document.createElement('button'); y.className = 'btn'; y.type = 'button'; const armed = mnRelArm === m.u; y.textContent = armed ? 'Sure? Release ' + MNB[m.sp].n : 'Release'; if (armed) y.style.background = '#c2402a'; y.disabled = all <= 1; y.title = all <= 1 ? 'You need at least one Hookemon' : ''; y.addEventListener('click', () => { if (mnRelArm !== m.u) { mnRelArm = m.u; renderMon(); return; } mnRelArm = 0; list.splice(idx, 1); if (mon) mon.allies = mon.allies.filter(a => a.m !== m); if (!d.team.length && d.box.length) d.team.push(d.box.shift()); writeSave(); notice(MNB[m.sp].n + ' was released.'); renderMon(); }); return y; };
+    const h = document.createElement('h3'); h.textContent = 'Team (' + d.team.length + '/' + max + ')'; body.append(h);
+    d.team.forEach((m, i) => body.append(card(m, (bt) => { if (d.team.length > 1) { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = 'To box'; x.addEventListener('click', () => { d.box.push(d.team.splice(i, 1)[0]); writeSave(); renderMon(); }); bt.append(x); } bt.append(relBtn(m, d.team, i)); })));
+    if (d.slots < MN_SLOT_COST.length) { const cost = MN_SLOT_COST[d.slots], hx = hxSave(), sb = document.createElement('button'); sb.className = 'btn primary'; sb.type = 'button'; sb.textContent = 'Buy team slot ' + (max + 1) + ' · ' + cost + ' Ultra Tokens (you have ' + (hx.ultra || 0) + ')'; sb.disabled = (hx.ultra || 0) < cost; sb.addEventListener('click', () => { const hx2 = hxSave(); if ((hx2.ultra || 0) < cost) return; hx2.ultra -= cost; d.slots++; writeSave(); sfx('win'); notice('Your team can now hold ' + mnTeamMax() + ' Hookemon.'); renderMon(); }); body.append(sb); }
+    else { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'All team slots bought.'; body.append(p); }
     const h2 = document.createElement('h3'); h2.textContent = 'Box (' + d.box.length + ')'; body.append(h2);
-    d.box.slice(0, 120).forEach((m, i) => body.append(card(m, (bt) => { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = d.team.length < 3 ? 'To team' : 'Swap with #3'; x.addEventListener('click', () => { const mm = d.box.splice(i, 1)[0]; if (d.team.length >= 3) d.box.push(d.team.pop()); d.team.push(mm); writeSave(); renderMon(); }); bt.append(x); const y = document.createElement('button'); y.className = 'btn'; y.type = 'button'; y.textContent = 'Release'; y.addEventListener('click', () => { if (confirm('Release ' + MNB[m.sp].n + '?')) { d.box.splice(i, 1); writeSave(); renderMon(); } }); bt.append(y); })));
+    d.box.slice(0, 120).forEach((m, i) => body.append(card(m, (bt) => { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = d.team.length < max ? 'To team' : 'Swap with #' + max; x.addEventListener('click', () => { const mm = d.box.splice(i, 1)[0]; if (d.team.length >= max) d.box.push(d.team.pop()); d.team.push(mm); writeSave(); renderMon(); }); bt.append(x, relBtn(m, d.box, i)); })));
   } else if (mnTab === 'dex') {
     const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Rewards: tokens for every new Hookemon (more for rarer ones), and an Ultra Token at 10, 20 and 30 caught.'; body.append(p);
     const grid = document.createElement('div'); grid.className = 'mngrid';
@@ -13501,7 +13510,7 @@ function renderMon() {
   } else if (mnTab === 'online') mnRenderOnline(body);
 }
 // ----- trading and battling friends -----
-let mnOffer = null, mnLastTrade = null, mnTradeDone = '', mnBattleSeen = '', mnRoomSig = '';
+let mnRelArm = 0, mnOffer = null, mnLastTrade = null, mnTradeDone = '', mnBattleSeen = '', mnRoomSig = '';
 function mnPresence(pr) {
   const d = mnSave();
   pr.mo = { offer: mnOffer ? { sp: mnOffer.sp, lv: mnOffer.lv, u: mnOffer.u } : null, ok: mnOffer && mnOffer.ok ? 1 : 0, ready: mnOffer && mnOffer.battle ? mnOffer.battle : 0, team: d.team.map(m => [m.sp, m.lv]), tr: mnLastTrade };
@@ -13560,7 +13569,7 @@ function mnRoomTick() {
   // a battle starts when both are ready
   if (mnOffer && mnOffer.battle && mo && mo.ready && Array.isArray(mo.team)) {
     const key = [Math.min(mnOffer.battle, mo.ready), Math.max(mnOffer.battle, mo.ready)].join(':');
-    if (mnBattleSeen !== key) { mnBattleSeen = key; const seed = (mnOffer.battle ^ mo.ready) >>> 0, theirs = mo.team.filter(q => Array.isArray(q) && MNB[q[0]]).slice(0, 3).map(q => ({ sp: q[0], lv: clampInt(q[1], 1, 60) })); mnRunBattle(d.team.map(m => ({ sp: m.sp, lv: m.lv })), theirs, seed, myPeerId < pa.id); presenceClock = 0; }
+    if (mnBattleSeen !== key) { mnBattleSeen = key; const seed = (mnOffer.battle ^ mo.ready) >>> 0, theirs = mo.team.filter(q => Array.isArray(q) && MNB[q[0]]).slice(0, 6).map(q => ({ sp: q[0], lv: clampInt(q[1], 1, 60) })); mnRunBattle(d.team.map(m => ({ sp: m.sp, lv: m.lv })), theirs, seed, myPeerId < pa.id); presenceClock = 0; }
   }
   const sig = JSON.stringify([mo, peerState.size, teamCode]);
   if (current === 'scr-mon' && mnTab === 'online' && !mnBattleView && sig !== mnRoomSig) { mnRoomSig = sig; renderMon(); }
@@ -14381,14 +14390,15 @@ function giveGrit() {
   const g = gs(); g.atk = 1; g.arena = 1; g.sec.drill = 1; g.sec.relic = 1; g.sec.code = 1;
   for (const [k] of GSTATS) g.up[k] = 15;
 }
-function admGiveMon(sp, lv) {
-  const d = mnSave(), m = mnNew(sp, clampInt(lv, 1, 60)); if (d.team.length < 3) d.team.push(m); else d.box.push(m); d.dex[sp] = 2;
+function admGiveMon(sp) {
+  // admin gifts start at level 1: they have to be leveled up like any other
+  const d = mnSave(), m = mnNew(sp, 1); if (d.team.length < mnTeamMax()) d.team.push(m); else d.box.push(m); d.dex[sp] = 2;
   if (mon && d.team.includes(m)) mon.allies.push(mnBody(m, 'ally'));
   admDone(MNB[sp].n + ' (level ' + m.lv + ') joined your Hookemon ' + (d.team.includes(m) ? 'team' : 'box') + '.');
 }
-$('b-adm-fin').addEventListener('click', () => admGiveMon('fin', 40));
+$('b-adm-fin').addEventListener('click', () => admGiveMon('fin'));
 for (const sp of MN) { const o = document.createElement('option'); o.value = sp.id; o.textContent = sp.n + ' (' + MN_RAR_N[sp.r] + ')'; $('adm-mon').append(o); }
-$('b-adm-mon').addEventListener('click', () => { const sp = $('adm-mon').value; if (MNB[sp]) admGiveMon(sp, parseInt($('adm-mon-lv').value, 10) || 1); });
+$('b-adm-mon').addEventListener('click', () => { const sp = $('adm-mon').value; if (MNB[sp]) admGiveMon(sp); });
 $('b-adm-ugmaps').addEventListener('click', () => { const d = ugSave(); d.matches = Math.max(d.matches, Math.max(...UG_MAPS.map(m => m.need))); admDone('All Ultimate Hook-Grapple maps are unlocked: ' + UG_MAPS.map(m => m.n).join(', ') + '.'); });
 $('b-adm-uadd').addEventListener('click', () => { const d = hxSave(); d.ultra = Math.min(999999, d.ultra + clampInt($('adm-ultra').value, 0, 999999)); admDone('Ultra Tokens: ' + d.ultra); });
 const pearlIn = () => clampInt($('adm-pearl').value, 0, 9999999);
