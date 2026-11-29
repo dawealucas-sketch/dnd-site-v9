@@ -6009,7 +6009,7 @@ function botTick(b, dt, now) {
     deal(b.id, tgt.id, 'y', 1, ux * 950, uy * 950 - 250);
     b.yankCd = 5; pvp.lines.push({ x1: b.x, y1: b.y, x2: tgt.x, y2: tgt.y, until: now + 250 });
   }
-  if (b.charge >= 100 && los && td < 320) useUlt(b.id, b, b, b.ult, tgt.x, tgt.y);
+  if (b.charge >= 100 && los && td < 320 && !pvp.mega) useUlt(b.id, b, b, b.ult, tgt.x, tgt.y); // no ultimates in Mega PvP
 }
 
 // ----- match flow -----
