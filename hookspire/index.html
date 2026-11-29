@@ -376,6 +376,7 @@ body.touch #ed-tip { display: none; }
   <div class="hint" id="pz-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> hold to pull a hooked crate or weight, tap to turn a mirror · <b>T</b> hint · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="hs-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>1</b> smoke · <b>2</b> decoy · <b>3</b> EMP · <b>4</b> zip hook · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="sv-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> yank a hooked monster · <b>Hold X, C×3</b> Grit Blast · weapons fire on their own · <b>Esc</b> pause</div>
+  <div class="hint" id="mg-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / yank · <b>E</b> fire your loadout weapon (hold) · <b>Q</b> call your vehicle · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
   <div class="hint" id="d-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> or <b>Click</b> slash · <b>Q</b> sword power · <b>W</b> reel / yank · <b>Esc</b> pause</div>
   <div class="hint" id="r-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / jump / yank · <b>E</b> use item · <b>R</b> back to last gate · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
   <div class="hint" id="c-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / jump / yank a hooked enemy · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
@@ -422,6 +423,7 @@ body.touch #ed-tip { display: none; }
         <div class="modes">
           <button class="mode" id="m-pvp"><i class="mi" aria-hidden="true">💥</i><b>PvP</b><small>Hook, yank and shoot friends and bots. Last one standing wins.</small></button>
           <button class="mode" id="m-surv"><i class="mi" aria-hidden="true">🛡️</i><b>Survival Waves</b><small>Survive 20 waves of monsters. Your weapons fire on their own while you swing, dodge and yank. Collect crystals, shop between waves, beat the final boss. Solo or co-op.</small></button>
+          <button class="mode" id="m-mega"><i class="mi" aria-hidden="true">🏙️</i><b>Mega PvP</b><small>16-player battles on a huge city map: Team Deathmatch, Battle Royale, Conquest or Free-for-all. Spend Ultra Tokens on loadout weapons, vehicles and exclusive cosmetics.</small></button>
           <button class="mode" id="m-duel"><i class="mi" aria-hidden="true">🗡️</i><b>Duel Arena</b><small>1 vs 1 sword fights, best of 5 rounds. Every round changes the arena. Win to unlock new swords.</small></button>
           <button class="mode" id="m-tag"><i class="mi" aria-hidden="true">🏷️</i><b>Hook Tag</b><small>Tag or be tagged. Classic or Infection, with bots or friends.</small></button>
           <button class="mode" id="m-ctf"><i class="mi" aria-hidden="true">🚩</i><b>Capture the Flag</b><small>Red vs Blue. Steal their flag and bring it home. First to 3.</small></button>
@@ -1014,6 +1016,27 @@ body.touch #ed-tip { display: none; }
     <div class="row"><button class="btn primary" id="b-pr3-next">Next chamber</button><button class="btn" id="b-pr3-again">Play again</button><button class="btn" id="b-pr3-menu">Back to the chambers</button></div>
   </section>
 
+  <section class="panel wide" id="scr-mega" hidden>
+    <div class="head-row"><h2>Mega PvP</h2><span class="note" id="mg-rec"></span></div>
+    <p>Up to 16 players and bots on one huge city: rooftops, streets and rings everywhere. <b>E</b> fires your loadout weapon and <b>Q</b> calls your vehicle (only in Mega PvP). Win a match to earn an Ultra Token.</p>
+    <div class="field"><span class="label">Match</span><div class="seg" id="mg-mode"></div><p class="note" id="mg-mode-note"></p></div>
+    <div class="field"><span class="label">Players (bots fill the rest)</span><div class="seg" id="mg-size"></div></div>
+    <div class="field"><span class="label">Bot difficulty</span><div class="seg" id="mg-diff"></div></div>
+    <div class="field"><span class="label">Loadout weapon (E)</span><div class="seg" id="mg-wep"></div></div>
+    <div class="field"><span class="label">Vehicle (Q)</span><div class="seg" id="mg-veh"></div></div>
+    <div class="row">
+      <button class="btn primary" id="b-mg-start">Start match</button>
+      <button class="btn" id="b-mg-host">Host online match</button>
+    </div>
+    <div class="join" id="mg-join"><label for="mg-code">Join a friend's match</label><input type="text" id="mg-code" maxlength="6" placeholder="Match code" autocomplete="off" spellcheck="false"><button class="btn" id="b-mg-join">Join</button></div>
+    <p class="err" id="mg-err" hidden></p>
+    <div class="adm-sec">
+      <h3 style="color:var(--mint)">Ultra Shop <span class="note" id="mg-ultra"></span></h3>
+      <div class="ablist" id="mg-shop"></div>
+    </div>
+    <button class="link" id="b-mg-back">Back to menu</button>
+  </section>
+
   <section class="panel wide" id="scr-hr" hidden>
     <h2>Hook Racing</h2>
     <p>Race 3 laps around a looping track. Pass every gate in order: the next one glows green, and a checkered line marks the finish. Fly through orange boost rings, find the narrow shortcuts in the middle wall, and grab <b>?</b> boxes for items (press <kbd>E</kbd> to use one).</p>
@@ -1406,6 +1429,8 @@ const PALETTES = [
   { id: 'r_sand', n: 'Sand Racer', cols: ['#fff1c9', '#f0d58a', '#c49a5a', '#8a6a3a'], hat: 'racehelm', hc: '#f0d58a', rope: 'plain', rc: '#c49a5a', trail: 'dot', aura: 'glow', ac: '#f0d58a', glow: 8, race: 'hr_dunes' },
   { id: 'r_jungle', n: 'Jungle Racer', cols: ['#c8ff9e', '#5fd36b', '#2f8a3a', '#2f4a26'], hat: 'racehelm', hc: '#5fd36b', rope: 'plain', rc: '#8a6d52', trail: 'leaf', aura: 'orbit', ac: '#5fd36b', glow: 8, race: 'hr_jungle' },
   { id: 'r_crystal', n: 'Crystal Racer', cols: ['#ffffff', '#c7a8ff', '#7fd8ff', '#4a4068'], hat: 'racehelm', hc: '#c7a8ff', rope: 'glow', rc: '#c7a8ff', trail: 'star', aura: 'rainbowring', ac: '#c7a8ff', glow: 14, race: 'hr_crystal' },
+  { id: 'megachamp', n: 'Mega Champion', cols: ['#ffd34d', '#ff9a3d', '#c2402a', '#2a1e18'], hat: 'crown', hc: '#ffd34d', rope: 'chain', rc: '#ffd34d', trail: 'star', aura: 'gring', ac: '#ffd34d', glow: 14, mega: 6 },
+  { id: 'neonraider', n: 'Neon Raider', cols: ['#ff4fa3', '#7f5bff', '#00e5ff', '#12101f'], hat: 'antenna', hc: '#00e5ff', rope: 'glow', rc: '#ff4fa3', trail: 'spark', aura: 'pulse', ac: '#00e5ff', glow: 14, mega: 4 },
   { id: 'phantom', n: 'Phantom Thief', cols: ['#2a2f3d', '#1b1631', '#ffd34d', '#12101f'], hat: 'top', hc: '#1b1631', rope: 'chain', rc: '#ffd34d', trail: 'dot', aura: 'pulse', ac: '#ffd34d', glow: 6, heist: true },
   { id: 'survivor', n: 'Survivor', cols: ['#9aa4b8', '#5a6478', '#c2402a', '#2a2f3d'], hat: 'viking', hc: '#9aa4b8', rope: 'chain', rc: '#c2402a', trail: 'spark', aura: 'pulse', ac: '#ff5a6e', glow: 10, surv: true },
   { id: 'builder', n: 'Builder', cols: ['#ffd34d', '#ff9a3d', '#5a6478', '#2a2f3d'], hat: 'cap', hc: '#ffd34d', rope: 'chain', rc: '#ffd34d', trail: 'sq', aura: 'pulse', ac: '#ffd34d', glow: 8, bld: true },
@@ -1425,7 +1450,7 @@ for (const s of PALETTES) PAL_BY[s.id] = s;
 const SKINS = SKIN_ORDER.map(id => PAL_BY[id]);
 const HAT_NAMES = { cap: 'Cap', beanie: 'Beanie', band: 'Headband', top: 'Top Hat', bucket: 'Hat', crown: 'Crown', prop: 'Propeller', halo: 'Halo', comet: 'Crown', flame: 'Flame', antenna: 'Antenna', tricorn: 'Tricorn', flower: 'Blossom', horns: 'Horns', bubble: 'Helmet', shards: 'Shards', moon: 'Moon', boltcrown: 'Bolt Crown', icecrown: 'Ice Crown', coralcrown: 'Coral Crown', glacier: 'Glacier Crown', forgehelm: 'Forge Helm', spirecrown: 'Spire Crown', racehelm: 'Racing Helmet' };
 const SKIN_BY = Object.create(null);
-for (const s of [...SKINS, PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, ...PALETTES.filter(p => p.race)]) {
+for (const s of [...SKINS, PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, PAL_BY.megachamp, PAL_BY.neonraider, ...PALETTES.filter(p => p.race)]) {
   SKIN_BY[s.id] = s;
   const base = { r: 5, ex: true, sk: s.id };
   ITEMS.push(Object.assign({ cat: 'hat', id: 'k_' + s.id + '_h', n: s.n + ' ' + HAT_NAMES[s.hat], k: s.hat, c: s.hc || s.cols[1], c2: s.cols[0] }, base));
@@ -1452,6 +1477,11 @@ for (const [cat, id, n, pearl, p] of [
   ['aura', 'o_whirl', 'Whirlpool', 40, { k: 'gring', c: '#5fd8ff', cols: ['#0b1e3f', '#1fa3b5', '#5fd8ff', '#e8fffb'] }],
   ['aura', 'o_jelly', 'Jelly Glow', 35, { k: 'pulse', c: '#ff7ad9' }],
 ]) ITEMS.push(Object.assign({ cat, id, n, r: 4, ex: true, pearl }, p));
+// Ultra Shop items (Mega PvP)
+for (const [cat, id, n, ultra, p] of [
+  ['trail', 'u_bolt', 'Ultra Bolt Trail', 2, { k: 'spark', cols: ['#ffffff', '#00e5ff', '#7f5bff'] }],
+  ['aura', 'u_halo', 'Ultra Halo', 3, { k: 'gring', c: '#ffd34d', cols: ['#2a1e18', '#ff9a3d', '#ffd34d', '#ffffff'] }],
+]) ITEMS.push(Object.assign({ cat, id, n, r: 4, ex: true, ultra }, p));
 const ITEM = Object.create(null);
 for (const it of ITEMS) ITEM[it.id] = it;
 ITEM.k_spireheart_c.fx = 'elements'; ITEM.k_spireheart_c.n = 'Spireheart Prism'; ITEM.k_spireheart_r.n = 'Spireheart Rope'; ITEM.k_spireheart_t.n = 'Spireheart Elements'; ITEM.k_spireheart_a.n = 'Spireheart Halo';
@@ -1486,7 +1516,7 @@ const fmtClock = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 6
 
 // ---------- save (this device only) ----------
 const SAVE_KEY = 'hookspire.save.v1';
-const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null };
+const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null, mega: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
   if (s && typeof s === 'object') {
@@ -1531,6 +1561,7 @@ try {
     if (s.surv && typeof s.surv === 'object') save.surv = s.surv;
     if (s.heist && typeof s.heist === 'object') save.heist = s.heist;
     if (s.puz && typeof s.puz === 'object') save.puz = s.puz;
+    if (s.mega && typeof s.mega === 'object') save.mega = s.mega;
     if (s.bldBest && typeof s.bldBest === 'object') save.bldBest = s.bldBest;
     if (Array.isArray(s.bldDone)) save.bldDone = s.bldDone.slice(0, 500);
     if (typeof s.last === 'string' && /^m-[a-z]+$/.test(s.last)) save.last = s.last;
@@ -2624,7 +2655,7 @@ function followerCheck() {
 }
 
 // ---------- screens ----------
-const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
+const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-mega', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
 let helpReturn = 'scr-menu', current = 'scr-menu';
 var menuReturn = null;
 function show(id) {
@@ -2717,7 +2748,7 @@ function toMenu() {
   kfCloseMenu();
   if (typeof sDlg !== 'undefined') { sDlg.lines = null; $('dlg').hidden = true; $('radio').hidden = true; }
   story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
-  pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
+  pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('mg-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
   trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
   toCheckpoint(0);
   runHeight = 0;
@@ -5410,7 +5441,7 @@ const ARENAS = [
 ];
 const ARENA_IDS = ARENAS.map(a => a.id);
 const TEAM_COLORS = ['#ff6b8b', '#7fb2ff'], TEAM_NAMES = ['Red team', 'Blue team'];
-const PVP_BOT_NAMES = ['Bot Pip', 'Bot Juno', 'Bot Rook', 'Bot Vex', 'Bot Moss', 'Bot Zed', 'Bot Kit', 'Bot Ash'];
+const PVP_BOT_NAMES = ['Bot Pip', 'Bot Juno', 'Bot Rook', 'Bot Vex', 'Bot Moss', 'Bot Zed', 'Bot Kit', 'Bot Ash', 'Bot Fen', 'Bot Ivy', 'Bot Rex', 'Bot Lux', 'Bot Ori', 'Bot Bea', 'Bot Cy', 'Bot Dot'];
 const PDIFF = { easy: { rate: 2.0, err: 0.36, yank: false, mv: 0.76, think: 0.3 }, medium: { rate: 1.4, err: 0.17, yank: true, mv: 0.8, think: 0.27 }, hard: { rate: 0.98, err: 0.07, yank: true, mv: 0.85, think: 0.24 } };
 // battle, Capture the Flag, Tag and Duel bots are a bit weaker than the raw table: slower shots, worse aim, a little slower
 const botD = (b) => { const D = PDIFF[b.diff] || PDIFF.medium; return Object.assign({}, D, { rate: D.rate * 1.35, err: D.err * 1.4 }); };
@@ -5676,7 +5707,7 @@ function readClaims() {
 function spawnShot(owner, team, x, y, ux, uy, o) {
   o = o || {};
   const v = o.speed || SHOT_V;
-  pvp.shots.push({ owner, team, x: x + ux * 22, y: y + uy * 22, vx: ux * v, vy: uy * v, life: o.life || 1.2, dmg: o.dmg || 1, homing: !!o.homing, swap: !!o.swap, tag: !!o.tag, kb: o.kb || 320, big: !!o.big });
+  pvp.shots.push({ owner, team, x: x + ux * 22, y: y + uy * 22, vx: ux * v, vy: uy * v, life: o.life || 1.2, dmg: o.dmg || 1, homing: !!o.homing, swap: !!o.swap, tag: !!o.tag, kb: o.kb || 320, big: !!o.big, boom: o.boom || 0, pull: !!o.pull });
 }
 function moveFighter(id, x, y) {
   if (id === selfId()) { detach(); P.x = x; P.y = y; P.vx = 0; P.vy = 0; P.hist.length = 0; return; }
@@ -5698,7 +5729,7 @@ function updateShots(dt) {
     let gone = false;
     for (let k = 0; k < n && !gone; k++) {
       s.x += s.vx * sdt / n; s.y += s.vy * sdt / n;
-      if (wSolid(Math.floor(s.x / TS), Math.floor(s.y / TS))) { gone = true; burst(s.x, s.y, '#ffd34d', 4, 90); break; }
+      if (wSolid(Math.floor(s.x / TS), Math.floor(s.y / TS))) { gone = true; if (s.boom) megaBoom(s); else burst(s.x, s.y, '#ffd34d', 4, 90); break; }
       for (const v of views) {
         if (!v.alive || v.team === s.team || v.id === s.owner) continue;
         if (s.tag && pvp.tag && pvp.tag.it.has(v.id)) continue; // tag shots pass through other ITs
@@ -5706,6 +5737,8 @@ function updateShots(dt) {
           if (s.tag) { deal(s.owner, v.id, 't'); gone = true; break; }
           const sp = Math.hypot(s.vx, s.vy) || 1;
           if (s.swap) { const ov = views.find(w => w.id === s.owner); if (ov) { deal(s.owner, v.id, 's', ov.x, ov.y); moveFighter(s.owner, v.x, v.y); } }
+          else if (s.boom) megaBoom(s);
+          else if (s.pull) { const ov = views.find(w => w.id === s.owner); if (ov) { const dx = ov.x - v.x, dy = ov.y - v.y, d2 = Math.hypot(dx, dy) || 1; deal(s.owner, v.id, 'y', s.dmg, dx / d2 * 1000, dy / d2 * 1000 - 250); pvp.lines.push({ x1: ov.x, y1: ov.y, x2: v.x, y2: v.y, until: Date.now() + 250 }); } }
           else deal(s.owner, v.id, 'd', s.dmg, s.vx / sp * s.kb, s.vy / sp * s.kb - 120);
           gone = true; break;
         }
@@ -5803,6 +5836,7 @@ function pvpGate(dt) {
 function pvpReady() { const m = pvp && pvp.me, now = Date.now(); return !!(m && m.alive && now >= pvp.start && !pvp.over && now >= m.freezeUntil && state === 'play'); }
 function pvpShoot() {
   if (pvp && pvp.duel) { duelSlash(); return; }
+  if (pvp && pvp.mega) return; // Mega PvP: E is your loadout weapon, fired in megaTick while held
   if (pvp && pvp.hr) { if (pvpReady()) { const dx = mouse.wx - P.x, dy = mouse.wy - P.y, d = Math.hypot(dx, dy) || 1; hrUse(selfId(), P, pvp.hr.me, Date.now(), dx / d, dy / d); } return; }
   if (pvp && pvp.ctf) return;
   if (!pvpReady() || pvp.me.shotCd > 0) return;
@@ -5817,7 +5851,7 @@ function pvpShoot() {
   spawnShot(selfId(), m.team, P.x, P.y, dx / d, dy / d, { dmg: od ? 2 : 1 }); sfx('shoot');
   m.shotCd = SHOT_CD * (od ? 0.5 : 1);
 }
-function pvpUltKey() { if (pvp && pvp.duel) { duelSpecial(); return; } if (pvp && (pvp.tag || pvp.ctf || pvp.hr)) return; if (pvpReady() && pvp.me.charge >= 100) useUlt(selfId(), pvp.me, P, pvp.me.ult, mouse.wx, mouse.wy); }
+function pvpUltKey() { if (pvp && pvp.mega) { mgVehicle(); return; } if (pvp && pvp.duel) { duelSpecial(); return; } if (pvp && (pvp.tag || pvp.ctf || pvp.hr)) return; if (pvpReady() && pvp.me.charge >= 100) useUlt(selfId(), pvp.me, P, pvp.me.ult, mouse.wx, mouse.wy); }
 function pvpYank() {
   if (pvp && pvp.tag) return;
   if (!pvpReady() || !rope || rope.kind !== 'peer' || pvp.me.yankCd > 0) return;
@@ -5988,7 +6022,7 @@ function botTick(b, dt, now) {
 
 // ----- match flow -----
 function startPvp(pm, online) {
-  hw = pm.duel ? buildDuelArena() : pm.chess ? buildKingfall() : pm.ctf ? buildCtf(pm.map) : pm.hr ? buildRaceTrack(pm.map) : buildArena(pm.map); mode = 'pvp'; lastPvpId = pm.id;
+  hw = pm.mega ? buildMegaCity(pm.teams) : pm.duel ? buildDuelArena() : pm.chess ? buildKingfall() : pm.ctf ? buildCtf(pm.map) : pm.hr ? buildRaceTrack(pm.map) : buildArena(pm.map); mode = 'pvp'; lastPvpId = pm.id;
   ab.active = {}; ab.cd = {}; ab.dashLeft = 2; ab.shieldHits = 0;
   const tm = new Map(pm.tm || []), myId = online ? myPeerId : 'me';
   const myTeam = online ? (tm.has(myId) ? tm.get(myId) : 99) : (pm.teams ? (pm.mt === 1 ? 1 : 0) : 0);
@@ -6000,6 +6034,7 @@ function startPvp(pm, online) {
   if (pm.ctf) initCtf(pm);
   if (pm.hr) initHr(pm);
   if (pm.duel) initDuel(pm);
+  if (pm.mega) initMega(pm);
   if (pm.chess) initChess(pm, online);
   const sp = hw.spawns, off = pm.id % sp.length;
   if (!online || pvpHost) for (let k = 0; k < pm.nb; k++) {
@@ -6018,11 +6053,11 @@ function startPvp(pm, online) {
   state = 'play'; show(null);
   $('hud').hidden = true; $('whud').hidden = false; $('w-ult').hidden = false; $('w-hint').hidden = true; $('p-hint').hidden = false;
   { const mm = $('w-mini'); mm.width = 440; mm.height = Math.round(440 * hw.ht / hw.wt); mm.hidden = false; }
-  { const tg = !!pm.tag, cf = !!pm.ctf, kf = !!pm.chess, hr = !!pm.hr, du = !!pm.duel, alt = tg || cf || kf || hr || du; $('w-ult').hidden = alt; $('p-hint').hidden = alt; $('d-hint').hidden = !du; $('g-hint').hidden = !tg; $('c-hint').hidden = !cf; $('r-hint').hidden = !hr; $('k-hint').hidden = !kf; $('k-roster').hidden = !kf; $('w-slots').hidden = kf || du; $('w-hp').hidden = alt && !du; $('t-timer').hidden = !alt; $('t-timer').style.borderColor = ''; }
+  { const tg = !!pm.tag, cf = !!pm.ctf, kf = !!pm.chess, hr = !!pm.hr, du = !!pm.duel, mg = !!pm.mega, alt = tg || cf || kf || hr || du || mg; $('w-ult').hidden = alt; $('p-hint').hidden = alt; $('d-hint').hidden = !du; $('mg-hint').hidden = !mg; $('g-hint').hidden = !tg; $('c-hint').hidden = !cf; $('r-hint').hidden = !hr; $('k-hint').hidden = !kf; $('k-roster').hidden = !kf; $('w-slots').hidden = kf || du; $('w-hp').hidden = alt && !du && !mg; $('t-timer').hidden = !alt; $('t-timer').style.borderColor = ''; }
   if (pm.chess) chessPlaceMe();
   if (pm.duel) duelPlace();
   $('wbanner').dataset.cd = '';
-  if (pvp && pvp.me) pvp.me.bonus = pm.duel ? 0 : gHP();
+  if (pvp && pvp.me) pvp.me.bonus = pm.duel || pm.mega ? 0 : gHP();
   buildSlots(); lastHP = -1; wHP = P_HP;
   canvas.focus();
   firstHelp();
@@ -6040,6 +6075,15 @@ function hostStartPvp() {
   if (!myPeerId) return;
   const tg = pvpPm && pvpPm.tag, cf = pvpPm && pvpPm.ctf, hr = pvpPm && pvpPm.hr, ta = (pvpPm && pvpPm.ta) || {};
   const ids = [myPeerId, ...[...peerState.values()].map(s => s.id).sort()];
+  if (pvpPm && pvpPm.mega) {
+    const d = mgSave(), Mo = MG_MODES[d.mode], humans = ids.slice(0, 16), nb = Math.max(0, Math.min(16 - humans.length, d.size - humans.length));
+    const plan = Mo.teams ? teamPlan(humans, ta, nb) : null;
+    const all = [...humans]; for (let k = 0; k < nb; k++) all.push('b' + k);
+    pvpPm = { id: Date.now() % 1e9, st: Date.now() + 4500, map: 'mega', lv: Mo.lv, teams: Mo.teams, nb, df: d.diff, mega: { v: d.mode }, ta, tm: plan || all.map((id, i) => [id, i]) };
+    presenceClock = 0;
+    startPvp(pvpPm, true);
+    return;
+  }
   if (pvpPm && pvpPm.duel) {
     if (ids.length !== 2) return;
     pvpPm = { id: Date.now() % 1e9, st: Date.now() + 4500, map: 'duel', lv: 1, teams: false, nb: 0, df: pvpPm.df, duel: {}, ta: {}, tm: [[ids[0], 0], [ids[1], 1]] };
@@ -6083,9 +6127,10 @@ function pvpTick(dt) {
   for (const b of pvp.bots) botTick(b, dt * (ab.active.slow > 0 && b.team !== m.team ? 0.35 : 1), now);
   updateShots(dt);
   updateFx(now, dt);
+  if (pvp.mega) megaTick(dt, now);
   pvp.lines = pvp.lines.filter(l => l.until > now);
   pvp.claims = pvp.claims.filter(c => now - c[7] < 2500).slice(-24);
-  checkOver(now);
+  if (!pvp.mega || pvp.mega.v === 'br') checkOver(now);
 }
 function checkOver(now) {
   if (pvp.over || now < pvp.start + 1500 || pvp.size < 2) return;
@@ -6107,9 +6152,10 @@ function winnerLabel(win) {
 }
 function finishPvp(win) {
   pvp.over = true; pvp.winTeam = win;
-  const won = win != null && win === pvp.me.team, tok = kosOf(selfId()) * 2 + (won ? 10 : 0);
+  const won = win != null && (pvp.cfg.teams ? (win & 1) === (pvp.me.team & 1) : win === pvp.me.team), tok = kosOf(selfId()) * 2 + (won ? 10 : 0);
   if (tok) addTokens(tok, P.x, P.y);
   pvp.reward = tok; pvp.won = won;
+  if (pvp.mega) pvp.megaNote = megaRewards(won);
   sfx(won ? 'win' : 'lose');
   achPvp(won);
   writeSave();
@@ -6121,7 +6167,7 @@ function finishPvp(win) {
 function showPvpResults() {
   $('pr-title').textContent = pvp.duel ? (pvp.won ? 'You win the duel!' : 'Duel lost') : pvp.hr ? hrTitle() : pvp.won ? 'You win!' : pvp.chess ? (pvp.chess.win == null ? 'Draw' : KF_SIDE[pvp.chess.win] + ' wins') : pvp.ctf ? (pvp.ctf.win == null ? 'Draw' : TEAM_NAMES[pvp.ctf.win] + ' wins') : pvp.tag ? tagWinLabel(pvp.tag.win || []) : winnerLabel(pvp.winTeam);
   const a = ARENAS.find(q => q.id === pvp.cfg.map);
-  $('pr-sub').textContent = pvp.duel ? 'Duel Arena · You ' + pvp.duel.score[0] + ' – ' + pvp.duel.score[1] + (pvp.duel.oppLeft ? ' (they left)' : '') + ' · +' + pvp.reward + ' tokens' : pvp.hr ? hrSub() : pvp.chess ? 'Kingfall · White took ' + pvp.chess.kills[0] + ' · Black took ' + pvp.chess.kills[1] + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '') : pvp.ctf ? 'Capture the Flag · ' + ((CTF_MAPS.find(q => q.id === pvp.cfg.map) || {}).n || '') + ' · Red ' + pvp.ctf.score[0] + ' – ' + pvp.ctf.score[1] + ' Blue' + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '') : pvp.tag ? 'Hook Tag · ' + TAGV[pvp.tag.v].n + ' · ' + (a ? a.n : '') + ' · ' + (pvp.tag.len / 60) + ' min' + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '') : (a ? a.n : '') + ' · ' + pvp.cfg.lv + (pvp.cfg.lv === 1 ? ' life' : ' lives') + ' · ' + (pvp.cfg.teams ? '2 teams' : 'Free-for-all') + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '');
+  $('pr-sub').textContent = pvp.mega ? 'Mega PvP · ' + MG_MODES[pvp.mega.v].n + (pvp.mega.v === 'tdm' || pvp.mega.v === 'conq' ? ' · Red ' + pvp.mega.sc[0] + ' – ' + pvp.mega.sc[1] + ' Blue' : '') + ' · ' + kosOf(selfId()) + ' KOs · +' + pvp.reward + ' tokens' + (pvp.megaNote || '') : pvp.duel ? 'Duel Arena · You ' + pvp.duel.score[0] + ' – ' + pvp.duel.score[1] + (pvp.duel.oppLeft ? ' (they left)' : '') + ' · +' + pvp.reward + ' tokens' : pvp.hr ? hrSub() : pvp.chess ? 'Kingfall · White took ' + pvp.chess.kills[0] + ' · Black took ' + pvp.chess.kills[1] + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '') : pvp.ctf ? 'Capture the Flag · ' + ((CTF_MAPS.find(q => q.id === pvp.cfg.map) || {}).n || '') + ' · Red ' + pvp.ctf.score[0] + ' – ' + pvp.ctf.score[1] + ' Blue' + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '') : pvp.tag ? 'Hook Tag · ' + TAGV[pvp.tag.v].n + ' · ' + (a ? a.n : '') + ' · ' + (pvp.tag.len / 60) + ' min' + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '') : (a ? a.n : '') + ' · ' + pvp.cfg.lv + (pvp.cfg.lv === 1 ? ' life' : ' lives') + ' · ' + (pvp.cfg.teams ? '2 teams' : 'Free-for-all') + (pvp.reward ? ' · +' + pvp.reward + ' tokens' : '');
   renderPvpResults();
   const follower = pvp.online && !pvpHost;
   $('b-pr-again').hidden = follower;
@@ -6162,6 +6208,7 @@ function pvpPresence(pr) {
   if (pvp.tag && pvpHost) pr.tg = tagPack(now);
   if (pvp.ctf && pvpHost) pr.cf = ctfPack(now);
   if (pvp.duel) pr.du = duelPack(now);
+  if (pvp.mega) megaPresence(pr);
   if (pvp.hr) pr.hr = { m: hrPackR(pvp.hr.me), b: pvpHost ? pvp.bots.map(b => [b.id, ...hrPackR(b.hr || hrRacer())]) : undefined };
   if (pvp.chess) chessPresence(pr, now);
   if (pvpHost) {
@@ -6175,7 +6222,9 @@ function hostPvpPeer() { let h = null; for (const s of peerState.values()) if (s
 function parsePm(v) {
   if (!v || typeof v !== 'object') return null;
   const id = num(v.id), st = num(v.st);
-  if (id == null || st == null || !(ARENA_IDS.includes(v.map) || CTF_IDS.includes(v.map) || HR_IDS.includes(v.map) || v.map === 'kingfall' || v.map === 'duel') || ![1, 3, 5].includes(v.lv)) return null;
+  if (id == null || st == null || !(ARENA_IDS.includes(v.map) || CTF_IDS.includes(v.map) || HR_IDS.includes(v.map) || v.map === 'kingfall' || v.map === 'duel' || v.map === 'mega') || ![1, 3, 5, 99].includes(v.lv)) return null;
+  const mega = v.map === 'mega' && v.mega && typeof v.mega === 'object' && MG_MODES[v.mega.v] ? { v: v.mega.v } : null;
+  if (v.map === 'mega' && !mega) return null;
   const duel = v.map === 'duel' && v.duel && typeof v.duel === 'object' ? {} : null;
   if (v.map === 'duel' && !duel) return null;
   const tm = Array.isArray(v.tm) ? v.tm.slice(0, 16).filter(e => Array.isArray(e) && typeof e[0] === 'string' && num(e[1]) != null).map(e => [e[0].slice(0, 40), clampInt(e[1], 0, 99)]) : [];
@@ -6188,11 +6237,11 @@ function parsePm(v) {
   if (HR_IDS.includes(v.map) && !hr) return null;
   const ta = {};
   if (v.ta && typeof v.ta === 'object') for (const k of Object.keys(v.ta).slice(0, 16)) if (v.ta[k] === 0 || v.ta[k] === 1) ta[k.slice(0, 40)] = v.ta[k];
-  return { id, st, map: v.map, lv: v.lv, teams: v.teams === true, nb: clampInt(v.nb, 0, 8), df: PDIFF[v.df] ? v.df : 'medium', tm, tag, ctf, chess, hr, duel, ta };
+  return { id, st, map: v.map, lv: v.lv, teams: v.teams === true, nb: clampInt(v.nb, 0, 15), df: PDIFF[v.df] ? v.df : 'medium', tm, tag, ctf, chess, hr, duel, mega, ta };
 }
 function syncRemoteBots(dt) {
   const h = hostPvpPeer(), ok = h && h.raw.pv && h.raw.pv.id === pvp.id && Array.isArray(h.raw.pb);
-  const arr = ok ? h.raw.pb.slice(0, 8) : [];
+  const arr = ok ? h.raw.pb.slice(0, 16) : [];
   const k2 = 1 - Math.pow(1e-6, dt), WP = hw.wt * TS, HP = hw.ht * TS;
   pvp.rbots.length = arr.length;
   arr.forEach((e, k) => {
@@ -6222,6 +6271,7 @@ function pvpLobbyTick() {
 function pmText(pm) {
   const a = ARENAS.find(q => q.id === pm.map);
   if (pm.hr) { const T = HR_TRACKS.find(t => t.id === pm.map); return 'Hook Racing · ' + (T ? T.n : '') + ' · ' + HR_LAPS + ' laps · ' + (pm.teams ? '2 teams (points)' : 'Free-for-all') + ' · ' + (pm.nb ? pm.nb + ' ' + DIFF[pm.df].n.toLowerCase() + ' bot' + (pm.nb > 1 ? 's' : '') : 'no bots'); }
+  if (pm.mega) return 'Mega PvP · ' + MG_MODES[pm.mega.v].n + ' · up to 16 players';
   if (pm.duel) return 'Duel Arena · 1 vs 1 · best of 5 rounds' + (peerState.size !== 1 ? ' · waiting for exactly one other player' : '');
   if (pm.chess) return 'Kingfall · 1 vs 1 · ' + DIFF[pm.df].n.toLowerCase() + ' piece AI';
   if (pm.ctf) { const cm = CTF_MAPS.find(q => q.id === pm.map); return 'Capture the Flag · ' + (cm ? cm.n : '') + ' · ' + pm.ctf.size + ' vs ' + pm.ctf.size + ' · ' + DIFF[pm.df].n.toLowerCase() + ' bots fill empty spots'; }
@@ -6322,7 +6372,7 @@ $('p-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryPvpJo
 $('b-p-copy').addEventListener('click', () => copyCode($('b-p-copy'), $('p-lcode')));
 $('b-p-lstart').addEventListener('click', hostStartPvp);
 $('b-p-leave').addEventListener('click', toMenu);
-$('b-pr-again').addEventListener('click', () => { if (pvp && pvp.online && pvpHost) hostStartPvp(); else if (pvp && pvp.duel) startDuelOffline(); else if (pvp && pvp.hr) startHrOffline(); else if (pvp && pvp.tag) startTagOffline(); else if (pvp && pvp.ctf) startCtfOffline(); else if (pvp && pvp.chess) startChessOffline(); else startPvpOffline(); });
+$('b-pr-again').addEventListener('click', () => { if (pvp && pvp.online && pvpHost) hostStartPvp(); else if (pvp && pvp.mega) startMegaOffline(); else if (pvp && pvp.duel) startDuelOffline(); else if (pvp && pvp.hr) startHrOffline(); else if (pvp && pvp.tag) startTagOffline(); else if (pvp && pvp.ctf) startCtfOffline(); else if (pvp && pvp.chess) startChessOffline(); else startPvpOffline(); });
 $('b-pr-menu').addEventListener('click', toMenu);
 
 // ----- PvP drawing -----
@@ -6409,6 +6459,7 @@ function pvpRender(dt) {
   if (pvp.ctf) ctfDraw();
   if (pvp.me.alive && !pvp.tag && !pvp.ctf && !pvp.hr) drawTag(P.x, P.y, pvp.me.hp, pvp.cfg.teams ? TEAM_COLORS[pvp.me.team & 1] : null);
   if (pvp.duel) duelDraw(now);
+  if (pvp.mega) megaDraw(now);
   if (pvp.hr) hrDraw();
   for (const s of pvp.shots) { ctx.fillStyle = s.tag ? '#ff3d55' : s.swap ? '#ffd34d' : s.homing ? '#ff8a3d' : (s.team === pvp.me.team ? '#5ee6c1' : '#ff5a6e'); ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, 6.283); ctx.fill(); }
   ctx.strokeStyle = 'rgba(255,179,71,0.9)'; ctx.lineWidth = 3;
@@ -6443,6 +6494,7 @@ function pvpHudFast() {
   else if (el >= 0 && bn.dataset.cd && bn.dataset.cd !== 'go') {
     bn.dataset.cd = 'go';
     if (pvp.chess) banner('Kingfall', 'Go!', 'You play ' + KF_SIDE[pvp.chess.mySide] + '. Take their King. 1–8 switches pieces.');
+    else if (pvp.mega) banner(MG_MODES[pvp.mega.v].n, 'Fight!', MG_MODES[pvp.mega.v].d);
     else if (pvp.duel) { const c = DUEL_CH.find(q => q.id === pvp.duel.ch); banner('Round ' + pvp.duel.round, c ? c.n : 'Fight!', c ? c.d : ''); }
     else if (pvp.hr) banner(hw.name, 'Go!', pvp.hr.laps + ' laps. Race through the gates in order. E uses an item.');
     else if (pvp.ctf) banner('Capture the Flag', 'Go!', 'You\'re on the ' + TEAM_NAMES[pvp.me.team & 1] + '. Grab their flag and bring it home.');
@@ -6453,6 +6505,7 @@ function pvpHudFast() {
   if (pvp.ctf) ctfHudFast(now);
   if (pvp.hr) hrHudFast(now);
   if (pvp.duel) duelHudFast(now);
+  if (pvp.mega) megaHudFast(now);
   if (pvp.chess) chessHudFast(now);
   const sv = !m.alive ? specTarget() : null;
   const txt = !m.alive ? (m.lives > 0 ? 'Back in ' + Math.max(1, Math.ceil((m.respawnAt - now) / 1000)) : 'Watching ' + (sv ? sv.name : 'nobody')) : hw.name;
@@ -8285,7 +8338,7 @@ function refreshLast() {
   b.hidden = !src || src.disabled;
   if (src) b.textContent = '▶ Continue: ' + src.querySelector('b').textContent;
 }
-document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
+document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz|mega)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
 document.querySelectorAll('#scr-coll .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-coll'; }, true));
 document.querySelectorAll('#scr-menu .mm-item').forEach((el) => el.addEventListener('click', () => { menuReturn = null; }, true));
 for (const [box, out] of [['scr-play', 'pl-desc'], ['scr-coll', 'co-desc']]) document.querySelectorAll('#' + box + ' .mode').forEach((el) => {
@@ -8326,7 +8379,7 @@ function drawLookPreview() {
 for (const id of ['b-pl-back', 'b-co-back', 'b-pf-back']) $(id).addEventListener('click', () => { menuReturn = null; refreshMenu(); show('scr-menu'); });
 $('m-last').addEventListener('click', () => { const src = save.last && document.getElementById(save.last); if (src) { menuReturn = 'scr-play'; src.click(); } });
 refreshLast();
-const BACKS = ['b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
+const BACKS = ['b-mg-back', 'b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
 function menuBack() {
   const sec = document.getElementById(current);
   const b = sec && BACKS.map(id => sec.querySelector('#' + id)).find(Boolean);
@@ -12314,6 +12367,220 @@ $('b-pz-join').addEventListener('click', tryPzJoin);
 $('pz-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryPzJoin(); });
 $('b-pz-copy').addEventListener('click', () => copyCode($('b-pz-copy'), $('pz-code')));
 
+
+// =================================================================
+// ---------- Mega PvP: 16 players on a huge city, 4 match types, loadouts and vehicles ----------
+// =================================================================
+const MG_MODES = {
+  tdm: { n: 'Team Deathmatch', d: 'Red vs Blue. First team to 30 KOs wins (7 minutes).', teams: true, lv: 99, len: 420, goal: 30 },
+  br: { n: 'Battle Royale', d: 'One life each. The storm closes in from both sides. Last one standing wins.', teams: false, lv: 1, len: 360 },
+  conq: { n: 'Conquest', d: 'Red vs Blue. Hold the 3 control points to score. First to 200 wins (8 minutes).', teams: true, lv: 99, len: 480, goal: 200 },
+  ffa: { n: 'Free-for-all', d: 'Everyone for themselves. First to 12 KOs, or the most KOs after 6 minutes.', teams: false, lv: 99, len: 360, goal: 12 },
+};
+const MG_WEPS = {
+  blaster: { n: 'Blaster', price: 0, cd: 0.45, d: 'Fast shots. Free.' },
+  rocket: { n: 'Rocket Launcher', price: 3, cd: 1.8, d: 'Slow rockets that blow up a whole area.' },
+  sniper: { n: 'Sniper', price: 3, cd: 1.6, d: 'A very fast, long-range shot that hits hard.' },
+  flame: { n: 'Flamethrower', price: 3, cd: 0.12, d: 'Hold E: a short cone of fire.' },
+  grapple: { n: 'Grapple Gun', price: 3, cd: 2.6, d: 'Shoots a hook that yanks a player to you.' },
+};
+const MG_VEHS = {
+  none: { n: 'None', price: 0, d: '' },
+  hover: { n: 'Hoverboard', price: 4, d: 'Glide fast and float for 10 seconds.' },
+  jet: { n: 'Jetpack', price: 4, d: 'Fly anywhere for 7 seconds.' },
+};
+function mgSave() { let d = save.mega; if (!d || typeof d !== 'object') d = save.mega = {}; if (!d.own || typeof d.own !== 'object') d.own = {}; d.own.blaster = 1; d.own.none = 1; if (!MG_WEPS[d.wep] || !d.own[d.wep]) d.wep = 'blaster'; if (!MG_VEHS[d.veh] || !d.own[d.veh]) d.veh = 'none'; if (!MG_MODES[d.mode]) d.mode = 'tdm'; d.size = [8, 12, 16].includes(d.size) ? d.size : 16; if (!PDIFF[d.diff]) d.diff = 'medium'; d.wins = clampInt(d.wins || 0, 0, 1e6); d.games = clampInt(d.games || 0, 0, 1e6); return d; }
+function buildMegaCity(teams) {
+  const wt = 220, ht = 70, g = new Uint8Array(wt * ht), r = mulberry(7771);
+  const get = (x, y) => (x >= 0 && y >= 0 && x < wt && y < ht) ? g[y * wt + x] : TMETAL;
+  const fill = (x0, y0, w, h, v) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (x >= 0 && y >= 0 && x < wt && y < ht) g[y * wt + x] = v; };
+  fill(0, 0, wt, 1, TMETAL); fill(0, 0, 1, ht, TMETAL); fill(wt - 1, 0, 1, ht, TMETAL); fill(0, 60, wt, 10, TROCK);
+  const rings = [], spawns = [], roofs = [];
+  const ring = (x, y) => { if (!get(x, y) && !get(x, y + 1) && !rings.some(q => Math.abs(q.x - (x * TS + 20)) < 120 && Math.abs(q.y - (y * TS + 20)) < 120)) rings.push({ x: x * TS + TS / 2, y: y * TS + TS / 2 }); };
+  let x = 6;
+  while (x < wt - 14) {
+    const w = 7 + Math.floor(r() * 7), h = 10 + Math.floor(r() * 30), top = 60 - h;
+    fill(x, top, w, h, TROCK);
+    // windows: a few steel ledges on the face, and an antenna on tall ones
+    if (h > 26) fill(x + Math.floor(w / 2), top - 5, 1, 5, TMETAL);
+    roofs.push({ x0: x, x1: x + w - 1, top });
+    spawns.push({ x: (x + w / 2) * TS, y: top * TS - PR - 2 });
+    const gap = 7 + Math.floor(r() * 6);
+    for (const yy of [60 - 14, 60 - 30, top - 8]) ring(x + w + Math.floor(gap / 2), yy);
+    ring(x + Math.floor(w / 2), top - 9);
+    spawns.push({ x: (x + w + gap / 2) * TS, y: 60 * TS - PR - 2 });
+    x += w + gap;
+  }
+  // a few sky bridges between neighbouring roofs
+  for (let i = 0; i + 1 < roofs.length; i += 3) { const a = roofs[i], b = roofs[i + 1], y = Math.max(a.top, b.top); if (y < 50) fill(a.x1 + 1, y, b.x0 - a.x1 - 1, 1, TROCK); }
+  const pal = { n: 'Mega City', top: '#c9d2e6', rock: '#4a5268', deep: '#363c50' };
+  const img = document.createElement('canvas'); img.width = wt; img.height = ht;
+  { const ic = img.getContext('2d'), id2 = ic.createImageData(wt, ht);
+    for (let y = 0; y < ht; y++) for (let xx = 0; xx < wt; xx++) { const v = g[y * wt + xx], c = v === TAIR ? [150, 200, 240] : v === TMETAL ? [75, 91, 117] : [90, 100, 125]; const o = (y * wt + xx) * 4; id2.data[o] = c[0]; id2.data[o + 1] = c[1]; id2.data[o + 2] = c[2]; id2.data[o + 3] = 255; }
+    ic.putImageData(id2, 0, 0); }
+  // control points: a roof on the left, the street in the middle, a roof on the right
+  const pick = (fx) => roofs.reduce((b, q) => Math.abs((q.x0 + q.x1) / 2 - fx * wt) < Math.abs((b.x0 + b.x1) / 2 - fx * wt) ? q : b, roofs[0]);
+  const ra = pick(0.18), rc2 = pick(0.82);
+  const cps = [{ n: 'A', x: (ra.x0 + ra.x1 + 1) / 2 * TS, y: ra.top * TS - 30 }, { n: 'B', x: wt * TS / 2, y: 60 * TS - 30 }, { n: 'C', x: (rc2.x0 + rc2.x1 + 1) / 2 * TS, y: rc2.top * TS - 30 }];
+  const c = { name: 'Mega City', img, wt, ht, g, get, surf: new Int16Array(wt).fill(ht + 20), colB: new Array(wt).fill(pal), rings, spawns, cps,
+    shrines: [], chests: [], camps: [], trees: [], towers: [], turrets: [], drones: [], bars: [], shots: [], sentry: null, vault: null, treasure: null };
+  if (teams) c.tspawns = [spawns.filter(q => q.x < wt * TS * 0.3), spawns.filter(q => q.x > wt * TS * 0.7)];
+  return c;
+}
+function initMega(pm) {
+  const d = mgSave();
+  pvp.mega = { v: pm.mega.v, sc: [0, 0], cp: [-1, -1, -1], cpp: [0, 0, 0], wep: d.wep, veh: d.veh, cd: 0, vcd: 0, hover: 0, flameHit: {}, stormT: 0, over: false, lastMg: 0 };
+  pvp.me.bonus = 0;
+}
+function mgStorm(now) {
+  const M = pvp.mega, W = hw.wt * TS; if (M.v !== 'br') return [0, W];
+  const k = clamp(((now - pvp.start) / 1000 - 30) / 240, 0, 1), half = W / 2 * (1 - 0.85 * k);
+  return [W / 2 - half, W / 2 + half];
+}
+function mgFire() {
+  // E: your loadout weapon (held for the flamethrower)
+  const M = pvp.mega; if (!pvpReady() || M.cd > 0) return;
+  const W = MG_WEPS[M.wep], m = pvp.me, dx = mouse.wx - P.x, dy = mouse.wy - P.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, me = selfId();
+  M.cd = W.cd;
+  if (M.wep === 'blaster') { spawnShot(me, m.team, P.x, P.y, ux, uy, { dmg: 1 }); sfx('shoot'); }
+  else if (M.wep === 'rocket') { spawnShot(me, m.team, P.x, P.y, ux, uy, { speed: 560, life: 2.2, dmg: 2, boom: 95, big: true, kb: 700 }); sfx('ult', 0.4); }
+  else if (M.wep === 'sniper') { spawnShot(me, m.team, P.x, P.y, ux, uy, { speed: 2400, life: 0.9, dmg: 2, kb: 600 }); sfx('shoot'); if (!reduceMotion) shake = 0.08; }
+  else if (M.wep === 'grapple') { spawnShot(me, m.team, P.x, P.y, ux, uy, { speed: 1100, life: 0.5, dmg: 1, pull: true }); sfx('hook'); }
+  else if (M.wep === 'flame') {
+    const ang = Math.atan2(uy, ux), now = Date.now();
+    for (let k = 0; k < 3; k++) particles.push({ k: 'dot', x: P.x + ux * 20, y: P.y + uy * 20, vx: Math.cos(ang + (Math.random() - 0.5) * 0.6) * 520, vy: Math.sin(ang + (Math.random() - 0.5) * 0.6) * 520, life: 0.28, color: Math.random() < 0.5 ? '#ff8a3d' : '#ffd34d' });
+    for (const t of pvpViews()) {
+      if (!t.alive || t.me || (pvp.cfg.teams && t.team === m.team)) continue;
+      const tx = t.x - P.x, ty = t.y - P.y, td = Math.hypot(tx, ty); if (td > 160) continue;
+      const da = Math.atan2(Math.sin(Math.atan2(ty, tx) - ang), Math.cos(Math.atan2(ty, tx) - ang));
+      if (Math.abs(da) < 0.4 && (M.flameHit[t.id] || 0) < now && wLos(P.x, P.y, t.x, t.y)) { M.flameHit[t.id] = now + 450; deal(me, t.id, 'd', 1, ux * 150, uy * 150 - 60); }
+    }
+  }
+}
+function mgVehicle() {
+  const M = pvp.mega; if (!pvpReady() || M.veh === 'none') return;
+  if (M.vcd > 0) { banner(MG_VEHS[M.veh].n, 'Ready in ' + Math.ceil(M.vcd) + 's'); return; }
+  M.vcd = 30;
+  if (M.veh === 'hover') { M.hover = gt + 10; ab.active.feather = 10; }
+  else if (M.veh === 'jet') ab.active.fly = 7;
+  sfx('ult'); burst(P.x, P.y, '#00e5ff', 20, 220); banner(MG_VEHS[M.veh].n, M.veh === 'jet' ? 'WASD to fly' : 'Glide!');
+}
+function megaBoom(s2) {
+  burst(s2.x, s2.y, '#ff8a3d', 30, 320); burst(s2.x, s2.y, '#ffd34d', 14, 200); sfx('hit');
+  for (const v of pvpViews()) { if (!v.alive || v.id === s2.owner || (pvp.cfg.teams && v.team === s2.team)) continue; const dx = v.x - s2.x, dy = v.y - s2.y, d = Math.hypot(dx, dy) || 1; if (d < s2.boom) deal(s2.owner, v.id, 'd', s2.dmg, dx / d * 650, dy / d * 650 - 250); }
+}
+function megaTick(dt, now) {
+  const M = pvp.mega; if (!M) return;
+  M.cd -= dt; M.vcd -= dt;
+  if (keys.KeyE && M.wep === 'flame') mgFire(); else if (keys.KeyE && M.cd <= 0 && M.wep !== 'flame') mgFire();
+  if (M.hover > gt && !rope) P.vx *= 1 + 0.9 * dt;
+  // the storm (Battle Royale) hurts anyone outside the safe zone
+  if (M.v === 'br' && now > pvp.start) {
+    M.stormT -= dt;
+    if (M.stormT <= 0) {
+      M.stormT = 2; const [L, R] = mgStorm(now);
+      if (pvp.me.alive && (P.x < L || P.x > R)) applyFighter(pvp.me, 'd', 1, 0, -200, 'storm', true);
+      if (!pvp.online || pvpHost) for (const b of pvp.bots) if (b.alive && (b.x < L || b.x > R)) applyFighter(b, 'd', 1, 0, -200, 'storm', false);
+    }
+    for (const b of pvp.bots) { const [L, R] = mgStorm(now); if (b.alive && (b.x < L + 200 || b.x > R - 200)) b.vx += Math.sign((L + R) / 2 - b.x) * 900 * dt; }
+  }
+  if (pvp.over) return;
+  const views = pvpViews(), host = !pvp.online || pvpHost, el = (now - pvp.start) / 1000, Mo = MG_MODES[M.v];
+  if (host && now > pvp.start) {
+    if (M.v === 'tdm') M.sc = [0, 1].map(t => views.filter(v => (v.team & 1) === t).reduce((a, v) => a + kosOf(v.id, views), 0));
+    if (M.v === 'conq') {
+      hw.cps.forEach((q, i) => {
+        const near = [0, 0]; for (const v of views) if (v.alive && Math.hypot(v.x - q.x, v.y - q.y) < 130) near[v.team & 1]++;
+        if (near[0] && !near[1]) M.cpp[i] = Math.max(-1, M.cpp[i] - 0.25 * dt * near[0]); else if (near[1] && !near[0]) M.cpp[i] = Math.min(1, M.cpp[i] + 0.25 * dt * near[1]);
+        if (M.cpp[i] <= -1 && M.cp[i] !== 0) { M.cp[i] = 0; banner('Point ' + q.n, 'Red team took it'); } else if (M.cpp[i] >= 1 && M.cp[i] !== 1) { M.cp[i] = 1; banner('Point ' + q.n, 'Blue team took it'); }
+      });
+      M.acc = (M.acc || 0) + dt; while (M.acc >= 1) { M.acc -= 1; for (const o of M.cp) if (o >= 0) M.sc[o]++; }
+    }
+    let win;
+    if (M.v === 'tdm' || M.v === 'conq') { if (M.sc[0] >= Mo.goal || M.sc[1] >= Mo.goal || el >= Mo.len) win = M.sc[0] === M.sc[1] ? null : M.sc[0] > M.sc[1] ? 0 : 1; }
+    else if (M.v === 'ffa') { const top = views.map(v => ({ v, k: kosOf(v.id, views) })).sort((a, b) => b.k - a.k)[0]; if (top && (top.k >= Mo.goal || el >= Mo.len)) win = top.v.team; }
+    else if (M.v === 'br' && el >= Mo.len) { const alive = views.filter(v => v.alive); win = alive.length === 1 ? alive[0].team : null; }
+    if (win !== undefined) { M.endWin = win; M.ended = true; finishPvp(win); }
+  } else if (!host) {
+    const h = hostPvpPeer(), mg = h && h.raw && h.raw.mg;
+    if (mg && typeof mg === 'object' && mg.id === pvp.id) {
+      if (Array.isArray(mg.sc)) M.sc = [clampInt(mg.sc[0], 0, 9999), clampInt(mg.sc[1], 0, 9999)];
+      if (Array.isArray(mg.cp)) M.cp = mg.cp.slice(0, 3).map(o => o === 0 || o === 1 ? o : -1);
+      if (Array.isArray(mg.cpp)) M.cpp = mg.cpp.slice(0, 3).map(v2 => clamp(num(v2) || 0, -1, 1));
+      if (mg.end === 1 && !pvp.over) finishPvp(mg.win === null || mg.win === undefined ? null : clampInt(mg.win, 0, 99));
+    }
+  }
+}
+function megaPresence(pr) { const M = pvp.mega; if (pvpHost && M) pr.mg = { id: pvp.id, sc: M.sc, cp: M.cp, cpp: M.cpp.map(v => Math.round(v * 100) / 100), end: M.ended ? 1 : 0, win: M.ended ? M.endWin : undefined }; }
+function megaDraw(now) {
+  const M = pvp.mega;
+  if (M.v === 'conq') for (let i = 0; i < hw.cps.length; i++) {
+    const q = hw.cps[i], o = M.cp[i], col = o === 0 ? TEAM_COLORS[0] : o === 1 ? TEAM_COLORS[1] : '#c0c8d8';
+    ctx.fillStyle = o >= 0 ? (o ? 'rgba(127,178,255,0.12)' : 'rgba(255,107,139,0.12)') : 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.arc(q.x, q.y, 130, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, 130, 0, 6.283); ctx.stroke();
+    const p2 = M.cpp[i]; if (Math.abs(p2) > 0.01) { ctx.strokeStyle = p2 < 0 ? TEAM_COLORS[0] : TEAM_COLORS[1]; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(q.x, q.y, 138, -Math.PI / 2, -Math.PI / 2 + Math.abs(p2) * 6.283); ctx.stroke(); }
+    ctx.fillStyle = '#d8d4e4'; ctx.fillRect(q.x - 2, q.y - 40, 4, 70); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(q.x + 2, q.y - 40); ctx.lineTo(q.x + 30, q.y - 30); ctx.lineTo(q.x + 2, q.y - 20); ctx.closePath(); ctx.fill();
+    ctx.font = '700 22px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.fillText(q.n, q.x, q.y - 50);
+  }
+  if (M.v === 'br') {
+    const [L, R] = mgStorm(now), H = hw.ht * TS, W = hw.wt * TS;
+    ctx.fillStyle = 'rgba(170,60,255,0.28)'; ctx.fillRect(0, 0, L, H); ctx.fillRect(R, 0, W - R, H);
+    ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L, 0); ctx.lineTo(L, H); ctx.moveTo(R, 0); ctx.lineTo(R, H); ctx.stroke();
+  }
+}
+function megaHudFast(now) {
+  const M = pvp.mega, Mo = MG_MODES[M.v], left = Math.max(0, Mo.len - (now - pvp.start) / 1000), views = pvpViews();
+  let sc = '';
+  if (M.v === 'tdm' || M.v === 'conq') sc = 'Red ' + M.sc[0] + ' – ' + M.sc[1] + ' Blue (to ' + Mo.goal + ')';
+  else if (M.v === 'ffa') { const top = views.map(v => ({ v, k: kosOf(v.id, views) })).sort((a, b) => b.k - a.k)[0]; sc = 'Leader: ' + (top ? (top.v.me ? 'you' : top.v.name) + ' ' + top.k : '-') + ' · you ' + kosOf(selfId(), views); }
+  else sc = views.filter(v => v.alive).length + ' left';
+  const W = MG_WEPS[M.wep], V = MG_VEHS[M.veh];
+  const txt = Mo.n + ' · ' + sc + ' · ' + fmtTime(left) + ' · E ' + W.n + (M.cd > 0.2 && M.wep !== 'flame' ? ' ' + Math.ceil(M.cd) + 's' : '') + (M.veh !== 'none' ? ' · Q ' + V.n + (M.vcd > 0 ? ' ' + Math.ceil(M.vcd) + 's' : ' ready') : '');
+  const el = $('t-timer'); if (el.textContent !== txt) el.textContent = txt;
+}
+function megaRewards(won) { const d = mgSave(); d.games++; if (won) { d.wins++; hxSave().ultra++; } writeSave(); return won ? ' · +1 Ultra Token' : ''; }
+function renderMegaSetup() {
+  const d = mgSave(), ult = hxSave().ultra;
+  const seg = (id, opts, get, set) => { const el = $(id); el.textContent = ''; for (const [v, label, dis] of opts) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!dis; b.setAttribute('aria-pressed', String(get() === v)); b.addEventListener('click', () => { set(v); writeSave(); renderMegaSetup(); }); el.append(b); } };
+  seg('mg-mode', Object.keys(MG_MODES).map(k => [k, MG_MODES[k].n]), () => d.mode, v => { d.mode = v; });
+  $('mg-mode-note').textContent = MG_MODES[d.mode].d;
+  seg('mg-size', [[8, '8'], [12, '12'], [16, '16']], () => d.size, v => { d.size = v; });
+  seg('mg-diff', Object.keys(PDIFF).map(k => [k, DIFF[k].n]), () => d.diff, v => { d.diff = v; });
+  seg('mg-wep', Object.keys(MG_WEPS).map(k => [k, MG_WEPS[k].n + (d.own[k] ? '' : ' 🔒'), !d.own[k]]), () => d.wep, v => { d.wep = v; });
+  seg('mg-veh', Object.keys(MG_VEHS).map(k => [k, MG_VEHS[k].n + (d.own[k] ? '' : ' 🔒'), !d.own[k]]), () => d.veh, v => { d.veh = v; });
+  $('mg-rec').textContent = d.wins + ' wins · ' + d.games + ' matches';
+  $('mg-ultra').textContent = '· you have ' + ult + ' Ultra Token' + (ult === 1 ? '' : 's');
+  const box = $('mg-shop'); box.textContent = '';
+  const row = (title, desc, price, own, fn) => {
+    const r = document.createElement('div'); r.className = 'abrow';
+    const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = title; const sp = document.createElement('span'); sp.textContent = desc; tx.append(b, sp);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = own ? 'Owned' : 'Buy · ' + price + ' Ultra'; btn.disabled = own || ult < price;
+    btn.addEventListener('click', () => { const h = hxSave(); if (own || h.ultra < price) return; h.ultra -= price; fn(); writeSave(); sfx('capture'); renderMegaSetup(); });
+    r.append(tx, btn); box.append(r);
+  };
+  for (const k of Object.keys(MG_WEPS)) if (MG_WEPS[k].price) row('🔫 ' + MG_WEPS[k].n, MG_WEPS[k].d, MG_WEPS[k].price, !!d.own[k], () => { d.own[k] = 1; d.wep = k; });
+  for (const k of Object.keys(MG_VEHS)) if (MG_VEHS[k].price) row('🛹 ' + MG_VEHS[k].n, MG_VEHS[k].d, MG_VEHS[k].price, !!d.own[k], () => { d.own[k] = 1; d.veh = k; });
+  for (const k of ['megachamp', 'neonraider']) { const p = PAL_BY[k]; row('👑 ' + p.n + ' skin', 'An exclusive skin. Equip it in your Locker.', p.mega, ownsSkin(k), () => { for (const iid of Object.values(skinEq(k))) save.owned[iid] = Math.max(1, save.owned[iid] || 0); }); }
+  for (const it of ITEMS.filter(i => i.ultra)) row('✨ ' + it.n, CATS.find(c => c.id === it.cat).one + ' · equip it in your Locker', it.ultra, !!save.owned[it.id], () => { save.owned[it.id] = 1; });
+  $('b-mg-host').hidden = !roomApi; $('mg-join').hidden = !roomApi;
+}
+function megaPm(online, ids) {
+  const d = mgSave(), Mo = MG_MODES[d.mode], humans = online ? ids.length : 1, nb = Math.max(0, Math.min(15, d.size - humans));
+  return { id: Date.now() % 1e9, st: Date.now() + (online ? 4500 : 3500), map: 'mega', lv: Mo.lv, teams: Mo.teams, nb, df: d.diff, mega: { v: d.mode }, tm: [], mt: 0 };
+}
+function startMegaOffline() { startPvp(megaPm(false), false); }
+$('m-mega').addEventListener('click', () => { renderMegaSetup(); $('mg-err').hidden = true; show('scr-mega'); });
+$('b-mg-back').addEventListener('click', () => show('scr-menu'));
+$('b-mg-start').addEventListener('click', startMegaOffline);
+$('b-mg-host').addEventListener('click', async () => {
+  const err = $('mg-err'); err.hidden = true;
+  try { await joinRoom('pvp', newCode()); pvpHost = true; const d = mgSave(); pvpPm = { id: 0, st: 0, map: 'mega', lv: MG_MODES[d.mode].lv, teams: MG_MODES[d.mode].teams, nb: 0, df: d.diff, tm: [], ta: {}, mega: { v: d.mode } }; renderPvpLobby(); show('scr-pvp-lobby'); }
+  catch (e) { team = null; err.textContent = 'Could not open an online match. Try again in a moment.'; err.hidden = false; }
+});
+const tryMgJoin = async () => { const err = $('mg-err'); err.hidden = true; const code = readCode($('mg-code')); if (code.length < 4) { err.textContent = 'Match codes are 5 letters and numbers.'; err.hidden = false; return; } try { await joinRoom('pvp', code); pvpHost = false; lastPvpId = 0; renderPvpLobby(); show('scr-pvp-lobby'); } catch (e) { team = null; err.textContent = joinErr(e, 'Could not join match "' + code + '". Check the code and try again.'); err.hidden = false; } };
+$('b-mg-join').addEventListener('click', tryMgJoin);
+$('mg-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryMgJoin(); });
+
 // =================================================================
 // ---------- Achievements and skins ----------
 // =================================================================
@@ -12461,14 +12728,14 @@ function renderSkins() {
   const s = achState(), owned = SKINS.filter(k => ownsSkin(k.id)).length;
   $('l-count').textContent = 'You own ' + owned + ' of ' + SKINS.length + ' skins. Earn them with gold medals in Time Trials. Tap one to preview it.';
   const grid = $('l-items'); grid.textContent = '';
-  const list = [...(ownsSkin('admin') ? [ADMIN_SKIN] : []), PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, ...PALETTES.filter(p => p.race), ...SKINS];
+  const list = [...(ownsSkin('admin') ? [ADMIN_SKIN] : []), PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, PAL_BY.megachamp, PAL_BY.neonraider, ...PALETTES.filter(p => p.race), ...SKINS];
   for (const k of list) {
-    const need = k === ADMIN_SKIN || k.story || k.race || k.dive || k.duel || k.bld || k.surv || k.heist ? 0 : SKIN_GOLDS(k.id), own = ownsSkin(k.id), hidden = false;
+    const need = k === ADMIN_SKIN || k.story || k.race || k.dive || k.duel || k.bld || k.surv || k.heist || k.mega ? 0 : SKIN_GOLDS(k.id), own = ownsSkin(k.id), hidden = false;
     const eq = skinEq(k.id), wearing = own && Object.keys(eq).every(c => save.eq[c] === eq[c]);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.style.borderLeftColor = k.cols[0];
     const t = document.createElement('b'); t.textContent = hidden && !own ? 'Secret skin' : k.n;
     const sm = document.createElement('small'); sm.style.color = own ? 'var(--mint)' : 'var(--dim)';
-    sm.textContent = own ? (wearing ? 'Wearing' : 'Wear set') : k.story ? 'Unlock: finish Chapter ' + k.story + ' of Story Mode' : k.dive ? 'Unlock: beat level 10 of Treasure Dive' : k.duel ? 'Unlock: win 10 duels in Duel Arena' : k.bld ? 'Unlock: beat 5 different custom levels in the Level Builder' : k.surv ? 'Unlock: beat wave 20 in Survival Waves' : k.heist ? 'Unlock: get all 24 stars in Heist' : k.race ? 'Unlock: win a Hook Racing race on ' + ((HR_TRACKS.find(t => t.id === k.race) || {}).n || 'its track') : 'Unlock: ' + need + ' gold medals';
+    sm.textContent = own ? (wearing ? 'Wearing' : 'Wear set') : k.story ? 'Unlock: finish Chapter ' + k.story + ' of Story Mode' : k.dive ? 'Unlock: beat level 10 of Treasure Dive' : k.duel ? 'Unlock: win 10 duels in Duel Arena' : k.bld ? 'Unlock: beat 5 different custom levels in the Level Builder' : k.surv ? 'Unlock: beat wave 20 in Survival Waves' : k.heist ? 'Unlock: get all 24 stars in Heist' : k.mega ? 'Unlock: buy it in the Mega PvP Ultra Shop' : k.race ? 'Unlock: win a Hook Racing race on ' + ((HR_TRACKS.find(t => t.id === k.race) || {}).n || 'its track') : 'Unlock: ' + need + ' gold medals';
     const strip = document.createElement('span'); strip.className = 'strip'; strip.style.background = 'linear-gradient(90deg, ' + k.cols.join(', ') + ')';
     b.append(t, sm, strip);
     b.setAttribute('aria-pressed', String(wearing));
