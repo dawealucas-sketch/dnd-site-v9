@@ -1231,6 +1231,11 @@ body.touch #ed-tip { display: none; }
           <input class="adm-in" type="number" id="adm-ultra" min="0" max="999999" value="10" aria-label="Ultra Tokens">
           <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button><button class="btn" id="b-adm-ugmaps">Unlock all party maps</button><button class="btn" id="b-adm-fin">Give the mythic Fin</button>
         </div>
+        <div class="row">
+          <select class="adm-in" id="adm-mon" aria-label="Hookemon creature"></select>
+          <input class="adm-in" type="number" id="adm-mon-lv" min="1" max="60" value="10" aria-label="Creature level">
+          <button class="btn" id="b-adm-mon">Give Hookemon</button>
+        </div>
         <div class="seg small">
           <button type="button" id="b-adm-items">All items and skins</button>
           <button type="button" id="b-adm-skin">Admin skin (wear it)</button>
@@ -14376,7 +14381,14 @@ function giveGrit() {
   const g = gs(); g.atk = 1; g.arena = 1; g.sec.drill = 1; g.sec.relic = 1; g.sec.code = 1;
   for (const [k] of GSTATS) g.up[k] = 15;
 }
-$('b-adm-fin').addEventListener('click', () => { const d = mnSave(), m = mnNew('fin', 40); if (d.team.length < 3) d.team.push(m); else d.box.push(m); d.dex.fin = 2; admDone('Fin (level 40) joined your Hookemon ' + (d.team.includes(m) ? 'team' : 'box') + '.'); });
+function admGiveMon(sp, lv) {
+  const d = mnSave(), m = mnNew(sp, clampInt(lv, 1, 60)); if (d.team.length < 3) d.team.push(m); else d.box.push(m); d.dex[sp] = 2;
+  if (mon && d.team.includes(m)) mon.allies.push(mnBody(m, 'ally'));
+  admDone(MNB[sp].n + ' (level ' + m.lv + ') joined your Hookemon ' + (d.team.includes(m) ? 'team' : 'box') + '.');
+}
+$('b-adm-fin').addEventListener('click', () => admGiveMon('fin', 40));
+for (const sp of MN) { const o = document.createElement('option'); o.value = sp.id; o.textContent = sp.n + ' (' + MN_RAR_N[sp.r] + ')'; $('adm-mon').append(o); }
+$('b-adm-mon').addEventListener('click', () => { const sp = $('adm-mon').value; if (MNB[sp]) admGiveMon(sp, parseInt($('adm-mon-lv').value, 10) || 1); });
 $('b-adm-ugmaps').addEventListener('click', () => { const d = ugSave(); d.matches = Math.max(d.matches, Math.max(...UG_MAPS.map(m => m.need))); admDone('All Ultimate Hook-Grapple maps are unlocked: ' + UG_MAPS.map(m => m.n).join(', ') + '.'); });
 $('b-adm-uadd').addEventListener('click', () => { const d = hxSave(); d.ultra = Math.min(999999, d.ultra + clampInt($('adm-ultra').value, 0, 999999)); admDone('Ultra Tokens: ' + d.ultra); });
 const pearlIn = () => clampInt($('adm-pearl').value, 0, 9999999);
