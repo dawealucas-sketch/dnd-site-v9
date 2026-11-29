@@ -372,7 +372,7 @@ body.touch #ed-tip { display: none; }
   <div class="hud-tr"><canvas class="minimap" id="w-mini" width="440" height="220" hidden aria-label="Arena minimap"></canvas><div class="team" id="w-team"></div></div>
   <div id="wbanner"></div>
   <div class="race-top" id="t-timer" hidden></div>
-  <div class="hint" id="t-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W / S</b> reel · <b>A / D</b> swing · <b>R</b> restart · <b>Esc</b> pause</div>
+  <div class="hint" id="t-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W / S</b> reel · <b>A / D</b> swing · <b>R</b> restart<span id="t-pw" hidden> · <b>1–5</b> powers · <b>Tab</b> switch powers</span> · <b>Esc</b> pause</div>
   <div class="ult" id="w-ult" hidden><span class="k">Q</span><span id="w-ult-name"></span><span class="bar"><i id="w-ult-bar"></i></span></div>
   <div class="slots" id="w-slots"></div>
   <div class="hint" id="g-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / jump · <b>E</b> tag shot when you're IT · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
@@ -1979,7 +1979,7 @@ addEventListener('keydown', (e0) => {
       else if (mode === 'surv') { if (e.code === 'KeyE' && !e.repeat) svYank(); }
       else if (mode === 'puzzle') { if (e.code === 'KeyE' && !e.repeat) pzPress(); else if (e.code === 'KeyT' && !e.repeat && puz) banner('Hint', '', puz.D.hint); else if (e.code === 'KeyR' && !e.repeat && puz && !puz.done) { if (teamKind === 'puzzle' && !puzHost) banner('Restart', '', 'Only the host can restart a co-op chamber.'); else pzPick(puz.id); } }
       else if (mode === 'heist') { if (!e.repeat && /^Digit[1-4]$/.test(e.code)) hxUseGadget(+e.code.slice(5) - 1); else if (e.code === 'KeyR' && !e.repeat && heist && !heist.done) hxPick(heist.n); }
-      else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); }
+      else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab' && bld && bld.lv.pw && !bld.done) { e.preventDefault(); openLoadout(); } }
       else if (mode === 'dive') { if (e.code === 'KeyR' && !e.repeat && dive && !dive.done) { diveSurface(true); banner('Back to the boat', 'You dropped what you were carrying'); } else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'train') { if (e.code === 'KeyR' && !e.repeat) trainRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1);
@@ -2800,7 +2800,7 @@ function toMenu() {
   if (typeof sDlg !== 'undefined') { sDlg.lines = null; $('dlg').hidden = true; $('radio').hidden = true; }
   story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; ug = null; ugHost = false; $('ug-bar').hidden = true; mon = null; $('mn-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('mg-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
-  trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
+  trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('t-pw').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
   toCheckpoint(0);
   runHeight = 0;
   refreshMenu(); show('scr-menu');
@@ -11008,7 +11008,7 @@ const BT = [
 ];
 const BSIZES = [{ id: 's', n: 'Small', w: 40, h: 30 }, { id: 'm', n: 'Medium', w: 80, h: 60 }, { id: 'l', n: 'Large', w: 160, h: 100 }];
 const BLD_SLOTS = 10, BLD_SKIN_NEED = 5, BLD_AIR = 12;
-let bld = null, bldHost = false, bldSize = 'm', edTool = 1, bldSync = null, bldSyncT = 0;
+let bldDelArm = null, bld = null, bldHost = false, bldSize = 'm', edTool = 1, bldSync = null, bldSyncT = 0;
 const bldCell = (lv, x, y) => (x >= 0 && y >= 0 && x < lv.w && y < lv.h) ? lv.c[y * lv.w + x] : 2;
 function newLevel(n, sz) {
   const S = BSIZES.find(q => q.id === sz) || BSIZES[1], w = S.w, h = S.h, c = new Uint8Array(w * h);
@@ -11203,8 +11203,8 @@ function bldStart(lv, test, slot) {
   show(null); $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   $('hud').hidden = true; $('whud').hidden = false;
   $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true;
-  $('t-hint').hidden = false; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = !(lv.pw && hs().ab.length);
-  if (lv.pw) notice('Powers are on in this level: use your abilities.');
+  $('t-hint').hidden = false; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = !(lv.pw && hs().ab.length); $('t-pw').hidden = !lv.pw;
+  if (lv.pw) { buildSlots(); notice(hs().ab.length ? 'Powers are on in this level. Tab switches which powers are on keys 1-5.' : 'Powers are on in this level, but you have not found any abilities yet.'); }
   canvas.focus();
   banner(test ? 'Test run' : 'Custom level', lv.n, (hw.coins.length ? 'Grab the ' + hw.coins.length + ' coins and reach' : 'Reach') + ' the finish flag.' + (test ? ' B goes back to the editor.' : ''));
   return true;
@@ -11372,7 +11372,7 @@ function renderBldMenu() {
     const r = document.createElement('div'); r.className = 'abrow';
     const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + lv.n; const sp = document.createElement('span'); sp.textContent = lv.w + '×' + lv.h + (lv.pw ? ' · ⚡ powers on' : '') + (best ? ' · best ' + fmtTime(best / 1000) : ''); tx.append(b, sp);
     const bt = document.createElement('div'); bt.className = 'row'; bt.style.margin = '0';
-    for (const [lab, fn] of [['Edit', () => openEditor(lv, i)], ['Play', () => bldStart(lv, false, i)], ['Share', () => { $('bl-share').hidden = false; $('bl-share-name').textContent = lv.n; $('bl-share-code').value = q.d; $('bl-share').scrollIntoView({ block: 'nearest' }); }], ['Delete', () => { if (!confirm('Delete "' + lv.n + '"?')) return; blds().splice(i, 1); writeSave(); renderBldMenu(); }]]) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = lab; x.addEventListener('click', fn); bt.append(x); }
+    for (const [lab, fn] of [['Edit', () => openEditor(lv, i)], ['Play', () => bldStart(lv, false, i)], ['Share', () => { $('bl-share').hidden = false; $('bl-share-name').textContent = lv.n; $('bl-share-code').value = q.d; $('bl-share').scrollIntoView({ block: 'nearest' }); }], [bldDelArm === q.d ? 'Sure? Delete' : 'Delete', () => { if (bldDelArm !== q.d) { bldDelArm = q.d; renderBldMenu(); return; } bldDelArm = null; blds().splice(i, 1); writeSave(); notice('Deleted "' + lv.n + '".'); renderBldMenu(); }]]) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = lab; if (lab === 'Sure? Delete') x.style.background = '#c2402a'; x.addEventListener('click', fn); bt.append(x); }
     r.append(tx, bt); box.append(r);
   });
   const pick = $('bl-host-pick'), keep = pick.value; pick.textContent = '';
