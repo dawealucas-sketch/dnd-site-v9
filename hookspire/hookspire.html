@@ -8252,8 +8252,8 @@ refreshKeyHints();
 // ---------- How to play (H), menu helpers and save codes ----------
 // =================================================================
 function helpKey() {
-  if (mode === 'pvp' && pvp) return pvp.chess ? 'chess' : pvp.hr ? 'hr' : pvp.ctf ? 'ctf' : pvp.tag ? 'tag' : 'pvp';
-  if (mode === 'world' || mode === 'trial' || mode === 'race' || mode === 'coop' || mode === 'story') return mode;
+  if (mode === 'pvp' && pvp) return pvp.mega ? 'mega' : pvp.duel ? 'duel' : pvp.chess ? 'chess' : pvp.hr ? 'hr' : pvp.ctf ? 'ctf' : pvp.tag ? 'tag' : 'pvp';
+  if (mode === 'world' || mode === 'trial' || mode === 'race' || mode === 'coop' || mode === 'story' || mode === 'dive' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'build' || mode === 'train') return mode;
   return 'climb';
 }
 function modeHelp(k) {
@@ -8293,6 +8293,30 @@ function modeHelp(k) {
     hr: { t: 'Hook Racing', g: 'Race 3 laps. Pass every gate in order: the next one glows green, and the checkered line is the finish.',
       k: [...move, [K('attack'), 'Use your item'], [K('reset'), 'Stuck? Back to the last gate'], [K('up') + ' (hooked to a racer)', 'Yank them back'], ...abil, [K('map'), 'Map'], ['Esc', 'Pause']],
       tips: ['Fly through the orange boost rings for a burst of speed.', 'Narrow gaps in the walls between straights are shortcuts: hard to swing through, but fast.', 'Grab ? boxes for a speed burst (toward your aim), a shield, or a slow shot that hits the racer ahead of you.'] },
+    mega: { t: 'Mega PvP' + (pvp && pvp.mega ? ' · ' + MG_MODES[pvp.mega.v].n : ''), g: pvp && pvp.mega ? MG_MODES[pvp.mega.v].d : 'A huge 16-player battle.',
+      k: [...move, [K('attack') + ' (hold)', 'Fire your loadout weapon'], [K('special'), 'Call your vehicle'], [K('up') + ' (hooked to a player)', 'Yank them toward you'], ...abil, [K('map'), 'Map'], ['Esc', 'Pause']],
+      tips: ['Buy loadout weapons, vehicles and exclusive cosmetics with Ultra Tokens on the Mega PvP screen.', 'Each win gives 1 Ultra Token.', 'Every building has a doorway at street level and ring ladders up its sides.'] },
+    duel: { t: 'Duel Arena', g: 'A 1 vs 1 sword duel. Win 3 rounds. Every round changes the arena.',
+      k: [...move, [K('attack') + ' / Click', 'Slash with your sword'], [K('special'), 'Your sword\'s power'], [K('up') + ' (hooked to them)', 'Yank them toward you'], [K('map'), 'Map'], ['Esc', 'Pause']],
+      tips: ['3 hearts each round. Powers and Grit bonus hearts are off: just sword and hook.', 'New swords unlock at 1, 3, 5, 10, 15 and 25 wins.'] },
+    dive: { t: 'Treasure Dive', g: 'Grab treasure in the underwater cave and bank it at your boat before your air runs out.',
+      k: [...move, [K('down') + ' / ' + K('up'), 'Swim down / up'], ...abil, [K('reset'), 'Back to the boat (you drop what you carry)'], ['Esc', 'Pause']],
+      tips: ['Bubble columns refill your air and push you up.', 'Fish and eels knock treasure out of your hands. Cave-ins drop rocks.', 'Spend pearls in the Pearl Shop on gear, pets and ocean items.'] },
+    surv: { t: 'Survival Waves', g: 'Survive 20 waves. Your weapons attack the nearest monster by themselves.',
+      k: [...move, [K('attack'), 'Yank a monster you\'ve hooked'], ['Hold X, C×3', 'Grit Blast (if unlocked)'], ['Esc', 'Pause']],
+      tips: ['Monsters drop crystals. Between waves pick an upgrade and shop.', 'Buy a weapon you already have to make it stronger (up to tier 4).', 'Bosses come at waves 5, 10, 15 and 20.'] },
+    heist: { t: 'Heist', g: 'Grab the loot and the vault\'s prize, then get back to the exit without being seen.',
+      k: [...move, ['1', 'Smoke bomb'], ['2', 'Decoy (thrown where you aim)'], ['3', 'EMP'], ['4', 'Zip hook'], [K('reset'), 'Restart the vault'], ['Esc', 'Pause']],
+      tips: ['Stay out of flashlight beams and camera cones. Lasers trip the alarm. Dogs smell you nearby.', 'If the alarm goes off, get out before the exit locks.', 'Stars: the prize, no alarm, all the loot.'] },
+    puzzle: { t: 'Puzzle Chambers', g: puz ? puz.D.n + ': reach the exit.' : 'Reach the exit of each chamber.',
+      k: [...move, [K('attack') + ' (hold)', 'Pull a crate or weight you\'ve hooked'], [K('attack') + ' (tap)', 'Turn a mirror'], ['T', 'Hint'], [K('reset'), 'Restart'], ['Esc', 'Pause']],
+      tips: ['Lights above a door show what it still needs.', 'Portals carry you and crates. Purple zones flip gravity.'] },
+    build: { t: 'Custom level', g: 'Reach the finish flag. Coins are a bonus.',
+      k: [...move, [K('reset'), 'Restart'], ['B', 'Back to the editor (test runs)'], ['Esc', 'Pause']],
+      tips: ['Spikes, lava, saws and running out of air send you back to your last checkpoint.'] },
+    train: { t: 'Training Arena', g: 'Run drills to earn Grit and spend it on upgrades.',
+      k: [...move, ['Hold X, C×3', 'Grit Blast'], ...abil, [K('reset'), 'Restart'], ['Esc', 'Pause']],
+      tips: ['Drills: hit the targets, pass the gates, knock out the dummies.'] },
     chess: { t: 'Kingfall', g: 'A real-time chess battle. Play any of your 8 pieces while the rest follow your orders. Take the enemy King to win.',
       k: [...move, [K('attack'), 'Attack (each piece has its own)'], [K('special'), 'Piece move · as the King, revive a piece'], ['1–8 / ' + K('equip'), 'Switch piece'], ['Click an order', 'Give one piece a new order'], [K('map'), 'Map'], ['Esc', 'Pause']],
       tips: ['Click a piece\'s order in the list on the left to change just that piece.', 'Every 30 seconds your King can bring back a taken piece. If you aren\'t playing it, it does that on its own.', 'Knights leap, Bishops dash diagonally, Rooks charge, and the Queen dashes any way.'] },
@@ -12391,8 +12415,9 @@ function buildMegaCity(teams) {
   const ring = (x, y) => { if (!get(x, y) && !get(x, y + 1) && !rings.some(q => Math.abs(q.x - (x * TS + 20)) < 120 && Math.abs(q.y - (y * TS + 20)) < 120)) rings.push({ x: x * TS + TS / 2, y: y * TS + TS / 2 }); };
   let x = 6;
   while (x < wt - 14) {
-    const w = 7 + Math.floor(r() * 7), h = 10 + Math.floor(r() * 30), top = 60 - h;
+    const w = 7 + Math.floor(r() * 7), h = 10 + Math.floor(r() * 18), top = 60 - h;
     fill(x, top, w, h, TROCK);
+    fill(x, 56, w, 4, TAIR); // a doorway straight through at street level
     // windows: a few steel ledges on the face, and an antenna on tall ones
     if (h > 26) fill(x + Math.floor(w / 2), top - 5, 1, 5, TMETAL);
     roofs.push({ x0: x, x1: x + w - 1, top });
@@ -12400,6 +12425,7 @@ function buildMegaCity(teams) {
     const gap = 7 + Math.floor(r() * 6);
     for (const yy of [60 - 14, 60 - 30, top - 8]) ring(x + w + Math.floor(gap / 2), yy);
     ring(x + Math.floor(w / 2), top - 9);
+    for (let yy = 53; yy > top - 3; yy -= 6) { ring(x - 2, yy); ring(x + w + 1, yy); } // ring ladders up both walls
     spawns.push({ x: (x + w + gap / 2) * TS, y: 60 * TS - PR - 2 });
     x += w + gap;
   }
@@ -12466,6 +12492,20 @@ function megaTick(dt, now) {
   M.cd -= dt; M.vcd -= dt;
   if (keys.KeyE && M.wep === 'flame') mgFire(); else if (keys.KeyE && M.cd <= 0 && M.wep !== 'flame') mgFire();
   if (M.hover > gt && !rope) P.vx *= 1 + 0.9 * dt;
+  if (!pvp.online || pvpHost) for (const b of pvp.bots) {
+    if (!b.alive || !b.target) { b.mgT = 0; continue; }
+    const d = Math.hypot(b.target.x - b.x, b.target.y - b.y);
+    if (!b.mgT || now > b.mgT) {
+      if (b.mgD != null && d > 300 && d > b.mgD - 80) b.mgN = (b.mgN || 0) + 1; else b.mgN = 0;
+      b.mgD = d; b.mgT = now + 3000;
+      if (b.mgN >= 2) {
+        // stuck behind a wall: pop up at the spawn closest to the target (not right on top of it)
+        let best = null, bd = 1e9; for (const q of hw.spawns) { const dq = Math.hypot(q.x - b.target.x, q.y - b.target.y); if (dq > 350 && dq < bd) { bd = dq; best = q; } }
+        if (best && bd < d) { b.x = best.x; b.y = best.y; b.vx = 0; b.vy = 0; b.rope = null; b.hist.length = 0; burst(b.x, b.y, '#c0c8d8', 12, 160); }
+        b.mgN = 0;
+      }
+    }
+  }
   // the storm (Battle Royale) hurts anyone outside the safe zone
   if (M.v === 'br' && now > pvp.start) {
     M.stormT -= dt;
