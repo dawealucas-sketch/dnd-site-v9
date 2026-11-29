@@ -1213,7 +1213,7 @@ body.touch #ed-tip { display: none; }
         </div>
         <div class="row">
           <input class="adm-in" type="number" id="adm-ultra" min="0" max="999999" value="10" aria-label="Ultra Tokens">
-          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button>
+          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button><button class="btn" id="b-adm-ugmaps">Unlock all party maps</button>
         </div>
         <div class="seg small">
           <button type="button" id="b-adm-items">All items and skins</button>
@@ -13855,7 +13855,7 @@ $('b-adm-lockbtn').addEventListener('click', () => { save.adm = false; ADM.god =
 $('b-pause-adm').addEventListener('click', () => openAdmin('scr-pause'));
 $('b-adm-all').addEventListener('click', () => {
   save.tokens = Math.max(save.tokens, 999999);
-  giveItems(); giveAdminSkin(); giveWorld(); giveMedals(); giveAch(); giveGrit();
+  giveItems(); giveAdminSkin(); giveWorld(); giveMedals(); giveAch(); giveGrit(); { const d = ugSave(); d.matches = Math.max(d.matches, 10); }
   admDone('Done: tokens, every item and skin, the admin skin, all abilities and the map, all gold medals, all achievements and the title, plus the Grit Blast, the arena and every upgrade.');
 });
 const tokIn = () => clampInt($('adm-tok').value, 0, 999999999);
@@ -13865,6 +13865,7 @@ function giveGrit() {
   const g = gs(); g.atk = 1; g.arena = 1; g.sec.drill = 1; g.sec.relic = 1; g.sec.code = 1;
   for (const [k] of GSTATS) g.up[k] = 15;
 }
+$('b-adm-ugmaps').addEventListener('click', () => { const d = ugSave(); d.matches = Math.max(d.matches, Math.max(...UG_MAPS.map(m => m.need))); admDone('All Ultimate Hook-Grapple maps are unlocked: ' + UG_MAPS.map(m => m.n).join(', ') + '.'); });
 $('b-adm-uadd').addEventListener('click', () => { const d = hxSave(); d.ultra = Math.min(999999, d.ultra + clampInt($('adm-ultra').value, 0, 999999)); admDone('Ultra Tokens: ' + d.ultra); });
 const pearlIn = () => clampInt($('adm-pearl').value, 0, 9999999);
 $('b-adm-padd').addEventListener('click', () => { const d = dv(); d.pearls = Math.min(9999999, d.pearls + pearlIn()); admDone('Pearls: ' + d.pearls); });
