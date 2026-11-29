@@ -2379,7 +2379,7 @@ async function joinRoom(kind, code) {
   const wait = kickWait('hookspire-' + kind + '-' + code);
   if (wait > 0) { const e = new Error('kicked'); e.kicked = wait; throw e; }
   const r = await roomApi.join('hookspire-' + kind + '-' + code);
-  team = r; teamCode = code; teamKind = kind;
+  team = r; teamCode = code; teamKind = kind; teamJoinedAt = Date.now(); aloneWarned = false;
   r.onPeers(() => {}, () => { if (team === r) { team = null; peerState.clear(); } });
   presenceClock = 0;
   return r;
@@ -2499,7 +2499,25 @@ function sendPresence(dt) {
   const kk = admKicks();
   if (kk.length) pr.kk = kk;
   if (save.adm && giftsOut.length) { const ag = giftsPresence(); if (ag.length) pr.ag = ag; }
+  fitPresence(pr);
   team.presence(pr).catch(() => {});
+  // still alone after a while? the usual cause is being on a different copy of the game
+  if (!peerState.size && teamJoinedAt && !aloneWarned && Date.now() - teamJoinedAt > 15000) { aloneWarned = true; notice('Nobody else is here yet. Your friend must open the same game link as you, then use code ' + teamCode + '. Different copies of the game have separate rooms.'); }
+}
+let teamJoinedAt = 0, aloneWarned = false;
+function fitPresence(pr) {
+  // the platform refuses a presence object over 4 KiB, which would make you vanish for everyone
+  const size = () => new TextEncoder().encode(JSON.stringify(pr)).length;
+  for (let guard = 0; guard < 40 && size() > 3900; guard++) {
+    let big = null, bs = 0; for (const k in pr) { const l = JSON.stringify(pr[k]).length; if (l > bs) { bs = l; big = k; } }
+    if (!big) break;
+    const v = pr[big];
+    if (Array.isArray(v) && v.length > 1) pr[big] = v.slice(0, Math.ceil(v.length / 2));
+    else if (v && typeof v === 'object' && !Array.isArray(v)) {
+      let ik = null, il = 0; for (const k in v) { if (!Array.isArray(v[k])) continue; const l = JSON.stringify(v[k]).length; if (l > il) { il = l; ik = k; } }
+      if (ik && v[ik].length > 1) pr[big] = Object.assign({}, v, { [ik]: v[ik].slice(0, Math.ceil(v[ik].length / 2)) }); else delete pr[big];
+    } else delete pr[big];
+  }
 }
 
 // ---------- race ----------
@@ -11130,10 +11148,12 @@ function bldPresence(pr) {
     pr.bv = bldSync.v; pr.ba = bldSync.ack;
     // the whole level goes out for a moment after each change, and every few seconds for anyone just joining
     const now = performance.now();
-    if (bldSync.v !== bldSync.cv) { bldSync.cv = bldSync.v; bldSync.code = null; bldSync.until = now + 1200; }
-    if (now > bldSync.next) { bldSync.next = now + 3000; bldSync.until = Math.max(bldSync.until, now + 500); }
-    if (now < bldSync.until) { if (!bldSync.code) bldSync.code = lvCode(lv); pr.bk = bldSync.code; }
-  } else pr.bo = (bld.ops || []).slice(-300);
+    if (bldSync.v !== bldSync.cv || !bldSync.code) { bldSync.cv = bldSync.v; bldSync.code = lvCode(lv); bldSync.ci = 0; bldSync.ct = 0; }
+    const CH = 2000, n = Math.max(1, Math.ceil(bldSync.code.length / CH));
+    if (now > (bldSync.ct || 0)) { bldSync.ct = now + 250; bldSync.ci = ((bldSync.ci || 0) + 1) % n; }
+    const ci = Math.min(bldSync.ci || 0, n - 1);
+    pr.bk = [bldSync.cv, ci, n, bldSync.code.slice(ci * CH, ci * CH + CH)];
+  } else pr.bo = (bld.ops || []).slice(-60);
 }
 function bldRoomTick() {
   if (teamKind !== 'build') return;
@@ -11153,7 +11173,16 @@ function bldRoomTick() {
   // a guest: follow the host's level
   let h = null; for (const p of peerState.values()) if (p.raw && num(p.raw.bv) != null) h = p;
   if (!h) return;
-  const hv = h.raw.bv, code = typeof h.raw.bk === 'string' ? h.raw.bk : null;
+  // the level arrives in pieces; put them together
+  const bk = h.raw.bk; let code = null, hv = null;
+  if (Array.isArray(bk) && num(bk[0]) != null && num(bk[1]) != null && num(bk[2]) != null && typeof bk[3] === 'string') {
+    const ver = bk[0], n = clampInt(bk[2], 1, 64), i = clampInt(bk[1], 0, n - 1);
+    if (!bldSync) bldSync = {};
+    if (bldSync.pv !== ver || bldSync.pn !== n) { bldSync.pv = ver; bldSync.pn = n; bldSync.parts = []; }
+    bldSync.parts[i] = bk[3];
+    let all = true; for (let k = 0; k < n; k++) if (typeof bldSync.parts[k] !== 'string') { all = false; break; }
+    if (all) { code = bldSync.parts.join(''); hv = ver; }
+  }
   if (code && hv !== (bldSync && bldSync.hv)) {
     const lv = lvFromCode(code); if (!lv) return;
     const ack = (h.raw.ba && num(h.raw.ba[myPeerId])) || 0;
@@ -11582,12 +11611,12 @@ function svShowRes() {
 function svPresence(pr) {
   if (!surv) { if (survHost && survLast) pr.sl = survLast; return; }
   const S = surv, R = Math.round;
-  pr.sg = { id: S.sid, al: S.alive ? 1 : 0, rd: S.ready, dm: S.claims.slice(-120) };
+  pr.sg = { id: S.sid, al: S.alive ? 1 : 0, rd: S.ready, dm: S.claims.slice(-60) };
   if (survHost) {
     pr.sl = S.sid;
     pr.sv = { id: S.sid, w: S.wave, ph: S.ph, t: R(S.t * 10) / 10, cr: S.earned, b: S.boss ? R(S.boss.hp / S.boss.mhp * 100) : -1,
-      e: S.en.filter(e => e.hp > 0).slice(0, 90).map(e => [e.id, Object.keys(SV_EN).indexOf(e.k), R(e.x), R(e.y), R(e.hp / e.mhp * 100), e.face, e.shOff > 0 ? 1 : 0]),
-      s: S.eshots.slice(0, 60).map(q => [R(q.x), R(q.y)]), d: S.drops.slice(0, 40).map(c => [R(c.x), R(c.y)]), x: S.over ? (S.res && S.res.won ? 2 : 1) : 0 };
+      e: S.en.filter(e => e.hp > 0).slice(0, 70).map(e => [e.id, Object.keys(SV_EN).indexOf(e.k), R(e.x), R(e.y), R(e.hp / e.mhp * 100), e.face, e.shOff > 0 ? 1 : 0]),
+      s: S.eshots.slice(0, 40).map(q => [R(q.x), R(q.y)]), d: S.drops.slice(0, 20).map(c => [R(c.x), R(c.y)]), x: S.over ? (S.res && S.res.won ? 2 : 1) : 0 };
   }
 }
 function svHostPeer() { for (const p of peerState.values()) if (p.raw && p.raw.sv && typeof p.raw.sv === 'object') return p; return null; }
