@@ -5998,7 +5998,8 @@ function botTick(b, dt, now) {
   if (!tgt) return;
   const D = botD(b);
   const los = td < 700 && wLos(b.x, b.y, tgt.x, tgt.y);
-  if (los && td < 650 && b.shotCd <= 0) {
+  if (pvp.mega) megaBotAttack(b, tgt, td, los, D, now, dt);
+  else if (los && td < 650 && b.shotCd <= 0) {
     const lead = td / SHOT_V * 0.6, ax = tgt.x + (tgt.vx || 0) * lead, ay = tgt.y + (tgt.vy || 0) * lead;
     const a = Math.atan2(ay - b.y, ax - b.x) + (Math.random() - 0.5) * 2 * D.err;
     spawnShot(b.id, b.team, b.x, b.y, Math.cos(a), Math.sin(a), { dmg: b.od > now ? 2 : 1 });
@@ -12482,6 +12483,34 @@ function mgVehicle() {
   if (M.veh === 'hover') { M.hover = gt + 10; ab.active.feather = 10; }
   else if (M.veh === 'jet') ab.active.fly = 7;
   sfx('ult'); burst(P.x, P.y, '#00e5ff', 20, 220); banner(MG_VEHS[M.veh].n, M.veh === 'jet' ? 'WASD to fly' : 'Glide!');
+}
+function megaBotAttack(b, tgt, td, los, D, now, dt) {
+  // Mega PvP bots play by the same rules: their own loadout weapon and vehicle
+  const M = pvp.mega;
+  if (!b.mgWep) { const h = (pvp.id * 7 + b.k * 13) >>> 0, ws = Object.keys(MG_WEPS), vs = ['hover', 'jet', 'none']; b.mgWep = ws[h % ws.length]; b.mgVeh = vs[(h >> 3) % vs.length]; b.mgVcd = 5 + (b.k % 5) * 3; }
+  b.mgVcd -= dt;
+  const aim = (sp) => { const lead = td / sp * 0.6, ax = tgt.x + (tgt.vx || 0) * lead, ay = tgt.y + (tgt.vy || 0) * lead; return Math.atan2(ay - b.y, ax - b.x) + (Math.random() - 0.5) * 2 * D.err; };
+  const slow = D.rate / 1.4; // easier bots fire less often
+  if (b.shotCd <= 0 && los) {
+    const w = b.mgWep;
+    if (w === 'blaster' && td < 650) { const a = aim(SHOT_V); spawnShot(b.id, b.team, b.x, b.y, Math.cos(a), Math.sin(a), { dmg: 1 }); b.shotCd = MG_WEPS.blaster.cd * 2.2 * slow * (0.8 + Math.random() * 0.4); }
+    else if (w === 'rocket' && td < 700 && td > 110) { const a = aim(560); spawnShot(b.id, b.team, b.x, b.y, Math.cos(a), Math.sin(a), { speed: 560, life: 2.2, dmg: 2, boom: 95, big: true, kb: 700 }); b.shotCd = MG_WEPS.rocket.cd * 1.6 * slow; }
+    else if (w === 'sniper' && td < 1000) { const a = aim(2400); spawnShot(b.id, b.team, b.x, b.y, Math.cos(a), Math.sin(a), { speed: 2400, life: 0.9, dmg: 2, kb: 600 }); b.shotCd = MG_WEPS.sniper.cd * 1.8 * slow; }
+    else if (w === 'grapple' && td > 160 && td < 520) { const a = aim(1100); spawnShot(b.id, b.team, b.x, b.y, Math.cos(a), Math.sin(a), { speed: 1100, life: 0.5, dmg: 1, pull: true }); b.shotCd = MG_WEPS.grapple.cd * 1.4 * slow; }
+    else if (w === 'flame' && td < 160) {
+      const a = Math.atan2(tgt.y - b.y, tgt.x - b.x); b.shotCd = 0.12;
+      for (let k = 0; k < 2; k++) particles.push({ k: 'dot', x: b.x + Math.cos(a) * 20, y: b.y + Math.sin(a) * 20, vx: Math.cos(a + (Math.random() - 0.5) * 0.6) * 520, vy: Math.sin(a + (Math.random() - 0.5) * 0.6) * 520, life: 0.28, color: Math.random() < 0.5 ? '#ff8a3d' : '#ffd34d' });
+      if ((b.flameAt || 0) < now) { b.flameAt = now + 450 * slow; deal(b.id, tgt.id, 'd', 1, Math.cos(a) * 150, Math.sin(a) * 150 - 60); }
+    }
+    else if (w === 'flame' && td < 650) { const a = aim(SHOT_V); spawnShot(b.id, b.team, b.x, b.y, Math.cos(a), Math.sin(a), { dmg: 1 }); b.shotCd = 1.4 * slow; } // a backup blaster when out of flame range
+  }
+  // vehicles: when the target is far away, or when stuck
+  if (b.mgVeh !== 'none' && b.mgVcd <= 0 && (td > 550 || (b.blockT || 0) > 0.5)) { b.mgVcd = 30; b.mgVehUntil = now + (b.mgVeh === 'jet' ? 7000 : 10000); burst(b.x, b.y, '#00e5ff', 14, 200); }
+  if (b.mgVehUntil > now) {
+    const dx = tgt.x - b.x, dy = tgt.y - 60 - b.y, d = Math.hypot(dx, dy) || 1;
+    if (b.mgVeh === 'jet') { b.rope = null; b.vx += (dx / d * 520 - b.vx) * Math.min(1, 3 * dt); b.vy += (dy / d * 520 - b.vy) * Math.min(1, 3 * dt) - G * dt; if (Math.random() < dt * 20) particles.push({ k: 'dot', x: b.x, y: b.y + 18, vx: (Math.random() - 0.5) * 40, vy: 140, life: 0.35, color: '#8fd3ff' }); }
+    else { b.vy -= G * 0.6 * dt; if (!b.rope) b.vx += (Math.sign(dx) * 520 - b.vx) * Math.min(1, 2 * dt); if (Math.random() < dt * 10) particles.push({ k: 'dot', x: b.x, y: b.y + 20, vx: -Math.sign(dx) * 60, vy: 20, life: 0.3, color: '#00e5ff' }); }
+  }
 }
 function megaBoom(s2) {
   burst(s2.x, s2.y, '#ff8a3d', 30, 320); burst(s2.x, s2.y, '#ffd34d', 14, 200); sfx('hit');
