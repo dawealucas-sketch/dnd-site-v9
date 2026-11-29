@@ -381,7 +381,7 @@ body.touch #ed-tip { display: none; }
   <div class="hint" id="k-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> attack · <b>Q</b> piece move · <b>1–8 / Tab</b> switch · <b>O</b> order all · <b>M</b> map</div>
   <div class="hint" id="pz-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> hold to pull a hooked crate or weight, tap to turn a mirror · <b>T</b> hint · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="hs-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>1</b> smoke · <b>2</b> decoy · <b>3</b> EMP · <b>4</b> zip hook · <b>R</b> restart · <b>Esc</b> pause</div>
-  <div class="hint" id="mn-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook (hold on a weak creature to catch it) · <b>Q</b> / <b>1–6</b> specials · <b>E</b> heal at camp / challenge the trainer · <b>Tab</b> team · <b>Esc</b> pause</div>
+  <div class="hint" id="mn-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook (hold on a knocked-out creature to catch it) · <b>Q</b> / <b>1–6</b> specials · <b>E</b> heal at camp / challenge the trainer · <b>Tab</b> team · <b>Esc</b> pause</div>
   <div class="hint" id="sv-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> yank a hooked monster · <b>Hold X, C×3</b> Grit Blast · weapons fire on their own · <b>Esc</b> pause</div>
   <div class="hint" id="mg-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / yank · <b>E</b> fire your loadout weapon (hold) · <b>Q</b> call your vehicle · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
   <div class="hint" id="d-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> or <b>Click</b> slash · <b>Q</b> sword power · <b>W</b> reel / yank · <b>Esc</b> pause</div>
@@ -418,7 +418,7 @@ body.touch #ed-tip { display: none; }
       </div>
       <div class="msec"><span class="label">Explore</span>
         <div class="modes">
-          <button class="mode" id="m-mon"><i class="mi" aria-hidden="true">🐾</i><b>Hookemon</b><small>Catch 30 creatures across 6 areas: weaken them, then hook and hold on. Your team fights beside you, levels up and evolves. Beat 6 trainers and the Champion. Trade and battle friends. Can you find the mythic Fin?</small></button>
+          <button class="mode" id="m-mon"><i class="mi" aria-hidden="true">🐾</i><b>Hookemon</b><small>Catch 30 creatures across 6 areas: knock them out, then hook and hold on. Your team fights beside you, levels up and evolves. Beat 6 trainers and the Champion. Trade and battle friends. Can you find the mythic Fin?</small></button>
           <button class="mode" id="m-world"><i class="mi" aria-hidden="true">🌍</i><b>Hookworld</b><small>An open world to swing around. Find hidden abilities.</small></button>
           <button class="mode" id="m-story"><i class="mi" aria-hidden="true">📖</i><b>Story Mode</b><small>The Fallen Spire. The whole story, in five chapters. Play solo or with a friend.</small></button>
           <button class="mode" id="m-dive"><i class="mi" aria-hidden="true">🤿</i><b>Treasure Dive</b><small>10 underwater caves. Grab treasure and get back up before your air runs out. Solo or co-op.</small></button>
@@ -8392,7 +8392,7 @@ function modeHelp(k) {
       k: [...move, ['Hold X, C×3', 'Grit Blast'], ...abil, [K('reset'), 'Restart'], ['Esc', 'Pause']],
       tips: ['Drills: hit the targets, pass the gates, knock out the dummies.'] },
     mon: { t: 'Hookemon' + (mon ? ' · ' + mon.A.n : ''), g: 'Catch creatures, build a team of 3 and beat the trainers.',
-      k: [...move, [K('hook') + ' on a weak creature', 'Hold on to catch it (it must be below half health)'], ['Q / 1–6', 'Your team\'s special moves'], [K('attack'), 'Heal at the spring · battle the trainer'], [K('equip'), 'Team, box and Hookedex'], ['Esc', 'Pause']],
+      k: [...move, [K('hook') + ' on a knocked-out creature', 'Hold on to catch it (knock it out first; it wakes up after 20 seconds)'], ['Q / 1–6', 'Your team\'s special moves'], [K('attack'), 'Heal at the spring · battle the trainer'], [K('equip'), 'Team, box and Hookedex'], ['Esc', 'Pause']],
       tips: ['Your team attacks wild creatures that fight back, and anything that attacks them.', 'Type matters: Fire beats Plant, Plant beats Water and Rock, Water beats Fire and Rock, Storm beats Water, Rock beats Storm and Fire.', 'Rare creatures are tougher to catch. Legendaries appear in an area after you win its badge. Somewhere out there is the mythic Fin…'] },
     chess: { t: 'Kingfall', g: 'A real-time chess battle. Play any of your 8 pieces while the rest follow your orders. Take the enemy King to win.',
       k: [...move, [K('attack'), 'Attack (each piece has its own)'], [K('special'), 'Piece move · as the King, revive a piece'], ['1–8 / ' + K('equip'), 'Switch piece'], ['Click an order', 'Give one piece a new order'], [K('map'), 'Map'], ['Esc', 'Pause']],
@@ -13165,13 +13165,13 @@ const MN = [
 ];
 const MNB = Object.create(null); MN.forEach((m, i) => { m.i = i; MNB[m.id] = m; });
 const MN_AREAS = [
-  { id: 'forest', n: 'Whisper Forest', t: 'plant', scene: 'jungle', pal: { top: '#8fd36b', rock: '#7a6a58', deep: '#574b3f' }, lv: 3, trainer: { n: 'Ranger Ivy', team: [['sprigling', 6], ['mossnap', 7], ['thornhound', 9]] } },
-  { id: 'beach', n: 'Sunny Shoals', t: 'water', scene: 'day', pal: { top: '#f0dca0', rock: '#c9b08a', deep: '#9a8468' }, lv: 8, trainer: { n: 'Captain Marlo', team: [['puddlet', 11], ['shellby', 12], ['tidalot', 14]] } },
-  { id: 'volcano', n: 'Ember Peaks', t: 'fire', scene: 'volcano', pal: { top: '#ff8a3d', rock: '#3a2a2e', deep: '#1f1518' }, lv: 13, trainer: { n: 'Blaze', team: [['ashpup', 16], ['cindrake', 17], ['pyrewolf', 19]] } },
-  { id: 'sky', n: 'Cloud Isles', t: 'storm', scene: 'storm', pal: { top: '#e8e4f0', rock: '#8a8ab0', deep: '#5a5a80' }, lv: 18, trainer: { n: 'Skyler', team: [['gustling', 21], ['voltail', 22], ['tempestra', 24]] } },
-  { id: 'caves', n: 'Crystal Caves', t: 'rock', scene: 'cave', pal: { top: '#c9b08a', rock: '#5a4a3a', deep: '#3a2a1a' }, lv: 23, trainer: { n: 'Old Flint', team: [['cragling', 26], ['bouldron', 27], ['monolisk', 29]] } },
-  { id: 'marsh', n: 'Gloom Marsh', t: 'shadow', scene: 'haunted', pal: { top: '#6a5a8a', rock: '#3a3550', deep: '#2a2640' }, lv: 28, trainer: { n: 'Mistress Nyx', team: [['nightpaw', 31], ['duskwraith', 32], ['umbrafang', 34]] } },
-  { id: 'arena', n: 'Champion\'s Arena', t: null, scene: 'neon', pal: { top: '#ffd34d', rock: '#4a5268', deep: '#363c50' }, lv: 35, trainer: { n: 'Champion Aurelia', team: [['pyrewolf', 38], ['tempestra', 39], ['reefguard', 40]] }, champ: true },
+  { id: 'forest', n: 'Whisper Forest', t: 'plant', scene: 'jungle', pal: { top: '#8fd36b', rock: '#7a6a58', deep: '#574b3f' }, lv: 3, trainer: { n: 'Ranger Ivy', team: [['sprigling', 14], ['pebbo', 14], ['mossnap', 15], ['zappip', 15], ['thornhound', 16], ['bramblemaw', 17]] } },
+  { id: 'beach', n: 'Sunny Shoals', t: 'water', scene: 'day', pal: { top: '#f0dca0', rock: '#c9b08a', deep: '#9a8468' }, lv: 8, trainer: { n: 'Captain Marlo', team: [['puddlet', 19], ['shellby', 20], ['tidalot', 20], ['voltail', 20], ['shellby', 21], ['reefguard', 22]] } },
+  { id: 'volcano', n: 'Ember Peaks', t: 'fire', scene: 'volcano', pal: { top: '#ff8a3d', rock: '#3a2a2e', deep: '#1f1518' }, lv: 13, trainer: { n: 'Blaze', team: [['embit', 24], ['ashpup', 25], ['cindrake', 25], ['bouldron', 25], ['pyrewolf', 26], ['pyrewolf', 27]] } },
+  { id: 'sky', n: 'Cloud Isles', t: 'storm', scene: 'storm', pal: { top: '#e8e4f0', rock: '#8a8ab0', deep: '#5a5a80' }, lv: 18, trainer: { n: 'Skyler', team: [['zappip', 29], ['gustling', 30], ['voltail', 30], ['cindrake', 30], ['tempestra', 31], ['tempestra', 32]] } },
+  { id: 'caves', n: 'Crystal Caves', t: 'rock', scene: 'cave', pal: { top: '#c9b08a', rock: '#5a4a3a', deep: '#3a2a1a' }, lv: 23, trainer: { n: 'Old Flint', team: [['pebbo', 34], ['cragling', 35], ['bouldron', 35], ['tidalot', 35], ['monolisk', 36], ['monolisk', 37]] } },
+  { id: 'marsh', n: 'Gloom Marsh', t: 'shadow', scene: 'haunted', pal: { top: '#6a5a8a', rock: '#3a3550', deep: '#2a2640' }, lv: 28, trainer: { n: 'Mistress Nyx', team: [['gloomit', 39], ['nightpaw', 40], ['duskwraith', 40], ['gustling', 40], ['umbrafang', 41], ['umbrafang', 42]] } },
+  { id: 'arena', n: 'Champion\'s Arena', t: null, scene: 'neon', pal: { top: '#ffd34d', rock: '#4a5268', deep: '#363c50' }, lv: 35, trainer: { n: 'Champion Aurelia', team: [['pyrewolf', 53], ['tempestra', 53], ['reefguard', 54], ['monolisk', 54], ['umbrafang', 55], ['bramblemaw', 55]] }, champ: true },
 ];
 let mon = null;
 function mnSave() {
@@ -13186,7 +13186,8 @@ function mnSave() {
   d.area = clampInt(d.area || 0, 0, MN_AREAS.length - 1); d.ms = d.ms && typeof d.ms === 'object' ? d.ms : {};
   return d;
 }
-const mnMax = (m) => Math.round(MNB[m.sp].hp * (1 + 0.12 * (m.lv - 1)));
+// trainer creatures (boss) have extra health
+const mnMax = (m) => Math.round(MNB[m.sp].hp * (1 + 0.12 * (m.lv - 1)) * (m.boss || 1));
 const mnAtk = (m) => MNB[m.sp].atk * (1 + 0.1 * (m.lv - 1));
 const mnCaught = () => MN.filter(s => mnSave().dex[s.id] === 2).length;
 const mnMult = (at, dt) => (MN_STRONG[at] || []).includes(dt) ? 1.5 : (MN_STRONG[dt] || []).includes(at) ? 0.67 : 1;
@@ -13287,7 +13288,7 @@ function startMon(ai) {
   $('hud').hidden = true; $('whud').hidden = false; $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true; $('t-hint').hidden = true; $('mn-hint').hidden = false;
   $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = true;
   canvas.focus();
-  banner(mon.A.n, mon.A.champ ? 'The Champion awaits' : 'Wild Hookemon live here', 'Weaken a creature, then hook it and hold on to catch it. E at the trainer to battle.');
+  banner(mon.A.n, mon.A.champ ? 'The Champion awaits' : 'Wild Hookemon live here', 'Knock a creature out, then hook it and hold on to catch it. E at the trainer to battle.');
 }
 function mnBody(m, side, x, y) { return { m, side, x: x == null ? P.x - 40 : x, y: y == null ? P.y : y, vx: 0, vy: 0, face: 1, cd: 1 + Math.random(), sp: 0, ground: false, hitT: 0, out: false, think: 0 }; }
 function mnRoll(ai) {
@@ -13318,12 +13319,15 @@ function mnMove(b, tx, ty, sp, dt) {
 }
 function mnShoot(from, to, power) {
   const S = MNB[from.m.sp], dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy) || 1;
-  mon.shots.push({ x: from.x, y: from.y - 8, vx: dx / d * 520, vy: dy / d * 520, life: 1.2, from, to, dmg: mnAtk(from.m) * mnMult(S.t, MNB[to.m.sp].t) * (power || 1) * (0.85 + Math.random() * 0.3), c: MN_TYPES[S.t].c, big: (power || 1) > 1 });
+  mon.shots.push({ x: from.x, y: from.y - 8, vx: dx / d * 520, vy: dy / d * 520, life: 1.2, from, to, dmg: mnAtk(from.m) * (from.side === 'foe' ? 1.5 : 1) * mnMult(S.t, MNB[to.m.sp].t) * (power || 1) * (0.85 + Math.random() * 0.3), c: MN_TYPES[S.t].c, big: (power || 1) > 1 });
 }
 function mnHit(b, dmg) {
+  if (b.ko) return;
   b.m.hp = Math.max(0, b.m.hp - dmg); b.hitT = 0.15;
   if (b.m.hp <= 0 && !b.out) {
-    b.out = true; burst(b.x, b.y, MN_TYPES[MNB[b.m.sp].t].c, 18, 220);
+    // wild creatures are knocked out (and can then be caught); everyone else leaves the fight
+    if (b.side === 'wild') { b.ko = 20; b.angry = false; b.vx = 0; burst(b.x, b.y, '#ffd34d', 14, 160); banner('Hook it now to catch it', MNB[b.m.sp].n + ' is knocked out!'); }
+    else { b.out = true; burst(b.x, b.y, MN_TYPES[MNB[b.m.sp].t].c, 18, 220); }
     if (b.side === 'wild' || b.side === 'foe') {
       // experience for every ally still standing
       const gain = b.m.lv * 4 * (b.side === 'foe' ? 2 : 1);
@@ -13343,10 +13347,12 @@ function mnXp(m, n) {
 function mnTick(dt) {
   const M = mon, d = mnSave(); if (!M) return;
   // wild creatures appear over time
-  M.spawnT -= dt; if (M.spawnT <= 0) { M.spawnT = 2.5; if (M.wild.filter(w => !w.out).length < 9) mnSpawnWild(); }
+  M.spawnT -= dt; if (M.spawnT <= 0) { M.spawnT = 2.5; if (M.wild.filter(w => !w.out && !w.ko).length < 9) mnSpawnWild(); }
+  // knocked-out creatures wake up and run off if nobody catches them
+  for (const w of M.wild) if (w.ko && !w.out && !w.held) { w.ko -= dt; if (w.ko <= 0) { w.out = true; burst(w.x, w.y, '#c0c8d8', 10, 140); } }
   M.wild = M.wild.filter(w => !w.out || (w.fade = (w.fade || 0) + dt) < 0.6);
-  // your team fights wild creatures near you, but holds back once one is weak enough to catch
-  const foes = [...M.wild.filter(w => !w.out && (w.angry || Math.hypot(w.x - P.x, w.y - P.y) < 300) && w.m.hp / mnMax(w.m) > 0.35), ...M.foes.filter(f => !f.out)];
+  // your team fights wild creatures near you until they are knocked out
+  const foes = [...M.wild.filter(w => !w.out && !w.ko && (w.angry || Math.hypot(w.x - P.x, w.y - P.y) < 300)), ...M.foes.filter(f => !f.out)];
   // your team follows you and fights
   M.allies.forEach((a, i) => {
     if (a.out) { a.x += (P.x - 60 - i * 30 - a.x) * Math.min(1, dt * 2); a.y = P.y; return; }
@@ -13359,7 +13365,9 @@ function mnTick(dt) {
   });
   // wild creatures wander; hit them and they fight back
   for (const w of M.wild) {
-    if (w.out) continue; w.cd -= dt; w.hitT -= dt;
+    if (w.out) continue;
+    if (w.ko) { w.vx = 0; if (mnFlies(w)) { w.vy += G * dt; w.y += w.vy * dt; collideBody(w, 16, dt); } else mnMove(w, w.x, w.y, 0, dt); continue; }
+    w.cd -= dt; w.hitT -= dt;
     if (w.angry) {
       let tg = null, td = 380; for (const a of M.allies) if (!a.out) { const q = Math.hypot(a.x - w.x, a.y - w.y); if (q < td) { td = q; tg = a; } }
       if (tg) { mnMove(w, tg.x - Math.sign(tg.x - w.x) * 110, tg.y - 10, 180, dt); if (w.cd <= 0 && !w.held) { w.cd = 1.5; mnShoot(w, tg, 1); } }
@@ -13368,21 +13376,23 @@ function mnTick(dt) {
   }
   // trainer battles: their creatures come out one at a time
   if (M.battle) {
-    for (const f of M.foes) { if (f.out) continue; f.cd -= dt; f.hitT -= dt; let tg = null, td = 1e9; for (const a of M.allies) if (!a.out) { const q = Math.hypot(a.x - f.x, a.y - f.y); if (q < td) { td = q; tg = a; } } if (tg) { mnMove(f, tg.x + 140, tg.y - 10, 200, dt); if (f.cd <= 0) { f.cd = 1.3; mnShoot(f, tg, 1); } } if (f.sp <= 0 && tg && Math.random() < dt * 0.3) { f.sp = 8; mnShoot(f, tg, 2.2); } f.sp -= dt; }
-    if (M.foes.every(f => f.out)) { if (M.battle.queue.length) { const [sp, lv] = M.battle.queue.shift(); const m = { sp, lv, xp: 0 }; m.hp = mnMax(m); M.foes.push(mnBody(m, 'foe', hw.trainer.x - 60, hw.trainer.y - 60)); banner(M.battle.n, 'sends out ' + MNB[sp].n + '!'); } else mnBattleWon(); }
+    for (const f of M.foes) { if (f.out) continue; f.cd -= dt; f.hitT -= dt; let tg = null, td = 1e9; for (const a of M.allies) if (!a.out) { const q = Math.hypot(a.x - f.x, a.y - f.y); if (q < td) { td = q; tg = a; } } if (tg) { mnMove(f, tg.x + 140, tg.y - 10, 200, dt); if (f.cd <= 0) { f.cd = 1.3; mnShoot(f, tg, 1); } } if (f.sp <= 0 && tg) { f.sp = 6 + Math.random() * 2; mnShoot(f, tg, 2.4); } f.sp -= dt; }
+    // the trainer keeps two creatures out at a time
+    while (M.battle.queue.length && M.foes.filter(f => !f.out).length < 2) { const [sp, lv] = M.battle.queue.shift(); const m = { sp, lv, xp: 0, boss: 1.5 }; m.hp = mnMax(m); const f = mnBody(m, 'foe', hw.trainer.x - 60 - M.foes.length % 2 * 50, hw.trainer.y - 60); f.sp = 3 + Math.random() * 3; M.foes.push(f); banner(M.battle.n, 'sends out ' + MNB[sp].n + '! (' + M.battle.queue.length + ' left)'); }
+    if (!M.battle.queue.length && M.foes.every(f => f.out)) mnBattleWon();
   }
   // shots
   for (let i = M.shots.length - 1; i >= 0; i--) { const q = M.shots[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; if (q.to && !q.to.out && Math.hypot(q.x - q.to.x, q.y - q.to.y) < 24) { mnHit(q.to, q.dmg); if (q.to.side === 'wild') q.to.angry = true; burst(q.x, q.y, q.c, q.big ? 16 : 6, 160); M.shots.splice(i, 1); continue; } if (q.life <= 0) M.shots.splice(i, 1); }
   // everyone fainted: back to camp
   if (M.allies.length && M.allies.every(a => a.out)) { for (const a of M.allies) { a.out = false; a.m.hp = mnMax(a.m); } M.battle = null; M.foes = []; for (const w of M.wild) w.angry = false; detach(); P.x = hw.start.x; P.y = hw.start.y; P.vx = P.vy = 0; banner('Back to camp', 'Your team was healed'); }
-  // catching: hook a weakened wild creature and hold on
+  // catching: hook a knocked-out wild creature and hold on
   M.catching = null;
   if (rope && rope.kind === 'peer' && String(rope.ref).startsWith('mw')) {
     const w = M.wild.find(q => 'mw' + q.m.u === rope.ref || 'mw' + q.id === rope.ref);
     if (w && !w.out) {
-      const pct = w.m.hp / mnMax(w.m), S = MNB[w.m.sp], rk = MN_RAR.indexOf(S.r);
-      if (pct > 0.5) { if (gt - M.msgT > 2) { M.msgT = gt; banner('Too strong!', 'Weaken ' + S.n + ' first (below half health)'); } detach(); }
-      else { M.catching = w; w.held = true; w.catchP = (w.catchP || 0) + dt / ((0.8 + 3 * pct) * (1 + rk * 0.45)); w.vx *= 0.5; if (w.catchP >= 1) mnCatch(w); }
+      const S = MNB[w.m.sp], rk = MN_RAR.indexOf(S.r);
+      if (!w.ko) { if (gt - M.msgT > 2) { M.msgT = gt; banner('Not yet!', 'Knock ' + S.n + ' out first (take all its health)'); } detach(); }
+      else { M.catching = w; w.held = true; w.catchP = (w.catchP || 0) + dt / (0.6 * (1 + rk * 0.5)); if (w.catchP >= 1) mnCatch(w); }
     }
   }
   for (const w of M.wild) if (w !== M.catching) { w.held = false; if (w.catchP) w.catchP = Math.max(0, w.catchP - dt * 0.6); }
@@ -13412,7 +13422,7 @@ function mnChallenge() {
   if (A.champ && d.badges.length < 6) { banner('Champion Aurelia', 'Come back with all 6 badges.'); return; }
   M.battle = { n: A.trainer.n, queue: A.trainer.team.slice() }; M.foes = [];
   for (const w of M.wild) w.angry = false;
-  banner(A.trainer.n, 'wants to battle!', A.champ ? 'The Champion has three of the strongest Hookemon around.' : 'Win to earn the ' + A.n + ' badge.');
+  banner(A.trainer.n, 'wants to battle!', A.champ ? 'The Champion has six of the strongest Hookemon around.' : 'Six Hookemon, two at a time. Win to earn the ' + A.n + ' badge.');
 }
 function mnBattleWon() {
   const M = mon, d = mnSave(), A = M.A; M.battle = null; M.foes = [];
@@ -13425,7 +13435,7 @@ function mnBattleWon() {
 function mnSpecial(i) {
   const M = mon; if (!M) return;
   const a = M.allies[i]; if (!a || a.out || a.sp > 0) return;
-  const foes = [...M.wild.filter(w => !w.out), ...M.foes.filter(f => !f.out)];
+  const foes = [...M.wild.filter(w => !w.out && !w.ko), ...M.foes.filter(f => !f.out)];
   let tg = null, td = 420; for (const f of foes) { const q = Math.hypot(f.x - a.x, f.y - a.y); if (q < td) { td = q; tg = f; } }
   if (!tg) { banner(MNB[a.m.sp].n, 'Nothing to hit'); return; }
   a.sp = 8; mnShoot(a, tg, 2.4); sfx('ult', 0.5); banner(MNB[a.m.sp].n + ' used ' + { plant: 'Vine Lash', fire: 'Flare Burst', water: 'Tidal Splash', storm: 'Thunder Dive', rock: 'Rockslide', shadow: 'Night Shade' }[MNB[a.m.sp].t] + '!', '');
@@ -13442,7 +13452,16 @@ function monRender() {
   { const c = hw.camp; ctx.fillStyle = '#7a5a3a'; ctx.fillRect(c.x - 24, c.y - 10, 48, 10); ctx.fillStyle = '#5fd8ff'; ctx.shadowBlur = 14; ctx.shadowColor = '#5fd8ff'; ctx.beginPath(); ctx.arc(c.x, c.y - 26, 12 + Math.sin(now * 3) * 2, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0; ctx.font = '600 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#bff3ff'; ctx.fillText('Healing spring (E)', c.x, c.y - 48); }
   { const t = hw.trainer; drawPerson(t.x, t.y - 16 - 6, { skin: '#d8a57e', hair: '#5a3a26', coat: M.A.champ ? '#c2402a' : '#3f6a9a', coatLen: 10, pants: '#2a2f3d', hat: ['cap', M.A.champ ? '#ffd34d' : '#ff5a6e'] }); ctx.font = '600 13px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd34d'; ctx.fillText(M.A.trainer.n + (M.battle ? '' : ' (E to battle)'), t.x, t.y - 70); }
   const draw = (b) => {
-    const S = MNB[b.m.sp]; drawMon(ctx, b.m.sp, b.x, b.y - 4, 1.6, b.face, now + (b.m.u || 0), b.out ? Math.max(0, 1 - (b.fade || 0) * 2) * (b.side === 'ally' ? 0.3 : 1) : b.hitT > 0 ? 0.6 : 1);
+    const S = MNB[b.m.sp];
+    if (b.ko && !b.out) {
+      // knocked out: tipped over with circling stars and a timer
+      ctx.save(); ctx.translate(b.x, b.y - 4); ctx.rotate(b.face > 0 ? 1.4 : -1.4); drawMon(ctx, b.m.sp, 0, 0, 1.6, b.face, 0, 0.85); ctx.restore();
+      ctx.fillStyle = '#ffd34d'; for (let k = 0; k < 3; k++) { const a2 = now * 3 + k * 2.09; ctx.beginPath(); ctx.arc(b.x + Math.cos(a2) * 20, b.y - 34 + Math.sin(a2) * 6, 3, 0, 6.283); ctx.fill(); }
+      ctx.font = '700 11px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd34d'; ctx.fillText('KO · hook it! ' + Math.ceil(b.ko) + 's', b.x, b.y - 48);
+      if (b.catchP > 0) { ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y - 4, 30, -Math.PI / 2, -Math.PI / 2 + b.catchP * 6.283); ctx.stroke(); }
+      return;
+    }
+    drawMon(ctx, b.m.sp, b.x, b.y - 4, 1.6, b.face, now + (b.m.u || 0), b.out ? Math.max(0, 1 - (b.fade || 0) * 2) * (b.side === 'ally' ? 0.3 : 1) : b.hitT > 0 ? 0.6 : 1);
     if (b.out && b.side !== 'ally') return;
     const pct = b.m.hp / mnMax(b.m), w = 44;
     ctx.fillStyle = 'rgba(13,10,24,0.65)'; ctx.fillRect(b.x - w / 2 - 2, b.y - 50, w + 4, 16);
