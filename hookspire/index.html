@@ -309,6 +309,13 @@ kbd { font-family: var(--ui); font-size: 12px; border: 1px solid var(--line); bo
 .slot .bar i { display: block; height: 100%; }
 .slot.active { border-color: var(--gold); }
 .slot.empty { opacity: .5; }
+#ug-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 30; display: grid; gap: 6px; justify-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(13,10,24,.88); border: 1px solid rgba(255,255,255,.12); max-width: calc(100vw - 20px); color: #f3ecdf; }
+#ug-title { font: 700 16px 'Chakra Petch', sans-serif; text-align: center; }
+#ug-box { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+#ug-box button { font: 600 13px 'Chakra Petch', sans-serif; color: #f3ecdf; background: rgba(255,255,255,.08); border: 2px solid transparent; border-radius: 10px; padding: 6px 10px; cursor: pointer; min-width: 84px; }
+#ug-box button:disabled { opacity: .45; cursor: default; }
+#ug-box button .who { display: block; font-size: 11px; color: var(--dim); }
+#ug-score { font-size: 13px; color: var(--dim); text-align: center; }
 #ed-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 30; display: grid; gap: 6px; padding: 8px; border-radius: 14px; background: rgba(13,10,24,.88); border: 1px solid rgba(255,255,255,.12); max-width: calc(100vw - 20px); }
 #ed-bar .ed-row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; align-items: center; }
 #ed-bar .ed-b { font: 600 13px 'Chakra Petch', sans-serif; color: #f3ecdf; background: rgba(255,255,255,.08); border: 2px solid transparent; border-radius: 9px; padding: 5px 8px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
@@ -424,6 +431,7 @@ body.touch #ed-tip { display: none; }
           <button class="mode" id="m-pvp"><i class="mi" aria-hidden="true">💥</i><b>PvP</b><small>Hook, yank and shoot friends and bots. Last one standing wins.</small></button>
           <button class="mode" id="m-surv"><i class="mi" aria-hidden="true">🛡️</i><b>Survival Waves</b><small>Survive 20 waves of monsters. Your weapons fire on their own while you swing, dodge and yank. Collect crystals, shop between waves, beat the final boss. Solo or co-op.</small></button>
           <button class="mode" id="m-mega"><i class="mi" aria-hidden="true">🏙️</i><b>Mega PvP</b><small>16-player battles on a huge city map: Team Deathmatch, Battle Royale, Conquest or Free-for-all. Spend Ultra Tokens on loadout weapons, vehicles and exclusive cosmetics.</small></button>
+          <button class="mode" id="m-ug"><i class="mi" aria-hidden="true">🎉</i><b>Ultimate Hook-Grapple</b><small>A party game: everyone picks a piece, places it on the level, then races to the flag. Make it hard, but not too hard! Bots or up to 4 friends online.</small></button>
           <button class="mode" id="m-duel"><i class="mi" aria-hidden="true">🗡️</i><b>Duel Arena</b><small>1 vs 1 sword fights, best of 5 rounds. Every round changes the arena. Win to unlock new swords.</small></button>
           <button class="mode" id="m-tag"><i class="mi" aria-hidden="true">🏷️</i><b>Hook Tag</b><small>Tag or be tagged. Classic or Infection, with bots or friends.</small></button>
           <button class="mode" id="m-ctf"><i class="mi" aria-hidden="true">🚩</i><b>Capture the Flag</b><small>Red vs Blue. Steal their flag and bring it home. First to 3.</small></button>
@@ -1037,6 +1045,27 @@ body.touch #ed-tip { display: none; }
     <button class="link" id="b-mg-back">Back to menu</button>
   </section>
 
+  <section class="panel wide" id="scr-ug" hidden>
+    <div class="head-row"><h2>Ultimate Hook-Grapple</h2><span class="note" id="ug-rec"></span></div>
+    <p>Every round: <b>pick</b> a piece from the box, <b>place</b> it anywhere on the level, then <b>race</b> to the flag. Pieces stay, so the level gets wilder every round. Reaching the flag scores 5 (first one +2), but if <b>everyone</b> makes it, it was too easy, and if <b>nobody</b> does, it was too hard: no points either way. First to 30 wins.</p>
+    <div class="field"><span class="label">Level</span><div class="seg" id="ug-map"></div><p class="note" id="ug-map-note"></p></div>
+    <div class="field"><span class="label">Bots</span><div class="seg" id="ug-bots"></div></div>
+    <div class="field"><span class="label">Bot difficulty</span><div class="seg" id="ug-diff"></div></div>
+    <div class="row"><button class="btn primary" id="b-ug-start">Start party</button><button class="btn" id="b-ug-host">Host online party</button></div>
+    <div class="join" id="ug-join"><label for="ug-code-in">Join a friend's party</label><input type="text" id="ug-code-in" maxlength="6" placeholder="Party code" autocomplete="off" spellcheck="false"><button class="btn" id="b-ug-join">Join</button></div>
+    <div id="ug-room" hidden style="display:grid;gap:8px">
+      <div class="code-box"><div><div class="label">Party code</div><div class="code" id="ug-code"></div></div><button class="btn" id="b-ug-copy">Copy code</button></div>
+      <div class="team" id="ug-team"></div>
+      <p class="note" id="ug-room-msg"></p>
+    </div>
+    <p class="err" id="ug-err" hidden></p>
+    <div class="adm-sec">
+      <h3 style="color:var(--mint)">Ultra Shop <span class="note" id="ug-ultra"></span></h3>
+      <div class="ablist" id="ug-shop"></div>
+    </div>
+    <button class="link" id="b-ug-back">Back to menu</button>
+  </section>
+
   <section class="panel wide" id="scr-hr" hidden>
     <h2>Hook Racing</h2>
     <p>Race 3 laps around a looping track. Pass every gate in order: the next one glows green, and a checkered line marks the finish. Fly through orange boost rings, find the narrow shortcuts in the middle wall, and grab <b>?</b> boxes for items (press <kbd>E</kbd> to use one).</p>
@@ -1248,6 +1277,7 @@ body.touch #ed-tip { display: none; }
   </section>
 </div>
 
+<div id="ug-bar" hidden><div id="ug-title"></div><div id="ug-box"></div><div id="ug-score"></div></div>
 <div id="ed-bar" hidden>
   <div class="ed-row" id="ed-tiles"></div>
   <div class="ed-row">
@@ -1516,7 +1546,7 @@ const fmtClock = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 6
 
 // ---------- save (this device only) ----------
 const SAVE_KEY = 'hookspire.save.v1';
-const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null, mega: null };
+const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null, mega: null, ug: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
   if (s && typeof s === 'object') {
@@ -1562,6 +1592,7 @@ try {
     if (s.heist && typeof s.heist === 'object') save.heist = s.heist;
     if (s.puz && typeof s.puz === 'object') save.puz = s.puz;
     if (s.mega && typeof s.mega === 'object') save.mega = s.mega;
+    if (s.ug && typeof s.ug === 'object') save.ug = s.ug;
     if (s.bldBest && typeof s.bldBest === 'object') save.bldBest = s.bldBest;
     if (Array.isArray(s.bldDone)) save.bldDone = s.bldDone.slice(0, 500);
     if (typeof s.last === 'string' && /^m-[a-z]+$/.test(s.last)) save.last = s.last;
@@ -1725,7 +1756,7 @@ function musicWant() {
   if (state === 'menu') return 'menu';
   if (mode === 'story') return story && story.L && story.L.goal === 'boss' ? 'boss' : 'story';
   if (mode === 'pvp') return 'pvp';
-  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') return 'world';
+  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') return 'world';
   return 'climb';
 }
 function musicTick() {
@@ -1911,6 +1942,7 @@ addEventListener('keydown', (e0) => {
   const e = { code: vcode(e0.code), repeat: e0.repeat, target: e0.target, key: e0.key, preventDefault: () => e0.preventDefault() };
   if (sDlg.lines) { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE' || e0.code === 'Enter')) { e.preventDefault(); dlgNext(); } return; } // story dialogue
   if (e.code === 'KeyN' && !e.repeat) { toggleMute(); return; }
+  if (state === 'ugplace' && e0.code === 'Escape' && !e0.repeat) { ugQuit(); return; }
   if (state === 'edit') { edKey(Object.assign(e, { code: e0.code, ctrlKey: e0.ctrlKey, metaKey: e0.metaKey })); return; }
   if (state === 'play' && e.code === 'KeyH' && !e.repeat) { openModeHelp(); return; }
   if (state === 'paused' && current === 'scr-mhelp' && (e.code === 'KeyH' || e.code === 'Escape') && !e.repeat) { $('b-mh-close').click(); return; }
@@ -1923,7 +1955,7 @@ addEventListener('keydown', (e0) => {
     if (save.adm && !e.repeat && (e.code === 'KeyG' || e.code === 'KeyF')) admToggle(e.code === 'KeyG' ? 'god' : 'fly');
     if (e.code === 'Escape' && (kfMenuOpen() || (pvp && pvp.chess && pvp.chess.picking))) { kfCloseMenu(); pvp.chess.picking = null; }
     else if (e.code === 'Escape' || e.code === 'KeyP') pause();
-    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') {
+    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') {
       if (mode === 'pvp' && pvp && pvp.chess) chessKey(e);
       else if (mode === 'story') { if (e.code === 'KeyR' && !e.repeat && story && !story.done) storyRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'trial') { if (e.code === 'KeyR' && !e.repeat && trial) startTrial(trial.n); }
@@ -1996,7 +2028,7 @@ function rayCircle(ox, oy, ux, uy, cx, cy, r) {
 // ---------- rope wrapping: the rope bends around corners it swings into ----------
 function ropeCorners(x0, y0, x1, y1) {
   const out = [];
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') && hw) {
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') && hw) {
     const vx0 = Math.floor(x0 / TS), vx1 = Math.ceil(x1 / TS), vy0 = Math.floor(y0 / TS), vy1 = Math.ceil(y1 / TS);
     if ((vx1 - vx0 + 1) * (vy1 - vy0 + 1) > 1600) return out;
     for (let vy = vy0; vy <= vy1; vy++) for (let vx = vx0; vx <= vx1; vx++) {
@@ -2017,7 +2049,7 @@ function ropeBlocked(ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);
   if (d < 24) return false;
   const sx = ax + dx / d * 8, sy = ay + dy / d * 8; // skip the bit of rope right at the hook or corner
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') && hw) return !wLos(sx, sy, bx, by);
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') && hw) return !wLos(sx, sy, bx, by);
   return lineBlocked(sx, sy, bx, by, chunksBetween(Math.min(ay, by) - 60, Math.max(ay, by) + 60));
 }
 const triSide = (p, a, b) => (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
@@ -2301,7 +2333,7 @@ function burst(x, y, color, n, spd) {
 }
 let bannerTimer = 0;
 function banner(small, big, detail) {
-  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
+  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
   el.textContent = '';
   const s = document.createElement('small'); s.textContent = small;
   el.append(s, document.createTextNode(big));
@@ -2450,7 +2482,7 @@ function syncPeers(dt) {
     const age = Math.min(0.15, Math.max(0, (now - pe.updatedAt) / 1000));
     const vx = clamp(num(pr.vx) || 0, -MAXV, MAXV), vy = clamp(num(pr.vy) || 0, -MAXV, MAXV);
     let s = peerState.get(pe.peer);
-    const wb = teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist' || teamKind === 'puzzle', WB = hw ? hw.wt * TS : WPX, HB = hw ? hw.ht * TS : HPX;
+    const wb = teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist' || teamKind === 'puzzle' || teamKind === 'ug', WB = hw ? hw.wt * TS : WPX, HB = hw ? hw.ht * TS : HPX;
     const tx = clamp(x + vx * age, 0, wb ? WB : W), ty = clamp(y + vy * age, wb ? 0 : SUMMIT_Y - 800, wb ? HB : 10);
     if (!s) { s = { id: pe.peer, rx: tx, ry: ty, hist: [], bots: [], trailAcc: 0 }; peerState.set(pe.peer, s); }
     s.tx = tx; s.ty = ty; s.vx = vx; s.vy = vy;
@@ -2533,6 +2565,7 @@ function sendPresence(dt) {
   if (teamKind === 'surv') svPresence(pr);
   if (teamKind === 'heist') hxPresence(pr);
   if (teamKind === 'puzzle') pzPresence(pr);
+  if (teamKind === 'ug') ugPresence(pr);
   if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story') pr.fx = (ab.active.invis > 0 ? 1 : 0) | (ab.active.shrink > 0 ? 2 : 0) | (ab.active.fly > 0 ? 4 : 0) | (ab.active.shield > 0 ? 8 : 0);
   if (teamKind === 'pvp') pvpPresence(pr);
   const kk = admKicks();
@@ -2655,7 +2688,7 @@ function followerCheck() {
 }
 
 // ---------- screens ----------
-const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-mega', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
+const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-ug', 'scr-mega', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
 let helpReturn = 'scr-menu', current = 'scr-menu';
 var menuReturn = null;
 function show(id) {
@@ -2747,7 +2780,7 @@ function toMenu() {
   ab.active = {}; ab.cd = {};
   kfCloseMenu();
   if (typeof sDlg !== 'undefined') { sDlg.lines = null; $('dlg').hidden = true; $('radio').hidden = true; }
-  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
+  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; ug = null; ugHost = false; $('ug-bar').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('mg-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
   trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
   toCheckpoint(0);
@@ -4645,6 +4678,7 @@ function useAbility(i) {
   if (mode === 'build') return; // custom levels: hook only, so best times are fair
   if (mode === 'heist') return; // Heist: gadgets on 1-4 instead
   if (mode === 'puzzle') return; // Puzzle Chambers: just your hook
+  if (mode === 'party') return; // party races: just your hook
   if (mode === 'surv') return; // Survival Waves: your wave weapons, the hook and the Grit Blast
   if (mode === 'pvp' && pvp && (Date.now() < pvp.start || !pvp.me.alive || pvp.over || Date.now() < pvp.me.freezeUntil)) return;
   if (ab.cd[id] > 0 || ab.active[id] > 0) return;
@@ -4948,6 +4982,7 @@ function updateWorldHud(dt) {
   if (mode === 'surv' && surv) survHud();
   if (mode === 'heist' && heist) heistHud();
   if (mode === 'puzzle' && puz) puzzleHud();
+  if (mode === 'party' && ug) ugHud();
   wHudT -= dt;
   if (wHudT > 0) return;
   wHudT = 0.4;
@@ -5035,6 +5070,7 @@ function sceneKey() {
   if (mode === 'surv') return 'dusk';
   if (mode === 'heist') return 'neon';
   if (mode === 'puzzle') return 'cave';
+  if (mode === 'party' && ug) return (UG_MAPS.find(m => m.id === ug.map) || UG_MAPS[0]).scene;
   return 'day';
 }
 const hsh = (i) => { const v = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -5329,8 +5365,8 @@ function renderWorld(dt) {
   ctx.fillStyle = '#ff5a6e';
   for (const s of hw.shots) if (inView(s.x, s.y)) { ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, 6.283); ctx.fill(); }
   // teammates
-  if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist' || teamKind === 'puzzle') for (const s of peerState.values()) {
-    if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || (mode === 'surv' && (!surv || !s.raw || !s.raw.sg || s.raw.sg.id !== surv.sid || !s.raw.sg.al)) || (mode === 'heist' && (!heist || !s.raw || !s.raw.hg || s.raw.hg.sid !== heist.sid)) || (mode === 'puzzle' && (!puz || !s.raw || !s.raw.pz || s.raw.pz.sid !== puz.sid)) || mode === 'train') continue;
+  if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story' || teamKind === 'dive' || teamKind === 'surv' || teamKind === 'heist' || teamKind === 'puzzle' || teamKind === 'ug') for (const s of peerState.values()) {
+    if (!s.playing || (mode === 'pvp' && !pvpPeerVisible(s)) || (mode === 'story' && (!story || !s.raw || s.raw.ss !== story.sid)) || (mode === 'dive' && (!dive || !s.raw || s.raw.ds !== dive.sid)) || (mode === 'surv' && (!surv || !s.raw || !s.raw.sg || s.raw.sg.id !== surv.sid || !s.raw.sg.al)) || (mode === 'heist' && (!heist || !s.raw || !s.raw.hg || s.raw.hg.sid !== heist.sid)) || (mode === 'puzzle' && (!puz || !s.raw || !s.raw.pz || s.raw.pz.sid !== puz.sid)) || (mode === 'party' && (!ug || ug.ph !== 'race' || !s.raw || !s.raw.ugc || s.raw.ugc.id !== ug.id || s.raw.ugc.st)) || mode === 'train') continue;
     const fx = s.fx || 0;
     const o = { x: s.rx, y: s.ry, vx: s.vx, vy: s.vy, base: s.c, eq: s.eq, anchor: s.a ? { x: s.a[0], y: s.a[1] } : null, label: s.n, look: peerLook(s), face: (s.vx || 0) < 0 ? -1 : 1, hist: s.hist, trailAcc: s.trailAcc, alpha: fx & 1 ? (mode === 'pvp' ? 0.12 : 0.3) : 1, sc: fx & 2 ? 0.55 : 1, title: s.ti ? TITLE : '' };
     emitTrail(o, dt, particles); s.trailAcc = o.trailAcc;
@@ -5369,11 +5405,12 @@ function renderWorld(dt) {
   if (mode === 'story' && story) storyRender(dt);
   if (mode === 'train' && train) trainRender();
   if (mode === 'dive' && dive) diveRender();
-  if ((mode === 'edit' || mode === 'build') && bld) bldRender();
+  if ((mode === 'edit' || mode === 'build' || mode === 'party') && bld) bldRender();
+  if (mode === 'party' && ug) ugRender();
   if (mode === 'surv' && surv) survRender();
   if (mode === 'heist' && heist) heistRender();
   if (mode === 'puzzle' && puz) puzzleRender();
-  if (mode !== 'edit' && (mode !== 'pvp' || (pvp && pvp.me.alive))) {
+  if (mode !== 'edit' && !(mode === 'party' && (!ug || ug.ph !== 'race' || ug.my.st)) && (mode !== 'pvp' || (pvp && pvp.me.alive))) {
     if (A) drawRopeW(P.x, P.y, A, rope.w, rope.L, ab.active.static > 0 ? 'r_bolt' : save.eq.rope);
     if (ab.active.flip > 0) { ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, -1); ctx.translate(-P.x, -P.y); drawClimber(me); ctx.restore(); } else drawClimber(me);
     if (ab.active.shield > 0) for (let k = 0; k < Math.max(1, ab.shieldHits || 1); k++) shieldBubble(P.x, P.y, curR() + k * 7);
@@ -5406,7 +5443,9 @@ function worldFrame(dt) {
     else if (mode === 'surv' && surv) svTick(dt);
     else if (mode === 'heist' && heist) hxTick(dt);
     else if (mode === 'puzzle' && puz) pzTick(dt);
+    else if (mode === 'party' && ug) ugTick(dt);
   } else if (state === 'edit' && mode === 'edit' && bld) { edTick(dt); gt += dt;
+  } else if (mode === 'party' && ug && (state === 'ugplace' || state === 'over')) { gt += dt; ugTick(dt);
   } else { acc = 0; wAim = null; gt += dt; }
   if (mode === 'pvp' && pvp && (state === 'play' || (pvp.online && state !== 'menu'))) pvpTick(dt);
   sendPresence(dt);
@@ -5606,6 +5645,7 @@ function specCycle(d) {
   pvp.spec = list[i].id;
 }
 function camFocus() {
+  if (mode === 'party' && ug) return ugCamFocus();
   if (mode === 'edit' && bld) return bld.cam;
   if (mode === 'pvp' && pvp && !pvp.me.alive) { const v = specTarget(); if (v) return v; }
   return P;
@@ -5946,7 +5986,7 @@ function botBrain(b, tgt, dt, now) {
   b.wantUp = ty < b.y - 60;
 }
 function botPhysics(b, dt, now) {
-  let ax = 0, ay = G * (pvp.duel && pvp.duel.ch === 'lowgrav' ? 0.45 : 1);
+  let ax = 0, ay = G * (pvp && pvp.duel && pvp.duel.ch === 'lowgrav' ? 0.45 : 1);
   if (b.rope) {
     // pump with the swing to build it up, then the brain lets go toward the target
     let push = Math.abs(b.vx) > 40 ? Math.sign(b.vx) : b.dir;
@@ -8363,7 +8403,7 @@ function refreshLast() {
   b.hidden = !src || src.disabled;
   if (src) b.textContent = '▶ Continue: ' + src.querySelector('b').textContent;
 }
-document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz|mega)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
+document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz|mega|ug)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
 document.querySelectorAll('#scr-coll .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-coll'; }, true));
 document.querySelectorAll('#scr-menu .mm-item').forEach((el) => el.addEventListener('click', () => { menuReturn = null; }, true));
 for (const [box, out] of [['scr-play', 'pl-desc'], ['scr-coll', 'co-desc']]) document.querySelectorAll('#' + box + ' .mode').forEach((el) => {
@@ -8404,7 +8444,7 @@ function drawLookPreview() {
 for (const id of ['b-pl-back', 'b-co-back', 'b-pf-back']) $(id).addEventListener('click', () => { menuReturn = null; refreshMenu(); show('scr-menu'); });
 $('m-last').addEventListener('click', () => { const src = save.last && document.getElementById(save.last); if (src) { menuReturn = 'scr-play'; src.click(); } });
 refreshLast();
-const BACKS = ['b-mg-back', 'b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
+const BACKS = ['b-ug-back', 'b-mg-back', 'b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
 function menuBack() {
   const sec = document.getElementById(current);
   const b = sec && BACKS.map(id => sec.querySelector('#' + id)).find(Boolean);
@@ -8456,7 +8496,7 @@ function touchSeen() { if (!touchUsed) { touchUsed = true; touchRefresh(); } }
 addEventListener('touchstart', touchSeen, { passive: true, capture: true });
 function snapAim() {
   // touch aim assist: snap to the nearest ring within a thumb's width of your finger
-  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') || !hw;
+  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') || !hw;
   let best = null, bd = R2;
   const consider = (x, y, toScreen) => {
     if (Math.hypot(x - P.x, y - P.y) > (tower ? RANGE * gRng() : curRange()) * 0.97) return;
@@ -11142,10 +11182,10 @@ function bldTick(dt) {
   if (B.count > 0) { B.count -= dt; return; }
   B.time += dt;
   // spikes, lava, saws
-  const r0 = PR - 3, x0 = Math.floor((P.x - r0) / TS), x1 = Math.floor((P.x + r0) / TS), y0 = Math.floor((P.y - r0) / TS), y1 = Math.floor((P.y + r0) / TS);
+  const r0 = PR - 3, x0 = Math.floor((P.x - r0) / TS), x1 = Math.floor((P.x + r0) / TS), y0 = Math.floor((P.y - r0) / TS), y1 = Math.floor((P.y + PR + 4) / TS);
   let dead = null;
   if (!ADM.god) {
-    for (let ty = y0; ty <= y1 && !dead; ty++) for (let tx = x0; tx <= x1; tx++) { const v = bldCell(B.lv, tx, ty); if ((v === 5 && circleRect(P.x, P.y, r0, tx * TS, ty * TS, TS, TS)) || (v === 6 && circleRect(P.x, P.y, r0 - 4, tx * TS, ty * TS, TS, TS))) { dead = v === 5 ? 'Ouch, spikes!' : 'Too hot!'; break; } }
+    for (let ty = y0; ty <= y1 && !dead; ty++) for (let tx = x0; tx <= x1; tx++) { const v = bldCell(B.lv, tx, ty); if ((v === 5 && circleRect(P.x, P.y, PR + 3, tx * TS, ty * TS, TS, TS)) || (v === 6 && circleRect(P.x, P.y, r0 - 4, tx * TS, ty * TS, TS, TS))) { dead = v === 5 ? 'Ouch, spikes!' : 'Too hot!'; break; } }
     for (const q of c.saws) { const p2 = bSawPos(q); if (Math.hypot(P.x - p2.x, P.y - p2.y) < PR + 14) dead = 'Sliced by a saw!'; }
     if (P.y > c.ht * TS + 200) dead = 'You fell!';
   }
@@ -12650,6 +12690,377 @@ const tryMgJoin = async () => { const err = $('mg-err'); err.hidden = true; cons
 $('b-mg-join').addEventListener('click', tryMgJoin);
 $('mg-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryMgJoin(); });
 
+
+// =================================================================
+// ---------- Ultimate Hook-Grapple: pick a piece, place it, race to the flag ----------
+// =================================================================
+const UG_BASE = {"meadow": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "volcano": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "sky": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "castle": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 8, 0, 0, 0, 0, 0, 0, 2, 0, 0, 8, 0, 0, 0, 0, 0, 2, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]};
+const UG_W = 48, UG_H = 24, UG_GOAL = 30;
+const ugMe = () => (teamKind === 'ug' && myPeerId) ? myPeerId : 'me';
+const UG_MAPS = [
+  { id: 'meadow', n: 'Meadow Run', need: 0, scene: 'day', d: 'Rings over a lava pit.' },
+  { id: 'volcano', n: 'Volcano Leap', need: 3, scene: 'volcano', d: 'Fewer platforms, more lava. Unlocks after 3 parties.' },
+  { id: 'sky', n: 'Sky Islands', need: 6, scene: 'storm', d: 'Little islands over a spike floor. Unlocks after 6 parties.' },
+  { id: 'castle', n: 'Castle Walls', need: 10, scene: 'haunted', d: 'Steel towers you can\'t hook. Unlocks after 10 parties.' },
+];
+// pieces: a stamp of cells (dx, dy, cell code from the Level Builder) or a special object
+const UG_PIECES = {
+  block: { n: 'Block', ic: '🧱', cells: [[0, 0, 1], [1, 0, 1]] },
+  plank: { n: 'Plank', ic: '➖', cells: [[0, 0, 1], [1, 0, 1], [2, 0, 1], [3, 0, 1]] },
+  steel: { n: 'Steel', ic: '⬛', cells: [[0, 0, 2], [1, 0, 2], [0, 1, 2], [1, 1, 2]] },
+  ice: { n: 'Ice', ic: '🧊', cells: [[0, 0, 3], [1, 0, 3], [2, 0, 3]] },
+  spikes: { n: 'Spikes', ic: '🔺', cells: [[0, 0, 5], [1, 0, 5]] },
+  lava: { n: 'Lava', ic: '🔥', cells: [[0, 0, 6], [1, 0, 6]] },
+  saw: { n: 'Saw', ic: '⚙️', cells: [[0, 0, 10]] },
+  bounce: { n: 'Bounce pad', ic: '🟩', cells: [[0, 0, 4], [1, 0, 4]] },
+  ring: { n: 'Ring', ic: '⭕', cells: [[0, 0, 8]] },
+  boost: { n: 'Boost ring', ic: '🟠', cells: [[0, 0, 9]] },
+  bomb: { n: 'Bomb', ic: '💣', bomb: 2 },
+  hole: { n: 'Black Hole', ic: '🕳️', obj: 'hole', ultra: 3 },
+  bumper: { n: 'Bumper', ic: '🔴', obj: 'bumper', ultra: 2 },
+  megasaw: { n: 'Mega Saw', ic: '🪚', cells: [[0, 0, 10], [0, 2, 10], [0, 4, 10]], ultra: 2 },
+  portal: { n: 'Portal pair', ic: '🌀', obj: 'portal', ultra: 3 },
+};
+const UG_BASIC = ['block', 'plank', 'steel', 'ice', 'spikes', 'lava', 'saw', 'bounce', 'ring', 'boost', 'bomb'];
+const UG_FX = { none: { n: 'None', price: 0 }, crowns: { n: 'Crown Rain', price: 2 }, fireworks: { n: 'Fireworks', price: 2 }, confetti: { n: 'Confetti Storm', price: 2 } };
+let ug = null, ugHost = false, ugLast = 0;
+function ugSave() { let d = save.ug; if (!d || typeof d !== 'object') d = save.ug = {}; if (!d.own || typeof d.own !== 'object') d.own = {}; d.matches = clampInt(d.matches || 0, 0, 1e6); d.wins = clampInt(d.wins || 0, 0, 1e6); if (!UG_FX[d.fx] || (d.fx !== 'none' && !d.own[d.fx])) d.fx = 'none'; if (!UG_MAPS.some(m => m.id === d.map && d.matches >= m.need)) d.map = 'meadow'; d.bots = clampInt(d.bots == null ? 3 : d.bots, 0, 3); if (!PDIFF[d.diff]) d.diff = 'medium'; return d; }
+const ugProtected = (x, y) => (x <= 7 && y >= 14) || (x >= 40 && y >= 14) || x <= 0 || y <= 0 || x >= UG_W - 1 || y >= UG_H - 1;
+function ugLevel(mapId, pieces) {
+  // the level is the map plus every piece placed so far, in order
+  const c = Uint8Array.from(UG_BASE[mapId]), objs = [];
+  for (const pc of pieces) {
+    const [t, x, y, x2, y2] = pc, D = UG_PIECES[t]; if (!D) continue;
+    if (D.cells) for (const [dx, dy, v] of D.cells) { const X = x + dx, Y = y + dy; if (!ugProtected(X, Y)) c[Y * UG_W + X] = v; }
+    else if (D.bomb) { for (let dy = -D.bomb; dy <= D.bomb; dy++) for (let dx = -D.bomb; dx <= D.bomb; dx++) { const X = x + dx, Y = y + dy; if (dx * dx + dy * dy <= D.bomb * D.bomb + 1 && !ugProtected(X, Y)) c[Y * UG_W + X] = 0; } for (let k = objs.length - 1; k >= 0; k--) if (Math.hypot(objs[k].tx - x, objs[k].ty - y) <= D.bomb + 0.5) objs.splice(k, 1); }
+    else if (D.obj === 'portal') objs.push({ k: 'portal', tx: x, ty: y, tx2: x2, ty2: y2 });
+    else objs.push({ k: D.obj, tx: x, ty: y });
+  }
+  return { n: 'Party', w: UG_W, h: UG_H, c, objs };
+}
+function ugBuild() {
+  const U = ug; U.lv = ugLevel(U.map, U.pieces);
+  hw = bldWorld(U.lv); hw.name = UG_MAPS.find(m => m.id === U.map).n;
+  bld = { lv: U.lv, mode: 'play', got: new Set(), cps: new Set(), ug: true };
+  U.pv = U.pieces.length;
+}
+function ugPlayers() {
+  // you, your friends (online) and the bots, in a stable order
+  const U = ug, out = [{ id: ugMe(), name: save.name || 'You', me: true }];
+  if (teamKind === 'ug') for (const p of peerState.values()) if (p.raw && p.raw.ugc && p.raw.ugc.id === U.id) out.push({ id: p.id, name: p.n || 'Friend', peer: p });
+  for (const b of U.bots) out.push({ id: b.id, name: b.name, bot: b });
+  return out;
+}
+function startUg(cfg, online) {
+  const U = ug = { id: cfg.id, map: cfg.map, diff: cfg.diff, pieces: [], scores: {}, round: 0, ph: 'pick', box: [], taken: [], order: [], turn: 0, placed: {}, res: {}, t: 0, bots: [], online: !!online, my: { pick: -1, place: null, st: '' }, fx: [], over: false };
+  if (!online || ugHost) for (let k = 0; k < cfg.bots; k++) U.bots.push({ id: 'b' + k, k, name: PVP_BOT_NAMES[k], diff: cfg.diff, x: 0, y: 0, vx: 0, vy: 0, rope: null, ropeT: 0, think: 0.3, ground: false, dir: 1, hist: [], face: 1, trailAcc: 0, base: botColor(k), eq: botEq(cfg.id, k), netUntil: 0, freezeUntil: 0, banUntil: 0 });
+  mode = 'party'; story = null; train = null; dive = null; trial = null; surv = null; heist = null; puz = null; pvp = null;
+  ab.active = {}; ab.cd = {};
+  ugBuild();
+  show(null); $('hud').hidden = true; $('whud').hidden = false;
+  $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true; $('t-hint').hidden = true; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = true;
+  $('ug-bar').hidden = false;
+  state = 'ugplace'; detach(); P.x = -9999; P.y = -9999;
+  if (online && ugHost) { U.ph = 'wait'; U.t = gt + 6; ugRenderBar(); } else if (!online) ugNewRound();
+}
+function ugNewRound() {
+  const U = ug; if (!(!U.online || ugHost)) return;
+  U.round++; U.ph = 'pick'; U.placed = {}; U.res = {}; U.taken = [];
+  const ps = ugPlayers(), pool = [...UG_BASIC, ...Object.keys(UG_PIECES).filter(k => UG_PIECES[k].ultra && ugSave().own[k])];
+  U.box = []; for (let k = 0; k < ps.length + 2; k++) U.box.push(pool[Math.floor(Math.random() * pool.length)]);
+  U.taken = U.box.map(() => '');
+  // whoever is last in the scores picks first
+  U.order = ps.map(p => p.id).sort((a, b) => (U.scores[a] || 0) - (U.scores[b] || 0) || (Math.random() - 0.5));
+  U.turn = 0; U.t = gt + 10; presenceClock = 0;
+  ugEnterPhase();
+}
+function ugEnterPhase() {
+  const U = ug;
+  if (U.ph === 'pick' || U.ph === 'place') {
+    state = 'ugplace'; detach(); P.x = -9999; P.y = -9999; P.vx = 0; P.vy = 0;
+    if (U.ph === 'place') U.my.place = null;
+  } else if (U.ph === 'race') {
+    state = 'play'; const st = hw.bstart; detach(); P.x = st.x; P.y = st.y; P.vx = 0; P.vy = 0; P.hist.length = 0; P.inv = 0; P.stun = 0; U.my.st = ''; U.my.t0 = gt; U.cd = 0;
+    for (const b of U.bots) { Object.assign(b, { x: st.x + (b.k + 1) * 8, y: st.y, vx: 0, vy: 0, rope: null, st: '', progD: null, progT: 0 }); b.hist.length = 0; }
+    banner('Round ' + U.round, 'Race to the flag!');
+    canvas.focus();
+  }
+  ugRenderBar();
+}
+const ugPickerId = () => ug.order[ug.turn];
+function ugPick(i, who) {
+  const U = ug; if (U.ph !== 'pick' || U.taken[i] || ugPickerId() !== who) return false;
+  U.taken[i] = who; U.turn++; U.t = gt + 10; presenceClock = 0;
+  if (who === ugMe()) U.my.pick = i;
+  if (U.turn >= U.order.length) { U.ph = 'place'; U.t = gt + 20; ugEnterPhase(); }
+  ugRenderBar(); return true;
+}
+function ugPieceOf(who) { const i = ug.taken.indexOf(who); return i >= 0 ? ug.box[i] : null; }
+function ugPlace(who, x, y, x2, y2) {
+  const U = ug; if (U.ph !== 'place' || U.placed[who] || !ugPieceOf(who)) return false;
+  const t = ugPieceOf(who); if (ugProtected(x, y)) return false;
+  U.pieces.push(t === 'portal' ? [t, x, y, x2, y2] : [t, x, y]); U.placed[who] = 1; presenceClock = 0;
+  ugBuild(); sfx('click');
+  if (ugPlayers().every(p => U.placed[p.id] || !ugPieceOf(p.id))) { U.ph = 'race'; U.t = gt + 45; ugEnterPhase(); }
+  ugRenderBar(); return true;
+}
+function ugMouseCell() { const sc = wScale(); return [Math.floor((wcamX + mouse.sx / sc) / TS), Math.floor((wcamY + mouse.sy / sc) / TS)]; }
+canvas.addEventListener('pointerdown', (e) => {
+  if (mode !== 'party' || !ug || ug.ph !== 'place' || state !== 'ugplace') return;
+  mouse.sx = e.clientX; mouse.sy = e.clientY;
+  const me = ugMe(), t = ugPieceOf(me); if (!t || ug.placed[me]) return;
+  const [x, y] = ugMouseCell(); if (ugProtected(x, y)) { notice('You can\'t place pieces at the start or the finish.'); return; }
+  if (t === 'portal' && !ug.my.portalA) { ug.my.portalA = [x, y]; notice('Now place the other end of the portal.'); return; }
+  const a = ug.my.portalA; ug.my.place = t === 'portal' ? [x, y, a[0], a[1]] : [x, y]; ug.my.portalA = null;
+  if (!ug.online || ugHost) { if (t === 'portal') ugPlace(me, a[0], a[1], x, y); else ugPlace(me, x, y); }
+  else { presenceClock = 0; ugRenderBar(); }
+});
+canvas.addEventListener('pointermove', (e) => { if (mode === 'party' && state === 'ugplace') { mouse.sx = e.clientX; mouse.sy = e.clientY; } });
+// ----- the host (or you, offline) runs the round; bots pick, place and race -----
+function ugHostTick(dt) {
+  const U = ug;
+  if (U.ph === 'wait') { const inRoom = [...peerState.values()]; if (gt > U.t || inRoom.every(p => p.raw && p.raw.ugc && p.raw.ugc.id === U.id)) ugNewRound(); return; }
+  if (U.ph === 'pick') {
+    const who = ugPickerId(), b = U.bots.find(q => q.id === who);
+    if (b && gt > U.t - 9.2) { const free = U.box.map((t, i) => U.taken[i] ? -1 : i).filter(i => i >= 0); ugPick(free[Math.floor(Math.random() * free.length)], who); }
+    else if (gt > U.t) { const free = U.box.findIndex((t, i) => !U.taken[i]); ugPick(free, who); }
+    // friends' picks arrive in their presence
+    for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.pk) && c2.pk[0] === U.round) ugPick(clampInt(c2.pk[1], 0, U.box.length - 1), p.id); }
+  } else if (U.ph === 'place') {
+    for (const b of U.bots) if (!U.placed[b.id] && gt > U.t - 18 + b.k * 0.6) { const t = ugPieceOf(b.id); if (!t) { U.placed[b.id] = 1; continue; } let x, y, tries = 0; do { x = 8 + Math.floor(Math.random() * 32); y = 4 + Math.floor(Math.random() * 16); } while (tries++ < 30 && ugProtected(x, y)); if (t === 'portal') ugPlace(b.id, x, y, Math.min(39, x + 6 + Math.floor(Math.random() * 8)), 4 + Math.floor(Math.random() * 14)); else ugPlace(b.id, x, y); }
+    for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.pl) && c2.pl[0] === U.round) ugPlace(p.id, clampInt(c2.pl[1], 0, UG_W - 1), clampInt(c2.pl[2], 0, UG_H - 1), clampInt(c2.pl[3], 0, UG_W - 1), clampInt(c2.pl[4], 0, UG_H - 1)); }
+    if (gt > U.t) { for (const p of ugPlayers()) U.placed[p.id] = 1; U.ph = 'race'; U.t = gt + 45; ugEnterPhase(); }
+  } else if (U.ph === 'race') {
+    for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.st) && c2.st[0] === U.round && (c2.st[1] === 'f' || c2.st[1] === 'd') && !U.res[p.id]) U.res[p.id] = c2.st[1] === 'f' ? ['f', num(c2.st[2]) || 99] : ['d']; }
+    if (U.my.st && !U.res[ugMe()]) U.res[ugMe()] = U.my.st === 'f' ? ['f', U.my.time] : ['d'];
+    const ps = ugPlayers();
+    if (ps.every(p => U.res[p.id]) || gt > U.t) { for (const p of ps) if (!U.res[p.id]) U.res[p.id] = ['d']; ugScore(); }
+  } else if (U.ph === 'score' && gt > U.t) {
+    const best = Math.max(0, ...Object.values(U.scores));
+    if (best >= UG_GOAL) { U.ph = 'over'; U.t = gt + 99; ugEnd(); } else ugNewRound();
+  }
+}
+function ugScore() {
+  const U = ug, ps = ugPlayers(), fin = ps.filter(p => U.res[p.id][0] === 'f'), n = ps.length;
+  U.ph = 'score'; U.t = gt + 4.5; U.note = '';
+  if (!fin.length) U.note = 'Too hard! Nobody made it. No points.';
+  else if (fin.length === n && n > 1) U.note = 'Too easy! Everyone made it. No points.';
+  else { fin.sort((a, b) => U.res[a.id][1] - U.res[b.id][1]); fin.forEach((p, i) => { U.scores[p.id] = (U.scores[p.id] || 0) + 5 + (i === 0 ? 2 : 0); }); U.note = (fin[0].me ? 'You were' : fin[0].name + ' was') + ' first to the flag!'; }
+  state = 'ugplace'; detach(); sfx('capture'); presenceClock = 0; ugRenderBar();
+}
+function ugBotRace(dt) {
+  const U = ug, now = Date.now(), fin = { x: hw.bfin.x, y: hw.bfin.y }, alt = (U.map === 'castle' ? 12 : 9) * TS + 20;
+  for (const b of U.bots) {
+    if (b.st) continue;
+    // stay high over the danger until close to the flag, then drop in
+    const goal = b.x > 40 * TS ? fin : { x: fin.x, y: alt + 40 };
+    // falling toward lava or spikes: grab something now
+    if (!b.rope && b.vy > 150) { const tx = Math.floor(b.x / TS); for (let k = 1; k <= 6; k++) { const v = bldCell(U.lv, tx, Math.floor(b.y / TS) + k); if (v === 5 || v === 6) { b.think = 0; b.banUntil = 0; break; } if (v && v !== 8 && v !== 9 && v !== 10) break; } }
+    botBrain(b, goal, dt, now);
+    const n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n;
+    for (let i = 0; i < n; i++) botPhysics(b, h, now);
+    if (Math.abs(b.vx) > 20) b.face = Math.sign(b.vx);
+    pushHist(b.hist, b.x, b.y);
+    const why = ugDanger(b.x, b.y); if (why) { b.st = 'd'; U.res[b.id] = ['d']; burst(b.x, b.y, '#ff5a6e', 16, 220); continue; }
+    ugObjects(b, dt, false);
+    if (Math.hypot(b.x - fin.x, b.y - fin.y) < 44) { b.st = 'f'; U.res[b.id] = ['f', gt - U.my.t0]; burst(b.x, b.y, '#ffd34d', 20, 220); }
+  }
+}
+function ugDanger(x, y) {
+  const lv = ug.lv, r0 = PR - 3, x0 = Math.floor((x - r0) / TS), x1 = Math.floor((x + r0) / TS), y0 = Math.floor((y - r0) / TS), y1 = Math.floor((y + PR + 4) / TS);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const v = bldCell(lv, tx, ty); if ((v === 5 || v === 6) && circleRect(x, y, v === 5 ? PR + 3 : r0 - 4, tx * TS, ty * TS, TS, TS)) return v === 5 ? 'Spikes!' : 'Too hot!'; }
+  for (const q of hw.saws) { const p2 = bSawPos(q); if (Math.hypot(x - p2.x, y - p2.y) < PR + 14) return 'Sliced!'; }
+  for (const o of lv.objs) if (o.k === 'hole' && Math.hypot(x - (o.tx * TS + 20), y - (o.ty * TS + 20)) < 22) return 'Swallowed by a black hole!';
+  if (y > UG_H * TS + 100) return 'You fell!';
+  return null;
+}
+function ugObjects(body, dt, isMe) {
+  // black holes pull, bumpers knock you away, portals carry you
+  for (const o of ug.lv.objs) {
+    const ox = o.tx * TS + 20, oy = o.ty * TS + 20, dx = ox - body.x, dy = oy - body.y, d = Math.hypot(dx, dy) || 1;
+    if (o.k === 'hole' && d < 240) { const f = 1600 * (1 - d / 240); body.vx += dx / d * f * dt; body.vy += dy / d * f * dt; }
+    else if (o.k === 'bumper' && d < PR + 22) { body.vx = -dx / d * 900; body.vy = -dy / d * 900 - 100; if (isMe) { detach(); sfx('jump'); } else body.rope = null; burst(ox, oy, '#ff5a6e', 10, 180); }
+    else if (o.k === 'portal') {
+      body.pcd = (body.pcd || 0) - dt / 2; if (body.pcd > 0) continue;
+      const bx = o.tx2 * TS + 20, by = o.ty2 * TS + 20;
+      const go = (tx, ty) => { body.x = tx + Math.sign(body.vx || 1) * 26; body.y = ty; body.pcd = 0.7; if (isMe) { detach(); P.hist.length = 0; } else body.rope = null; burst(tx, ty, '#c79bff', 14, 200); sfx('hook'); };
+      if (d < 22) go(bx, by); else if (Math.hypot(body.x - bx, body.y - by) < 22) go(ox, oy);
+    }
+  }
+}
+function ugTick(dt) {
+  const U = ug; if (!U) return;
+  if (!U.online || ugHost) ugHostTick(dt); else ugGuestSync();
+  if (U.ph === 'race') {
+    if (!U.online || ugHost) ugBotRace(dt);
+    if (!U.my.st && state === 'play') {
+      const why = ADM.god ? null : ugDanger(P.x, P.y);
+      if (why) { U.my.st = 'd'; detach(); burst(P.x, P.y, '#ff5a6e', 24, 260); sfx('ko'); banner(why, 'Out this round'); P.x = -9999; P.y = -9999; P.vx = 0; P.vy = 0; state = 'ugplace'; presenceClock = 0; }
+      else {
+        ugObjects(P, dt, true);
+        if (P.ground && bldCell(U.lv, Math.floor(P.x / TS), Math.floor((P.y + PR + 4) / TS)) === 4) { detach(); P.vy = -1500; P.ground = false; sfx('jump'); }
+        for (const q of hw.boosts) { q.cd -= dt; if (q.cd <= 0 && Math.hypot(P.x - q.x, P.y - q.y) < 34) { q.cd = 0.8; const sp = Math.hypot(P.vx, P.vy), ux = sp > 60 ? P.vx / sp : P.face, uy = sp > 60 ? P.vy / sp : 0, ns = Math.max(sp, 500) * 1.6; P.vx = ux * ns; P.vy = uy * ns; sfx('ult', 0.5); } }
+        if (Math.hypot(P.x - hw.bfin.x, P.y - hw.bfin.y) < 44) { U.my.st = 'f'; U.my.time = gt - U.my.t0; detach(); sfx('win'); banner('Made it!', fmtTime(U.my.time)); P.x = -9999; P.y = -9999; P.vx = 0; P.vy = 0; state = 'ugplace'; presenceClock = 0; }
+      }
+    }
+  }
+}
+function ugEnd() {
+  const U = ug, d = ugSave();
+  if (!U.online || ugHost) { const top = ugPlayers().slice().sort((a, b) => (U.scores[b.id] || 0) - (U.scores[a.id] || 0))[0]; U.winner = top ? top.id : null; }
+  U.over = true; d.matches++;
+  const won = U.winner === ugMe(); if (won) d.wins++;
+  addTokens(won ? 25 : 8, P.x, P.y); writeSave();
+  const peer = peerState.get ? [...peerState.values()].find(p => p.id === U.winner) : null, bk = /^b(\d)$/.exec(String(U.winner || ''));
+  sfx(won ? 'win' : 'lose'); banner(won ? 'You win the party!' : ugName(U.winner) + ' wins the party!', 'First to ' + UG_GOAL);
+  U.winFx = { id: U.winner, fx: won ? d.fx : peer && peer.raw && peer.raw.ugc && UG_FX[peer.raw.ugc.fx] ? peer.raw.ugc.fx : bk ? ['crowns', 'fireworks', 'confetti'][+bk[1] % 3] : 'none', t: gt };
+  state = 'ugplace'; ugRenderBar();
+}
+// ----- online -----
+function ugPresence(pr) {
+  if (!ug) return;
+  const U = ug;
+  pr.ugc = { id: U.id, fx: ugSave().fx, pk: U.ph === 'pick' && U.my.pick >= 0 ? [U.round, U.my.pick] : null, pl: U.ph === 'place' && U.my.place ? [U.round, ...U.my.place] : null, st: U.ph === 'race' && U.my.st ? [U.round, U.my.st, Math.round((U.my.time || 0) * 100) / 100] : null };
+  if (ugHost) { const R = Math.round; pr.ug = { id: U.id, map: U.map, rd: U.round, ph: U.ph, box: U.box, tk: U.taken, ord: U.order, tn: U.turn, pc: U.pieces, sc: U.scores, pl: Object.keys(U.placed), rs: U.res, note: U.note || '', tl: Math.max(0, R((U.t - gt) * 10) / 10), win: U.over ? U.winner : null, b: U.bots.map(b => [b.id, R(b.x), R(b.y), b.st || '', b.rope ? R(b.rope.x) : -1, b.rope ? R(b.rope.y) : 0, b.name]) }; }
+}
+function ugHostPeer() { for (const p of peerState.values()) if (p.raw && p.raw.ug && typeof p.raw.ug === 'object') return p; return null; }
+function ugGuestSync() {
+  const U = ug, h = ugHostPeer(); if (!h) return;
+  const v = h.raw.ug; if (v.id !== U.id) return;
+  const phase0 = U.ph, rd0 = U.round;
+  U.map = UG_MAPS.some(m => m.id === v.map) ? v.map : U.map;
+  if (Array.isArray(v.pc)) { const pc = v.pc.filter(q => Array.isArray(q) && UG_PIECES[q[0]]).map(q => [q[0], clampInt(q[1], 0, UG_W - 1), clampInt(q[2], 0, UG_H - 1), clampInt(q[3], 0, UG_W - 1), clampInt(q[4], 0, UG_H - 1)]); if (pc.length !== U.pieces.length) { U.pieces = pc; ugBuild(); } }
+  U.round = clampInt(v.rd, 0, 999); U.box = Array.isArray(v.box) ? v.box.filter(t => UG_PIECES[t]).slice(0, 8) : U.box; U.taken = Array.isArray(v.tk) ? v.tk.map(x => typeof x === 'string' ? x : '') : U.taken;
+  U.order = Array.isArray(v.ord) ? v.ord.filter(x => typeof x === 'string') : U.order; U.turn = clampInt(v.tn, 0, 99);
+  U.scores = v.sc && typeof v.sc === 'object' ? v.sc : U.scores; U.placed = {}; if (Array.isArray(v.pl)) for (const id of v.pl) U.placed[id] = 1;
+  U.res = v.rs && typeof v.rs === 'object' ? v.rs : {}; U.note = typeof v.note === 'string' ? v.note.slice(0, 80) : ''; U.t = gt + (num(v.tl) || 0);
+  U.rbots = Array.isArray(v.b) ? v.b.filter(q => Array.isArray(q)) : [];
+  const ph = ['pick', 'place', 'race', 'score', 'over', 'wait'].includes(v.ph) ? v.ph : U.ph;
+  if (U.round !== rd0) { U.my = { pick: -1, place: null, st: '' }; }
+  if (ph !== phase0 || U.round !== rd0) { U.ph = ph; if (ph === 'over') { if (!U.over) { U.winner = v.win; ugEnd(); } } else if (ph === 'score') { state = 'ugplace'; detach(); } else ugEnterPhase(); }
+  ugRenderBar();
+}
+function ugLobbyTick() {
+  if (teamKind !== 'ug') return;
+  if (current === 'scr-ug') renderUgSetup();
+  if (ugHost) return;
+  const h = ugHostPeer(); const v = h && h.raw.ug;
+  if (v && num(v.id) != null && v.id !== ugLast && (!ug || ug.id !== v.id)) { ugLast = v.id; startUg({ id: v.id, map: UG_MAPS.some(m => m.id === v.map) ? v.map : 'meadow', bots: 0, diff: 'medium' }, true); }
+}
+// ----- the bar at the bottom: the box, whose turn, scores -----
+function ugName(id) { const U = ug, p = ugPlayers().find(q => q.id === id); return p ? (p.me ? 'You' : p.name) : (U.rbots || []).find(b => b[0] === id) ? String(U.rbots.find(b => b[0] === id)[6] || 'Bot').slice(0, 16) : 'Friend'; }
+function ugRenderBar() {
+  const U = ug; if (!U) return;
+  const sig = JSON.stringify([U.ph, U.round, U.turn, U.taken, Object.keys(U.placed), U.my.place, U.my.pick, U.scores, U.note, U.winner, !!U.my.portalA]);
+  if (sig === U.barSig) return; U.barSig = sig;
+  const ps = ugPlayers(), name = ugName;
+  const me = ugMe(), title = $('ug-title'), box = $('ug-box');
+  if (U.ph === 'pick') title.textContent = 'Round ' + U.round + ' · ' + (ugPickerId() === me ? 'Your pick! Choose a piece.' : name(ugPickerId()) + ' is picking…');
+  else if (U.ph === 'place') { const t = ugPieceOf(me); title.textContent = 'Round ' + U.round + ' · ' + (!t ? 'Waiting for others to place…' : U.placed[me] || U.my.place ? 'Placed! Waiting for the others…' : 'Click the level to place your ' + UG_PIECES[t].n + (t === 'portal' ? ' (two clicks: one for each end)' : '')); }
+  else if (U.ph === 'race') title.textContent = 'Round ' + U.round + ' · Race to the flag!';
+  else if (U.ph === 'score') title.textContent = U.note || 'Scores';
+  else if (U.ph === 'wait') title.textContent = 'Getting everyone ready…';
+  else title.textContent = 'Party over! ' + name(U.winner) + (U.winner === me ? ' win!' : ' wins!');
+  box.textContent = '';
+  if (U.ph === 'pick' || U.ph === 'place') U.box.forEach((t, i) => {
+    const D = UG_PIECES[t], b = document.createElement('button'); b.type = 'button';
+    b.textContent = D.ic + ' ' + D.n; const w = document.createElement('span'); w.className = 'who'; w.textContent = U.taken[i] ? name(U.taken[i]) : ''; b.append(w);
+    b.disabled = U.ph !== 'pick' || !!U.taken[i] || ugPickerId() !== me;
+    if (U.taken[i] === me) b.style.borderColor = 'var(--mint)';
+    b.addEventListener('click', () => { if (!U.online || ugHost) ugPick(i, me); else { U.my.pick = i; presenceClock = 0; } });
+    box.append(b);
+  });
+  if (U.ph === 'over') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ Back'; b.addEventListener('click', ugQuit); box.append(b); }
+  const ids = U.order.length ? U.order : ps.map(p => p.id);
+  $('ug-score').textContent = ids.map(id => name(id) + ' ' + (U.scores[id] || 0)).join(' · ') + ' · first to ' + UG_GOAL;
+}
+function ugHud() {
+  const U = ug, el = $('t-timer'), left = Math.max(0, Math.ceil(U.t - gt));
+  const txt = 'Ultimate Hook-Grapple · round ' + U.round + ' · ' + (({ pick: 'pick', place: 'place', race: 'race', score: 'scores', over: 'party over', wait: 'starting' }[U.ph] || '')) + (U.ph !== 'over' && U.ph !== 'score' ? ' · ' + left + 's' : '');
+  if (el.textContent !== txt) el.textContent = txt;
+  if ($('w-found').textContent) $('w-found').textContent = '';
+  ugRenderBar();
+}
+function ugRender() {
+  const U = ug;
+  for (const o of U.lv.objs) {
+    const x = o.tx * TS + 20, y = o.ty * TS + 20;
+    if (o.k === 'hole') { ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.beginPath(); ctx.arc(x, y, 18, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#b77cff'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 30 + i * 22, gt * 3 + i, gt * 3 + i + 2); ctx.stroke(); } }
+    else if (o.k === 'bumper') { ctx.fillStyle = '#ff2846'; ctx.beginPath(); ctx.arc(x, y, 20 + Math.sin(gt * 6) * 2, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
+    else if (o.k === 'portal') for (const [px, py] of [[x, y], [o.tx2 * TS + 20, o.ty2 * TS + 20]]) { ctx.save(); ctx.translate(px, py); ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 5; ctx.shadowBlur = 14; ctx.shadowColor = '#c79bff'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 22, 0, 0, 6.283); ctx.stroke(); ctx.restore(); }
+  }
+  // the bots (yours if you run them, the host's otherwise)
+  if (U.ph === 'race') {
+    if (!U.online || ugHost) { for (const b of U.bots) if (!b.st) { if (b.rope) drawRopeW(b.x, b.y, { x: b.rope.x, y: b.rope.y }, b.rope.w, 0, b.eq.rope, 0.85); drawClimber({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, base: b.base, eq: b.eq, label: b.name, face: b.face, hist: b.hist }); } }
+    else for (const b of U.rbots || []) if (!b[3] && num(b[1]) != null) { if (b[4] >= 0) drawRope(b[1], b[2], b[4], b[5], 0, 'r_basic', 0.85); drawClimber({ x: b[1], y: b[2], vx: 0, vy: 0, base: '#b8b5c4', eq: NOEQ, label: String(b[6] || 'Bot').slice(0, 16), face: 1 }); }
+  }
+  // placing: a ghost of your piece under the mouse
+  if (U.ph === 'place' && state === 'ugplace') {
+    const t = ugPieceOf(ugMe());
+    if (t && !U.placed[ugMe()] && !U.my.place) {
+      const [x, y] = ugMouseCell(), D = UG_PIECES[t], bad = ugProtected(x, y);
+      ctx.globalAlpha = 0.6;
+      if (D.cells) for (const [dx, dy] of D.cells) { ctx.fillStyle = bad ? '#ff2846' : '#5ee6c1'; ctx.fillRect((x + dx) * TS + 2, (y + dy) * TS + 2, TS - 4, TS - 4); }
+      else if (D.bomb) { ctx.strokeStyle = bad ? '#ff2846' : '#ff8a3d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x * TS + 20, y * TS + 20, (D.bomb + 0.5) * TS, 0, 6.283); ctx.stroke(); }
+      else { ctx.fillStyle = bad ? '#ff2846' : '#c79bff'; ctx.beginPath(); ctx.arc(x * TS + 20, y * TS + 20, 20, 0, 6.283); ctx.fill(); }
+      if (U.my.portalA) { ctx.fillStyle = '#c79bff'; ctx.beginPath(); ctx.arc(U.my.portalA[0] * TS + 20, U.my.portalA[1] * TS + 20, 20, 0, 6.283); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    // the protected start and finish areas
+    ctx.fillStyle = 'rgba(94,230,193,0.08)'; ctx.fillRect(TS, 14 * TS, 7 * TS, 9 * TS); ctx.fillRect(40 * TS, 14 * TS, 7 * TS, 9 * TS);
+  }
+  // the party winner's victory effect
+  if (U.winFx && gt - U.winFx.t < 6) {
+    const k = U.winFx.fx, cx = wcamX + cw / wScale() / 2;
+    for (let i = 0; i < 4; i++) {
+      if (k === 'crowns') particles.push({ k: 'star', x: cx + (Math.random() - 0.5) * 900, y: wcamY, vx: 0, vy: 200, life: 3, color: '#ffd34d' });
+      else if (k === 'fireworks' && Math.random() < 0.15) { const fx = cx + (Math.random() - 0.5) * 800, fy = wcamY + 150 + Math.random() * 200; burst(fx, fy, ['#ff4fa3', '#ffd34d', '#5fd8ff', '#9be15d'][i], 30, 300); }
+      else if (k === 'confetti') particles.push({ k: 'sq', x: cx + (Math.random() - 0.5) * 1000, y: wcamY, vx: (Math.random() - 0.5) * 100, vy: 150 + Math.random() * 100, life: 3, color: ['#ff4fa3', '#ffd34d', '#5fd8ff', '#9be15d'][(Math.random() * 4) | 0] });
+    }
+  }
+}
+function ugCamFocus() {
+  if (ug.ph === 'race' && !ug.my.st) return P;
+  const cx = UG_W * TS / 2, cy = UG_H * TS / 2;
+  return { x: cx + (mouse.sx / cw - 0.5) * 900, y: cy + (mouse.sy / ch - 0.5) * 500 };
+}
+function ugQuit() { const room = teamKind === 'ug'; $('ug-bar').hidden = true; ug = null; bld = null; hw = null; mode = 'solo'; state = 'menu'; $('whud').hidden = true; $('t-timer').hidden = true; if (room) leaveTeam(); refreshMenu(); renderUgSetup(); show('scr-ug'); }
+function renderUgSetup() {
+  const d = ugSave(), ult = hxSave().ultra, inRoom = teamKind === 'ug';
+  const seg = (id, opts, get, set) => { const el = $(id); el.textContent = ''; for (const [v, label, dis] of opts) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!dis; b.setAttribute('aria-pressed', String(get() === v)); b.addEventListener('click', () => { set(v); writeSave(); renderUgSetup(); }); el.append(b); } };
+  seg('ug-map', UG_MAPS.map(m => [m.id, m.n + (d.matches >= m.need ? '' : ' 🔒'), d.matches < m.need]), () => d.map, v => { d.map = v; });
+  $('ug-map-note').textContent = (UG_MAPS.find(m => m.id === d.map) || UG_MAPS[0]).d + ' New levels unlock as you play parties.';
+  seg('ug-bots', [[0, 'None'], [1, '1'], [2, '2'], [3, '3']], () => d.bots, v => { d.bots = v; });
+  seg('ug-diff', Object.keys(PDIFF).map(k => [k, DIFF[k].n]), () => d.diff, v => { d.diff = v; });
+  $('ug-rec').textContent = d.wins + ' wins · ' + d.matches + ' parties';
+  $('ug-ultra').textContent = '· you have ' + ult + ' Ultra Token' + (ult === 1 ? '' : 's');
+  const box = $('ug-shop'); box.textContent = '';
+  const row = (title, desc, price, own, fn, equip) => {
+    const r = document.createElement('div'); r.className = 'abrow';
+    const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = title; const sp = document.createElement('span'); sp.textContent = desc; tx.append(b, sp);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn';
+    if (own && equip) { btn.textContent = equip(); btn.disabled = btn.textContent === 'Equipped'; btn.addEventListener('click', () => { fn(true); writeSave(); renderUgSetup(); }); }
+    else { btn.textContent = own ? 'Owned' : 'Buy · ' + price + ' Ultra'; btn.disabled = own || ult < price; btn.addEventListener('click', () => { const h = hxSave(); if (own || h.ultra < price) return; h.ultra -= price; fn(false); writeSave(); sfx('capture'); renderUgSetup(); }); }
+    r.append(tx, btn); box.append(r);
+  };
+  for (const k of Object.keys(UG_PIECES)) if (UG_PIECES[k].ultra) row(UG_PIECES[k].ic + ' ' + UG_PIECES[k].n + ' piece', { hole: 'Pulls everyone in. Touch the middle and you\'re out.', bumper: 'Knocks anyone who touches it flying.', megasaw: 'Three saws stacked up.', portal: 'Two linked portals you place anywhere.' }[k] + ' Can show up in the box once you own it.', UG_PIECES[k].ultra, !!d.own[k], () => { d.own[k] = 1; });
+  for (const k of Object.keys(UG_FX)) if (UG_FX[k].price) row('🎆 ' + UG_FX[k].n, 'A victory effect everyone sees when you win a party.', UG_FX[k].price, !!d.own[k], (eq) => { if (!eq) d.own[k] = 1; d.fx = k; }, () => d.fx === k ? 'Equipped' : 'Equip');
+  $('ug-room').hidden = !inRoom; $('ug-code').textContent = teamCode;
+  $('b-ug-host').hidden = inRoom || !roomApi; $('ug-join').hidden = inRoom || !roomApi;
+  $('b-ug-start').textContent = inRoom ? 'Start party' : 'Start party';
+  $('b-ug-start').hidden = inRoom && !ugHost;
+  $('ug-room-msg').textContent = inRoom ? (ugHost ? 'Start when everyone is here (up to 4 players; bots fill in if you pick some).' : 'Waiting for the host to start the party.') : '';
+  if (inRoom) renderWorldTeam($('ug-team'));
+}
+$('m-ug').addEventListener('click', () => { renderUgSetup(); $('ug-err').hidden = true; show('scr-ug'); });
+$('b-ug-back').addEventListener('click', () => { if (teamKind === 'ug') toMenu(); else show('scr-menu'); });
+$('b-ug-start').addEventListener('click', () => { const d = ugSave(), id = Date.now() % 1e9; if (teamKind === 'ug') { ugLast = id; presenceClock = 0; } startUg({ id, map: d.map, bots: Math.min(d.bots, 4 - 1 - (teamKind === 'ug' ? peerState.size : 0)), diff: d.diff }, teamKind === 'ug'); });
+$('b-ug-host').addEventListener('click', async () => { const err = $('ug-err'); err.hidden = true; try { await joinRoom('ug', newCode()); ugHost = true; renderUgSetup(); } catch (e) { team = null; err.textContent = 'Could not open a party room. Try again in a moment.'; err.hidden = false; } });
+const tryUgJoin = async () => { const err = $('ug-err'); err.hidden = true; const code = readCode($('ug-code-in')); if (code.length < 4) { err.textContent = 'Codes are 5 letters and numbers.'; err.hidden = false; return; } try { await joinRoom('ug', code); ugHost = false; ugLast = 0; renderUgSetup(); } catch (e) { team = null; err.textContent = joinErr(e, 'Could not join "' + code + '". Check the code and try again.'); err.hidden = false; } };
+$('b-ug-join').addEventListener('click', tryUgJoin);
+$('ug-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUgJoin(); });
+$('b-ug-copy').addEventListener('click', () => copyCode($('b-ug-copy'), $('ug-code')));
+
 // =================================================================
 // ---------- Achievements and skins ----------
 // =================================================================
@@ -13454,7 +13865,7 @@ $('b-adm-tower').addEventListener('click', () => goTower($('adm-m').value));
 $('b-adm-summit').addEventListener('click', () => goTower(TOP_M));
 
 // ---------- loop ----------
-let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0, pzLobbyT = 0;
+let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0, pzLobbyT = 0, ugLobbyT = 0;
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   st = sharedTime();
@@ -13462,13 +13873,14 @@ function frame(ts) {
   touchTick(dt);
   admTick(dt);
   syncPeers(dt);
+  if (teamKind === 'ug') { ugLobbyT -= dt; if (ugLobbyT <= 0) { ugLobbyT = 0.3; ugLobbyTick(); } }
   if (teamKind === 'puzzle') { pzLobbyT -= dt; if (pzLobbyT <= 0) { pzLobbyT = 0.3; pzLobbyTick(); } }
   if (teamKind === 'heist') { hxLobbyT -= dt; if (hxLobbyT <= 0) { hxLobbyT = 0.3; hxLobbyTick(); } }
   if (teamKind === 'surv') { svLobbyT -= dt; if (svLobbyT <= 0) { svLobbyT = 0.2; svLobbyTick(); } }
   if (teamKind === 'build') { bldRoomT -= dt; if (bldRoomT <= 0) { bldRoomT = 0.2; bldRoomTick(); } }
   if (teamKind === 'dive') { diveLobbyT -= dt; if (diveLobbyT <= 0) { diveLobbyT = 0.3; diveLobbyTick(); } }
   if (teamKind === 'story') { storyLobbyT -= dt; if (storyLobbyT <= 0) { storyLobbyT = 0.3; storyLobbyTick(); } }
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
   const camX = (W - viewW()) / 2;
   mouse.wx = camX + mouse.sx / scale; mouse.wy = camY + mouse.sy / scale;
   if (state === 'play') {
