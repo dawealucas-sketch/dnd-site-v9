@@ -1943,6 +1943,7 @@ addEventListener('keydown', (e0) => {
   if (sDlg.lines) { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE' || e0.code === 'Enter')) { e.preventDefault(); dlgNext(); } return; } // story dialogue
   if (e.code === 'KeyN' && !e.repeat) { toggleMute(); return; }
   if (state === 'ugplace' && e0.code === 'Escape' && !e0.repeat) { ugQuit(); return; }
+  if (state === 'ugplace' && e0.code === 'KeyR' && !e0.repeat) { ugRotate(); return; }
   if (state === 'edit') { edKey(Object.assign(e, { code: e0.code, ctrlKey: e0.ctrlKey, metaKey: e0.metaKey })); return; }
   if (state === 'play' && e.code === 'KeyH' && !e.repeat) { openModeHelp(); return; }
   if (state === 'paused' && current === 'scr-mhelp' && (e.code === 'KeyH' || e.code === 'Escape') && !e.repeat) { $('b-mh-close').click(); return; }
@@ -4597,7 +4598,7 @@ function stepWorld(dt) {
   else if (rope) ax = dir * SWING * km * (mode === 'pvp' && pvp && pvp.me.od > Date.now() ? 1.6 : 1);
   else if (!P.ground) ax = dir * (feather ? 1000 : AIR) * km;
   // water (Story Mode, the Sunken Ruins): you float up unless you swim; currents push, bubbles lift
-  const wk = mode === 'story' && story ? storyWaterAt(P.x, P.y) : mode === 'dive' && dive ? diveWaterAt(P.x, P.y) : mode === 'build' && bld ? bldWaterAt(P.x, P.y) : 0;
+  const wk = mode === 'story' && story ? storyWaterAt(P.x, P.y) : mode === 'dive' && dive ? diveWaterAt(P.x, P.y) : (mode === 'build' || mode === 'party') && bld ? bldWaterAt(P.x, P.y) : 0;
   if (wk && !fly) {
     const up = (held('KeyS', 'ArrowDown') && !gbCharging() ? 1 : 0) - (held('KeyW', 'ArrowUp') ? 1 : 0);
     ay = up ? up * 1250 * (mode === 'dive' ? 1 + 0.1 * dUp('fins') : 1) : -140;
@@ -5424,6 +5425,7 @@ function renderWorld(dt) {
   drawParticles(particles);
   if (mode === 'story' && story) storyOverlay();
   if (mode === 'dive' && dive) diveOverlay();
+  if (mode === 'party' && bld) bldOverlay();
   if (mode === 'heist' && heist) heistOverlay();
   if ((mode === 'edit' || mode === 'build') && bld) bldOverlay();
 }
@@ -11039,7 +11041,7 @@ function bldObjects(c, lv) {
 }
 const bSawPos = (q) => { const k = (Math.sin(gt * 1.6 + q.ph) + 1) / 2; return { x: q.x0 + (q.x1 - q.x0) * k, y: q.y }; };
 function bldCellAt(x, y) { return bld ? bldCell(bld.lv, Math.floor(x / TS), Math.floor(y / TS)) : 0; }
-const bldWaterAt = (x, y) => (bld && bld.mode === 'play' && bldCellAt(x, y) === 7) ? 1 : 0;
+const bldWaterAt = (x, y) => (bld && bld.mode === 'play' && bldCellAt(x, y) === 7) ? 1 : 0; // also used by party levels
 // ----- the editor -----
 function openEditor(lv, slot) {
   bld = { lv, slot: slot == null ? -1 : slot, mode: 'edit', undo: [], stroke: null, cam: { x: 0, y: 0 }, dirty: false, ops: bld && bld.ops || [], seq: bld && bld.seq || 0 };
@@ -11247,7 +11249,7 @@ function bldRender() {
   for (const q of c.saws) { const p2 = bSawPos(q); ctx.save(); ctx.translate(p2.x, p2.y); ctx.rotate(gt * 10); ctx.fillStyle = '#c0c8d8'; ctx.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, rr = k % 2 ? 13 : 18; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#5a6478'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 6.283); ctx.fill(); ctx.restore(); }
 }
 function bldOverlay() {
-  const B = bld, lv = B.lv, sc = wScale(), vw = cw / sc, vh = ch / sc;
+  const B = bld; if (!B) return; const _b = B, lv = B.lv, sc = wScale(), vw = cw / sc, vh = ch / sc;
   const x0 = Math.max(0, Math.floor(wcamX / TS) - 1), x1 = Math.min(lv.w - 1, Math.floor((wcamX + vw) / TS) + 1), y0 = Math.max(0, Math.floor(wcamY / TS) - 1), y1 = Math.min(lv.h - 1, Math.floor((wcamY + vh) / TS) + 1);
   ctx.fillStyle = 'rgba(40,130,210,0.38)';
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (lv.c[y * lv.w + x] === 7) ctx.fillRect(x * TS, y * TS, TS + 0.5, TS + 0.5);
@@ -12716,12 +12718,20 @@ const UG_PIECES = {
   ring: { n: 'Ring', ic: '⭕', cells: [[0, 0, 8]] },
   boost: { n: 'Boost ring', ic: '🟠', cells: [[0, 0, 9]] },
   bomb: { n: 'Bomb', ic: '💣', bomb: 2 },
+  wall: { n: 'Wall', ic: '▮', cells: [[0, 0, 1], [0, 1, 1], [0, 2, 1], [0, 3, 1]] },
+  lblock: { n: 'L-block', ic: '⌐', cells: [[0, 0, 1], [0, 1, 1], [0, 2, 1], [1, 2, 1], [2, 2, 1]] },
+  spikewall: { n: 'Spike wall', ic: '📌', cells: [[0, 0, 5], [0, 1, 5], [0, 2, 5]] },
+  icesteps: { n: 'Ice steps', ic: '⛸️', cells: [[0, 0, 3], [1, -1, 3], [2, -2, 3], [3, -3, 3]] },
+  water: { n: 'Water pool', ic: '💧', cells: [[0, 0, 7], [1, 0, 7], [2, 0, 7], [0, 1, 7], [1, 1, 7], [2, 1, 7]] },
+  rings2: { n: 'Double ring', ic: '➰', cells: [[0, 0, 8], [3, 0, 8]] },
+  fan: { n: 'Fan', ic: '🌬️', obj: 'fan' },
+  cannon: { n: 'Cannon', ic: '💥', obj: 'cannon' },
   hole: { n: 'Black Hole', ic: '🕳️', obj: 'hole', ultra: 3 },
   bumper: { n: 'Bumper', ic: '🔴', obj: 'bumper', ultra: 2 },
   megasaw: { n: 'Mega Saw', ic: '🪚', cells: [[0, 0, 10], [0, 2, 10], [0, 4, 10]], ultra: 2 },
   portal: { n: 'Portal pair', ic: '🌀', obj: 'portal', ultra: 3 },
 };
-const UG_BASIC = ['block', 'plank', 'steel', 'ice', 'spikes', 'lava', 'saw', 'bounce', 'ring', 'boost', 'bomb'];
+const UG_BASIC = ['block', 'plank', 'steel', 'ice', 'spikes', 'lava', 'saw', 'bounce', 'ring', 'boost', 'bomb', 'wall', 'lblock', 'spikewall', 'icesteps', 'water', 'rings2', 'fan', 'cannon'];
 const UG_FX = { none: { n: 'None', price: 0 }, crowns: { n: 'Crown Rain', price: 2 }, fireworks: { n: 'Fireworks', price: 2 }, confetti: { n: 'Confetti Storm', price: 2 } };
 let ug = null, ugHost = false, ugLast = 0;
 function ugSave() { let d = save.ug; if (!d || typeof d !== 'object') d = save.ug = {}; if (!d.own || typeof d.own !== 'object') d.own = {}; d.matches = clampInt(d.matches || 0, 0, 1e6); d.wins = clampInt(d.wins || 0, 0, 1e6); if (!UG_FX[d.fx] || (d.fx !== 'none' && !d.own[d.fx])) d.fx = 'none'; if (!UG_MAPS.some(m => m.id === d.map && d.matches >= m.need)) d.map = 'meadow'; d.bots = clampInt(d.bots == null ? 3 : d.bots, 0, 3); if (!PDIFF[d.diff]) d.diff = 'medium'; return d; }
@@ -12731,13 +12741,16 @@ function ugLevel(mapId, pieces) {
   const c = Uint8Array.from(UG_BASE[mapId]), objs = [];
   for (const pc of pieces) {
     const [t, x, y, x2, y2] = pc, D = UG_PIECES[t]; if (!D) continue;
-    if (D.cells) for (const [dx, dy, v] of D.cells) { const X = x + dx, Y = y + dy; if (!ugProtected(X, Y)) c[Y * UG_W + X] = v; }
+    const rot = t === 'portal' ? 0 : ((x2 | 0) % 4 + 4) % 4;
+    if (D.cells) for (const [dx, dy, v] of ugRotCells(D.cells, rot)) { const X = x + dx, Y = y + dy; if (!ugProtected(X, Y)) c[Y * UG_W + X] = v; }
     else if (D.bomb) { for (let dy = -D.bomb; dy <= D.bomb; dy++) for (let dx = -D.bomb; dx <= D.bomb; dx++) { const X = x + dx, Y = y + dy; if (dx * dx + dy * dy <= D.bomb * D.bomb + 1 && !ugProtected(X, Y)) c[Y * UG_W + X] = 0; } for (let k = objs.length - 1; k >= 0; k--) if (Math.hypot(objs[k].tx - x, objs[k].ty - y) <= D.bomb + 0.5) objs.splice(k, 1); }
     else if (D.obj === 'portal') objs.push({ k: 'portal', tx: x, ty: y, tx2: x2, ty2: y2 });
-    else objs.push({ k: D.obj, tx: x, ty: y });
+    else objs.push({ k: D.obj, tx: x, ty: y, rot });
   }
   return { n: 'Party', w: UG_W, h: UG_H, c, objs };
 }
+function ugRotCells(cells, rot) { return cells.map(([dx, dy, v]) => { let a = dx, b = dy; for (let k = 0; k < rot; k++) { const t2 = a; a = -b; b = t2; } return [a, b, v]; }); }
+const UG_DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 function ugBuild() {
   const U = ug; U.lv = ugLevel(U.map, U.pieces);
   hw = bldWorld(U.lv); hw.name = UG_MAPS.find(m => m.id === U.map).n;
@@ -12799,7 +12812,7 @@ function ugPieceOf(who) { const i = ug.taken.indexOf(who); return i >= 0 ? ug.bo
 function ugPlace(who, x, y, x2, y2) {
   const U = ug; if (U.ph !== 'place' || U.placed[who] || !ugPieceOf(who)) return false;
   const t = ugPieceOf(who); if (ugProtected(x, y)) return false;
-  U.pieces.push(t === 'portal' ? [t, x, y, x2, y2] : [t, x, y]); U.placed[who] = 1; presenceClock = 0;
+  U.pieces.push(t === 'portal' ? [t, x, y, x2, y2] : [t, x, y, ((x2 | 0) % 4 + 4) % 4]); U.placed[who] = 1; presenceClock = 0;
   ugBuild(); sfx('click');
   if (ugPlayers().every(p => U.placed[p.id] || !ugPieceOf(p.id))) { U.ph = 'race'; U.t = gt + 45; ugEnterPhase(); }
   ugRenderBar(); return true;
@@ -12808,14 +12821,17 @@ function ugMouseCell() { const sc = wScale(); return [Math.floor((wcamX + mouse.
 canvas.addEventListener('pointerdown', (e) => {
   if (mode !== 'party' || !ug || ug.ph !== 'place' || state !== 'ugplace') return;
   mouse.sx = e.clientX; mouse.sy = e.clientY;
+  if (e.button === 2) { ugRotate(); return; }
   const me = ugMe(), t = ugPieceOf(me); if (!t || ug.placed[me]) return;
   const [x, y] = ugMouseCell(); if (ugProtected(x, y)) { notice('You can\'t place pieces at the start or the finish.'); return; }
   if (t === 'portal' && !ug.my.portalA) { ug.my.portalA = [x, y]; notice('Now place the other end of the portal.'); return; }
-  const a = ug.my.portalA; ug.my.place = t === 'portal' ? [x, y, a[0], a[1]] : [x, y]; ug.my.portalA = null;
-  if (!ug.online || ugHost) { if (t === 'portal') ugPlace(me, a[0], a[1], x, y); else ugPlace(me, x, y); }
+  const a = ug.my.portalA, rot = ug.my.rot || 0; ug.my.place = t === 'portal' ? [x, y, a[0], a[1]] : [x, y, rot]; ug.my.portalA = null;
+  if (!ug.online || ugHost) { if (t === 'portal') ugPlace(me, a[0], a[1], x, y); else ugPlace(me, x, y, rot); }
   else { presenceClock = 0; ugRenderBar(); }
 });
 canvas.addEventListener('pointermove', (e) => { if (mode === 'party' && state === 'ugplace') { mouse.sx = e.clientX; mouse.sy = e.clientY; } });
+function ugRotate() { if (!ug || ug.ph !== 'place') return; ug.my.rot = ((ug.my.rot || 0) + 1) % 4; sfx('click'); ug.barSig = null; ugRenderBar(); }
+canvas.addEventListener('wheel', (e) => { if (mode === 'party' && ug && ug.ph === 'place' && state === 'ugplace') { e.preventDefault(); ugRotate(); } }, { passive: false });
 // ----- the host (or you, offline) runs the round; bots pick, place and race -----
 function ugHostTick(dt) {
   const U = ug;
@@ -12827,8 +12843,8 @@ function ugHostTick(dt) {
     // friends' picks arrive in their presence
     for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.pk) && c2.pk[0] === U.round) ugPick(clampInt(c2.pk[1], 0, U.box.length - 1), p.id); }
   } else if (U.ph === 'place') {
-    for (const b of U.bots) if (!U.placed[b.id] && gt > U.t - 18 + b.k * 0.6) { const t = ugPieceOf(b.id); if (!t) { U.placed[b.id] = 1; continue; } let x, y, tries = 0; do { x = 8 + Math.floor(Math.random() * 32); y = 4 + Math.floor(Math.random() * 16); } while (tries++ < 30 && ugProtected(x, y)); if (t === 'portal') ugPlace(b.id, x, y, Math.min(39, x + 6 + Math.floor(Math.random() * 8)), 4 + Math.floor(Math.random() * 14)); else ugPlace(b.id, x, y); }
-    for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.pl) && c2.pl[0] === U.round) ugPlace(p.id, clampInt(c2.pl[1], 0, UG_W - 1), clampInt(c2.pl[2], 0, UG_H - 1), clampInt(c2.pl[3], 0, UG_W - 1), clampInt(c2.pl[4], 0, UG_H - 1)); }
+    for (const b of U.bots) if (!U.placed[b.id] && gt > U.t - 18 + b.k * 0.6) { const t = ugPieceOf(b.id); if (!t) { U.placed[b.id] = 1; continue; } let x, y, tries = 0; do { x = 8 + Math.floor(Math.random() * 32); y = 4 + Math.floor(Math.random() * 16); } while (tries++ < 30 && ugProtected(x, y)); if (t === 'portal') ugPlace(b.id, x, y, Math.min(39, x + 6 + Math.floor(Math.random() * 8)), 4 + Math.floor(Math.random() * 14)); else ugPlace(b.id, x, y, Math.floor(Math.random() * 4)); }
+    for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.pl) && c2.pl[0] === U.round) { const pt = ugPieceOf(p.id); if (pt === 'portal') ugPlace(p.id, clampInt(c2.pl[3], 0, UG_W - 1), clampInt(c2.pl[4], 0, UG_H - 1), clampInt(c2.pl[1], 0, UG_W - 1), clampInt(c2.pl[2], 0, UG_H - 1)); else ugPlace(p.id, clampInt(c2.pl[1], 0, UG_W - 1), clampInt(c2.pl[2], 0, UG_H - 1), clampInt(c2.pl[3], 0, 3)); } }
     if (gt > U.t) { for (const p of ugPlayers()) U.placed[p.id] = 1; U.ph = 'race'; U.t = gt + 45; ugEnterPhase(); }
   } else if (U.ph === 'race') {
     for (const p of peerState.values()) { const c2 = p.raw && p.raw.ugc; if (c2 && c2.id === U.id && Array.isArray(c2.st) && c2.st[0] === U.round && (c2.st[1] === 'f' || c2.st[1] === 'd') && !U.res[p.id]) U.res[p.id] = c2.st[1] === 'f' ? ['f', num(c2.st[2]) || 99] : ['d']; }
@@ -12853,7 +12869,10 @@ function ugBotRace(dt) {
   for (const b of U.bots) {
     if (b.st) continue;
     // stay high over the danger until close to the flag, then drop in
-    const goal = b.x > 40 * TS ? fin : { x: fin.x, y: alt + 40 };
+    // each bot has its own route this round: a height, a midpoint and how daring it is
+    if (b.route !== U.round) { b.route = U.round; b.alt = alt + (Math.floor(Math.random() * 7) - 3) * TS; b.mid = { x: (14 + Math.random() * 14) * TS, y: (5 + Math.random() * 9) * TS }; b.midDone = Math.random() < 0.3; }
+    if (!b.midDone && Math.abs(b.x - b.mid.x) < 2.5 * TS) b.midDone = true;
+    const goal = b.x > 40 * TS ? fin : b.midDone ? { x: fin.x, y: b.alt + 40 } : b.mid;
     // falling toward lava or spikes: grab something now
     if (!b.rope && b.vy > 150) { const tx = Math.floor(b.x / TS); for (let k = 1; k <= 6; k++) { const v = bldCell(U.lv, tx, Math.floor(b.y / TS) + k); if (v === 5 || v === 6) { b.think = 0; b.banUntil = 0; break; } if (v && v !== 8 && v !== 9 && v !== 10) break; } }
     botBrain(b, goal, dt, now);
@@ -12871,6 +12890,7 @@ function ugDanger(x, y) {
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const v = bldCell(lv, tx, ty); if ((v === 5 || v === 6) && circleRect(x, y, v === 5 ? PR + 3 : r0 - 4, tx * TS, ty * TS, TS, TS)) return v === 5 ? 'Spikes!' : 'Too hot!'; }
   for (const q of hw.saws) { const p2 = bSawPos(q); if (Math.hypot(x - p2.x, y - p2.y) < PR + 14) return 'Sliced!'; }
   for (const o of lv.objs) if (o.k === 'hole' && Math.hypot(x - (o.tx * TS + 20), y - (o.ty * TS + 20)) < 22) return 'Swallowed by a black hole!';
+  for (const q of ug.balls || []) if (Math.hypot(x - q.x, y - q.y) < PR + 9) return 'Hit by a cannonball!';
   if (y > UG_H * TS + 100) return 'You fell!';
   return null;
 }
@@ -12878,6 +12898,7 @@ function ugObjects(body, dt, isMe) {
   // black holes pull, bumpers knock you away, portals carry you
   for (const o of ug.lv.objs) {
     const ox = o.tx * TS + 20, oy = o.ty * TS + 20, dx = ox - body.x, dy = oy - body.y, d = Math.hypot(dx, dy) || 1;
+    if (o.k === 'fan') { const [ux, uy] = UG_DIRS[o.rot || 0], along = -(dx * ux + dy * uy), side = Math.abs(-dx * uy + dy * ux); if (along > -10 && along < 6 * TS && side < 34) { body.vx += ux * 2600 * dt; body.vy += uy * 2600 * dt; if (uy < 0) body.vy -= G * dt; } continue; }
     if (o.k === 'hole' && d < 240) { const f = 1600 * (1 - d / 240); body.vx += dx / d * f * dt; body.vy += dy / d * f * dt; }
     else if (o.k === 'bumper' && d < PR + 22) { body.vx = -dx / d * 900; body.vy = -dy / d * 900 - 100; if (isMe) { detach(); sfx('jump'); } else body.rope = null; burst(ox, oy, '#ff5a6e', 10, 180); }
     else if (o.k === 'portal') {
@@ -12888,8 +12909,16 @@ function ugObjects(body, dt, isMe) {
     }
   }
 }
+function ugCannons(dt) {
+  // every cannon fires a ball on a steady beat during the race
+  const U = ug; if (!U.balls) U.balls = [];
+  if (U.ph !== 'race') { U.balls.length = 0; return; }
+  for (const o of U.lv.objs) if (o.k === 'cannon') { o.cd = (o.cd == null ? 1 + (o.tx % 3) * 0.5 : o.cd) - dt; if (o.cd <= 0) { o.cd = 2.6; const [ux, uy] = UG_DIRS[o.rot || 0]; U.balls.push({ x: o.tx * TS + 20 + ux * 24, y: o.ty * TS + 20 + uy * 24, vx: ux * 420, vy: uy * 420, life: 5 }); sfx('shoot', 0.25); } }
+  for (let i = U.balls.length - 1; i >= 0; i--) { const q = U.balls[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; if (q.life <= 0 || wSolid(Math.floor(q.x / TS), Math.floor(q.y / TS))) { burst(q.x, q.y, '#8a86a0', 6, 120); U.balls.splice(i, 1); } }
+}
 function ugTick(dt) {
   const U = ug; if (!U) return;
+  ugCannons(dt);
   if (!U.online || ugHost) ugHostTick(dt); else ugGuestSync();
   if (U.ph === 'race') {
     if (!U.online || ugHost) ugBotRace(dt);
@@ -12929,7 +12958,7 @@ function ugGuestSync() {
   const v = h.raw.ug; if (v.id !== U.id) return;
   const phase0 = U.ph, rd0 = U.round;
   U.map = UG_MAPS.some(m => m.id === v.map) ? v.map : U.map;
-  if (Array.isArray(v.pc)) { const pc = v.pc.filter(q => Array.isArray(q) && UG_PIECES[q[0]]).map(q => [q[0], clampInt(q[1], 0, UG_W - 1), clampInt(q[2], 0, UG_H - 1), clampInt(q[3], 0, UG_W - 1), clampInt(q[4], 0, UG_H - 1)]); if (pc.length !== U.pieces.length) { U.pieces = pc; ugBuild(); } }
+  if (Array.isArray(v.pc)) { const pc = v.pc.filter(q => Array.isArray(q) && UG_PIECES[q[0]]).map(q => q[0] === 'portal' ? [q[0], clampInt(q[1], 0, UG_W - 1), clampInt(q[2], 0, UG_H - 1), clampInt(q[3], 0, UG_W - 1), clampInt(q[4], 0, UG_H - 1)] : [q[0], clampInt(q[1], 0, UG_W - 1), clampInt(q[2], 0, UG_H - 1), clampInt(q[3], 0, 3)]); if (pc.length !== U.pieces.length) { U.pieces = pc; ugBuild(); } }
   U.round = clampInt(v.rd, 0, 999); U.box = Array.isArray(v.box) ? v.box.filter(t => UG_PIECES[t]).slice(0, 8) : U.box; U.taken = Array.isArray(v.tk) ? v.tk.map(x => typeof x === 'string' ? x : '') : U.taken;
   U.order = Array.isArray(v.ord) ? v.ord.filter(x => typeof x === 'string') : U.order; U.turn = clampInt(v.tn, 0, 99);
   U.scores = v.sc && typeof v.sc === 'object' ? v.sc : U.scores; U.placed = {}; if (Array.isArray(v.pl)) for (const id of v.pl) U.placed[id] = 1;
@@ -12951,12 +12980,12 @@ function ugLobbyTick() {
 function ugName(id) { const U = ug, p = ugPlayers().find(q => q.id === id); return p ? (p.me ? 'You' : p.name) : (U.rbots || []).find(b => b[0] === id) ? String(U.rbots.find(b => b[0] === id)[6] || 'Bot').slice(0, 16) : 'Friend'; }
 function ugRenderBar() {
   const U = ug; if (!U) return;
-  const sig = JSON.stringify([U.ph, U.round, U.turn, U.taken, Object.keys(U.placed), U.my.place, U.my.pick, U.scores, U.note, U.winner, !!U.my.portalA]);
+  const sig = JSON.stringify([U.ph, U.round, U.turn, U.taken, Object.keys(U.placed), U.my.place, U.my.pick, U.scores, U.note, U.winner, !!U.my.portalA, U.my.rot]);
   if (sig === U.barSig) return; U.barSig = sig;
   const ps = ugPlayers(), name = ugName;
   const me = ugMe(), title = $('ug-title'), box = $('ug-box');
   if (U.ph === 'pick') title.textContent = 'Round ' + U.round + ' · ' + (ugPickerId() === me ? 'Your pick! Choose a piece.' : name(ugPickerId()) + ' is picking…');
-  else if (U.ph === 'place') { const t = ugPieceOf(me); title.textContent = 'Round ' + U.round + ' · ' + (!t ? 'Waiting for others to place…' : U.placed[me] || U.my.place ? 'Placed! Waiting for the others…' : 'Click the level to place your ' + UG_PIECES[t].n + (t === 'portal' ? ' (two clicks: one for each end)' : '')); }
+  else if (U.ph === 'place') { const t = ugPieceOf(me); title.textContent = 'Round ' + U.round + ' · ' + (!t ? 'Waiting for others to place…' : U.placed[me] || U.my.place ? 'Placed! Waiting for the others…' : 'Click the level to place your ' + UG_PIECES[t].n + (t === 'portal' ? ' (two clicks: one for each end)' : t === 'bomb' ? '' : ' · R, right-click or the wheel rotates')); }
   else if (U.ph === 'race') title.textContent = 'Round ' + U.round + ' · Race to the flag!';
   else if (U.ph === 'score') title.textContent = U.note || 'Scores';
   else if (U.ph === 'wait') title.textContent = 'Getting everyone ready…';
@@ -12971,6 +13000,7 @@ function ugRenderBar() {
     box.append(b);
   });
   if (U.ph === 'over') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ Back'; b.addEventListener('click', ugQuit); box.append(b); }
+  if (U.ph === 'place' && ugPieceOf(me) && !U.placed[me] && !U.my.place && ugPieceOf(me) !== 'portal' && ugPieceOf(me) !== 'bomb') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '⟳ Rotate (R)'; b.addEventListener('click', ugRotate); box.append(b); }
   const ids = U.order.length ? U.order : ps.map(p => p.id);
   $('ug-score').textContent = ids.map(id => name(id) + ' ' + (U.scores[id] || 0)).join(' · ') + ' · first to ' + UG_GOAL;
 }
@@ -12986,9 +13016,12 @@ function ugRender() {
   for (const o of U.lv.objs) {
     const x = o.tx * TS + 20, y = o.ty * TS + 20;
     if (o.k === 'hole') { ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.beginPath(); ctx.arc(x, y, 18, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#b77cff'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 30 + i * 22, gt * 3 + i, gt * 3 + i + 2); ctx.stroke(); } }
+    else if (o.k === 'fan') { const [ux, uy] = UG_DIRS[o.rot || 0]; ctx.fillStyle = '#5a6478'; ctx.fillRect(x - 18, y - 18, 36, 36); ctx.save(); ctx.translate(x, y); ctx.rotate(gt * 14); ctx.fillStyle = '#c0c8d8'; for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-3, -15, 6, 15); } ctx.restore(); ctx.strokeStyle = 'rgba(232,240,255,0.45)'; ctx.lineWidth = 2; for (let k = 0; k < 5; k++) { const a = ((gt * 3 + k / 5) % 1) * 6 * TS, sx = x + ux * a + uy * ((k % 3) - 1) * 12, sy = y + uy * a + ux * ((k % 3) - 1) * 12; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + ux * 16, sy + uy * 16); ctx.stroke(); } }
+    else if (o.k === 'cannon') { const [ux, uy] = UG_DIRS[o.rot || 0]; ctx.fillStyle = '#3a3550'; ctx.beginPath(); ctx.arc(x, y, 16, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#3a3550'; ctx.lineWidth = 14; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + ux * 28, y + uy * 28); ctx.stroke(); ctx.lineCap = 'round'; ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.283); ctx.fill(); }
     else if (o.k === 'bumper') { ctx.fillStyle = '#ff2846'; ctx.beginPath(); ctx.arc(x, y, 20 + Math.sin(gt * 6) * 2, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
     else if (o.k === 'portal') for (const [px, py] of [[x, y], [o.tx2 * TS + 20, o.ty2 * TS + 20]]) { ctx.save(); ctx.translate(px, py); ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 5; ctx.shadowBlur = 14; ctx.shadowColor = '#c79bff'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 22, 0, 0, 6.283); ctx.stroke(); ctx.restore(); }
   }
+  for (const q of U.balls || []) { ctx.fillStyle = '#2a2640'; ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, 6.283); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(q.x - 3, q.y - 3, 3, 0, 6.283); ctx.fill(); }
   // the bots (yours if you run them, the host's otherwise)
   if (U.ph === 'race') {
     if (!U.online || ugHost) { for (const b of U.bots) if (!b.st) { if (b.rope) drawRopeW(b.x, b.y, { x: b.rope.x, y: b.rope.y }, b.rope.w, 0, b.eq.rope, 0.85); drawClimber({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, base: b.base, eq: b.eq, label: b.name, face: b.face, hist: b.hist }); } }
@@ -13000,7 +13033,8 @@ function ugRender() {
     if (t && !U.placed[ugMe()] && !U.my.place) {
       const [x, y] = ugMouseCell(), D = UG_PIECES[t], bad = ugProtected(x, y);
       ctx.globalAlpha = 0.6;
-      if (D.cells) for (const [dx, dy] of D.cells) { ctx.fillStyle = bad ? '#ff2846' : '#5ee6c1'; ctx.fillRect((x + dx) * TS + 2, (y + dy) * TS + 2, TS - 4, TS - 4); }
+      if (D.cells) for (const [dx, dy] of ugRotCells(D.cells, U.my.rot || 0)) { ctx.fillStyle = bad ? '#ff2846' : '#5ee6c1'; ctx.fillRect((x + dx) * TS + 2, (y + dy) * TS + 2, TS - 4, TS - 4); }
+      else if (D.obj === 'fan' || D.obj === 'cannon') { ctx.fillStyle = bad ? '#ff2846' : '#5ee6c1'; ctx.fillRect(x * TS + 4, y * TS + 4, TS - 8, TS - 8); const [ux, uy] = UG_DIRS[U.my.rot || 0]; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x * TS + 20, y * TS + 20); ctx.lineTo(x * TS + 20 + ux * 60, y * TS + 20 + uy * 60); ctx.stroke(); }
       else if (D.bomb) { ctx.strokeStyle = bad ? '#ff2846' : '#ff8a3d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x * TS + 20, y * TS + 20, (D.bomb + 0.5) * TS, 0, 6.283); ctx.stroke(); }
       else { ctx.fillStyle = bad ? '#ff2846' : '#c79bff'; ctx.beginPath(); ctx.arc(x * TS + 20, y * TS + 20, 20, 0, 6.283); ctx.fill(); }
       if (U.my.portalA) { ctx.fillStyle = '#c79bff'; ctx.beginPath(); ctx.arc(U.my.portalA[0] * TS + 20, U.my.portalA[1] * TS + 20, 20, 0, 6.283); ctx.fill(); }
