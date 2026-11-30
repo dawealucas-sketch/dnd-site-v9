@@ -2466,7 +2466,14 @@ let roomApi; // undefined while loading, null when this view can't connect
 let team = null, teamCode = '', teamKind = '';
 const peerState = new Map();
 (async () => {
-  try { roomApi = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('room') : window.HSNet ? p2pRooms(window.HSNet) : null; }
+  try {
+    if (window.claude && typeof window.claude.use === 'function') roomApi = await window.claude.use('room');
+    else {
+      // outside Claude: load the peer-to-peer helper next to this page if the page didn't already
+      if (!window.HSNet) await new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'net.js'; sc.onload = ok; sc.onerror = ok; setTimeout(ok, 8000); document.head.append(sc); });
+      roomApi = window.HSNet ? p2pRooms(window.HSNet) : null;
+    }
+  }
   catch (e) { roomApi = null; }
   refreshCoopScreen(); refreshRaceScreen();
 })();
