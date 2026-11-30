@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}body{margin:0}</style>
-<script src="net.js"></script>
+<script>window.addEventListener("error",function(e){if(e.filename&&/net\.js/.test(e.filename))window.HSNetError="net.js failed to start: "+e.message;});</script>
+<script src="net.js?v=2026-11-30c"></script>
 </head>
 <body>
 <title>Hookspire</title>
@@ -411,7 +412,7 @@ body.touch #ed-tip { display: none; }
       <button class="mm-item" id="b-settings">Settings</button>
       <button class="mm-item" id="b-help">How to Play</button>
     </nav>
-    <p class="mm-foot"><span class="tok"><span class="coin"></span><span id="m-tokens">0</span> tokens</span> <span id="mm-who"></span></p>
+    <p class="mm-foot"><span class="tok"><span class="coin"></span><span id="m-tokens">0</span> tokens</span> <span id="mm-who"></span> <span id="mm-net" style="opacity:.7"></span></p>
   </section>
 
   <section class="panel wide" id="scr-play" hidden>
@@ -2463,6 +2464,7 @@ function botAnchorPoint(b) {
 
 // ---------- rooms (co-op and online race) ----------
 let roomApi; // undefined while loading, null when this view can't connect
+const HS_VER = '2026-11-30c';
 let team = null, teamCode = '', teamKind = '';
 const peerState = new Map();
 (async () => {
@@ -2470,12 +2472,13 @@ const peerState = new Map();
     if (window.claude && typeof window.claude.use === 'function') roomApi = await window.claude.use('room');
     else {
       // outside Claude: load the peer-to-peer helper next to this page if the page didn't already
-      if (!window.HSNet) await new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'net.js'; sc.onload = ok; sc.onerror = ok; setTimeout(ok, 8000); document.head.append(sc); });
+      if (!window.HSNet) await new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'net.js?v=' + HS_VER; sc.onload = ok; sc.onerror = () => { window.HSNetError = window.HSNetError || 'could not download net.js'; ok(); }; setTimeout(() => { window.HSNetError = window.HSNetError || 'net.js took too long to load'; ok(); }, 10000); document.head.append(sc); });
+      if (!window.HSNet && !window.HSNetError) window.HSNetError = 'net.js loaded but did not start (this browser may be too old)';
       roomApi = window.HSNet ? p2pRooms(window.HSNet) : null;
     }
   }
-  catch (e) { roomApi = null; }
-  refreshCoopScreen(); refreshRaceScreen();
+  catch (e) { roomApi = null; window.HSNetError = window.HSNetError || String(e && e.message || e); }
+  refreshCoopScreen(); refreshRaceScreen(); netStatus();
 })();
 // Outside Claude (the GitHub page), rooms are peer-to-peer: net.js (Trystero) finds the other players
 // through public relays, then presence goes straight between browsers. Same shape as Claude's room API.
@@ -2500,6 +2503,9 @@ function p2pRooms(lib) {
     };
   } };
 }
+// shown in the main menu so you can tell which version a page is running and whether online play is ready
+function netStatus() { const el = $('mm-net'); if (!el) return; el.textContent = 'v' + HS_VER + ' · ' + (roomApi === undefined ? 'connecting…' : roomApi ? 'online ready' : 'offline' + (window.HSNetError ? ': ' + window.HSNetError : '')); }
+function offlineWhy(t) { return t + (window.claude ? '' : ' Online helper: ' + (roomApi === undefined ? 'still loading, try again in a moment.' : window.HSNetError || 'not loaded.')); }
 const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
 function newCode() { let s = ''; for (let i = 0; i < 5; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return s; }
 async function joinRoom(kind, code) {
@@ -2770,7 +2776,7 @@ function refreshMenu() {
 function refreshCoopScreen() {
   const msg = $('coop-msg'), ui = $('coop-ui');
   if (roomApi === undefined) { msg.textContent = 'Connecting to co-op…'; ui.hidden = true; }
-  else if (roomApi === null) { msg.textContent = 'Online co-op works when this game is opened on claude.ai by people it has been shared with. Climb and Race against bots work anywhere.'; ui.hidden = true; }
+  else if (roomApi === null) { msg.textContent = window.claude ? 'Online co-op works when this game is opened on claude.ai by people it has been shared with. Climb and Race against bots work anywhere.' : offlineWhy('Online co-op is not available right now.'); ui.hidden = true; }
   else { msg.textContent = 'Start a team and share its code, or type a friend\'s code to join them.'; ui.hidden = false; }
 }
 function refreshRaceScreen() {
@@ -11420,7 +11426,7 @@ function renderBldMenu() {
   if ([...pick.options].some(o => o.value === keep)) pick.value = keep;
   const inRoom = teamKind === 'build';
   $('b-bl-host').hidden = inRoom || !roomApi; $('bl-join').hidden = inRoom || !roomApi; $('bl-host-pick').hidden = inRoom || !roomApi;
-  $('bl-coop-msg').textContent = !roomApi ? 'Building together needs an online connection.' : inRoom ? 'In a build room (code ' + teamCode + '). Waiting for the host\'s level…' : 'One of you hosts with a level, the others join with the code and edit the same level live.';
+  $('bl-coop-msg').textContent = !roomApi ? offlineWhy('Building together needs an online connection.') : inRoom ? 'In a build room (code ' + teamCode + '). Waiting for the host\'s level…' : 'One of you hosts with a level, the others join with the code and edit the same level live.';
 }
 $('m-bld').addEventListener('click', openBldMenu);
 $('b-bl-back').addEventListener('click', () => { if (teamKind === 'build') leaveTeam(); show('scr-menu'); });
@@ -11940,7 +11946,7 @@ function renderSurvMenu() {
   $('sv-coop-box').hidden = !inRoom; $('sv-code').textContent = teamCode;
   $('b-sv-host').hidden = inRoom || !roomApi; $('sv-join').hidden = inRoom || !roomApi;
   $('b-sv-start').hidden = inRoom && !survHost;
-  $('sv-coop-msg').textContent = !roomApi ? 'Co-op needs an online connection.' : inRoom ? (survHost ? 'You\'re the host. Start the run when everyone has joined.' : 'Waiting for the host to start the run.') : 'Survive together. Monsters get tougher with more players. Downed players come back next wave.';
+  $('sv-coop-msg').textContent = !roomApi ? offlineWhy('Co-op needs an online connection.') : inRoom ? (survHost ? 'You\'re the host. Start the run when everyone has joined.' : 'Waiting for the host to start the run.') : 'Survive together. Monsters get tougher with more players. Downed players come back next wave.';
   if (inRoom) renderWorldTeam($('sv-team'));
 }
 $('m-surv').addEventListener('click', () => { renderSurvMenu(); $('sv-err').hidden = true; show('scr-surv'); });
@@ -12229,7 +12235,7 @@ function renderHeistMenu() {
   $('hx-gadgets').textContent = 'Gadgets (2 uses each per vault, keys 1–4): ' + HX_GADGETS.map((q, i) => q.ic + ' ' + q.n + (i < hxGadgetsOpen() ? '' : ' 🔒 after vault ' + (i + 1))).join(' · ');
   $('hx-coop-box').hidden = !inRoom; $('hx-code').textContent = teamCode;
   $('b-hx-host').hidden = inRoom || !roomApi; $('hx-join').hidden = inRoom || !roomApi;
-  $('hx-coop-msg').textContent = !roomApi ? 'Co-op needs an online connection.' : inRoom ? (heistHost ? 'You\'re the host: pick a vault and your crew joins you.' : 'The host picks the vault. You\'ll join it automatically.') : 'Pull a heist with friends. Loot, the keycard and the prize are shared, and so is the alarm.';
+  $('hx-coop-msg').textContent = !roomApi ? offlineWhy('Co-op needs an online connection.') : inRoom ? (heistHost ? 'You\'re the host: pick a vault and your crew joins you.' : 'The host picks the vault. You\'ll join it automatically.') : 'Pull a heist with friends. Loot, the keycard and the prize are shared, and so is the alarm.';
   if (inRoom) renderWorldTeam($('hx-team'));
 }
 $('m-heist').addEventListener('click', () => { renderHeistMenu(); $('hx-err').hidden = true; show('scr-heist'); });
@@ -12495,7 +12501,7 @@ function renderPuzzleMenu() {
   $('pz-rec').textContent = solved + ' / ' + PZ_MAIN.length + ' chambers · co-op ' + PZ_COOP.filter(C => d.done[C.id]).length + ' / ' + PZ_COOP.length;
   $('pz-coop-box').hidden = !inRoom; $('pz-code').textContent = teamCode;
   $('b-pz-host').hidden = inRoom || !roomApi; $('pz-join').hidden = inRoom || !roomApi;
-  $('pz-coop-msg').textContent = !roomApi ? 'Co-op needs an online connection.' : inRoom ? (puzHost ? 'You\'re the host: pick a co-op chamber when your partner has joined.' : 'The host picks the chamber. You\'ll join it automatically.') : 'Three chambers that need two players: one holds a switch while the other goes through.';
+  $('pz-coop-msg').textContent = !roomApi ? offlineWhy('Co-op needs an online connection.') : inRoom ? (puzHost ? 'You\'re the host: pick a co-op chamber when your partner has joined.' : 'The host picks the chamber. You\'ll join it automatically.') : 'Three chambers that need two players: one holds a switch while the other goes through.';
   if (inRoom) renderWorldTeam($('pz-team'));
 }
 $('m-puz').addEventListener('click', () => { renderPuzzleMenu(); $('pz-err').hidden = true; show('scr-puz'); });
@@ -13586,7 +13592,7 @@ function mnPartner() { for (const p of peerState.values()) if (p.raw && p.raw.mo
 function mnRenderOnline(body) {
   const inRoom = teamKind === 'mon', d = mnSave();
   if (!inRoom) {
-    const p = document.createElement('p'); p.textContent = !roomApi ? 'Trading and battling need an online connection.' : 'Open a room and share the code, or join a friend\'s room.'; body.append(p);
+    const p = document.createElement('p'); p.textContent = !roomApi ? offlineWhy('Trading and battling need an online connection.') : 'Open a room and share the code, or join a friend\'s room.'; body.append(p);
     if (!roomApi) return;
     const r = document.createElement('div'); r.className = 'row';
     const host = document.createElement('button'); host.className = 'btn primary'; host.type = 'button'; host.textContent = 'Open a room'; host.addEventListener('click', async () => { try { await joinRoom('mon', newCode()); renderMon(); } catch (e) { team = null; notice('Could not open a room.'); } });
