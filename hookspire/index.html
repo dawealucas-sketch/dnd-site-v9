@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}body{margin:0}</style>
 <script>window.addEventListener("error",function(e){if(e.filename&&/net\.js/.test(e.filename))window.HSNetError="net.js failed to start: "+e.message;});</script>
-<script src="net.js?v=2026-11-30c"></script>
+<script src="net.js?v=2026-11-30d"></script>
 </head>
 <body>
 <title>Hookspire</title>
@@ -2464,7 +2464,7 @@ function botAnchorPoint(b) {
 
 // ---------- rooms (co-op and online race) ----------
 let roomApi; // undefined while loading, null when this view can't connect
-const HS_VER = '2026-11-30c';
+const HS_VER = '2026-11-30d';
 let team = null, teamCode = '', teamKind = '';
 const peerState = new Map();
 (async () => {
@@ -9913,7 +9913,7 @@ const GSTATS = [
   ['rng', 'Hook range', 'Your hook reaches 5% farther per level.'],
   ['hp', 'Max hearts', '+1 heart per level. In PvP they are bonus hearts that take hits first.'],
 ];
-const GRIT_CODE = 'NEVERLETGO';
+const GRIT_CODE = 'NOTTHEPASSWORD';
 const SECRET_Y = -10 * CHUNK;                       // the 120 m checkpoint floor: its left wall is fake
 // the relic hangs just past the highest ring under the summit, toward the nearer wall: swing out to it on your way up
 let relicAt = null;
@@ -10188,8 +10188,8 @@ function trainRender() {
   }
   if (train.id === 'shaft') {
     // an old climber's motto, scratched into the stone above the secret room
-    ctx.save(); ctx.font = '700 26px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,154,61,' + (0.3 + 0.08 * Math.sin(gt * 1.5)) + ')'; ctx.fillText('N E V E R L E T G O', 16.5 * TS, 28.6 * TS);
+    ctx.save(); ctx.font = '700 22px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,154,61,' + (0.3 + 0.08 * Math.sin(gt * 1.5)) + ')'; ctx.fillText('N O T T H E P A S S W O R D', 16.5 * TS, 28.6 * TS);
     ctx.font = '500 13px "Chakra Petch", sans-serif'; ctx.fillStyle = 'rgba(243,236,223,0.3)'; ctx.fillText('carved by someone who climbed here long ago', 16.5 * TS, 29.4 * TS);
     ctx.restore();
   }

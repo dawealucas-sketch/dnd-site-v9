@@ -2454,7 +2454,7 @@ function botAnchorPoint(b) {
 
 // ---------- rooms (co-op and online race) ----------
 let roomApi; // undefined while loading, null when this view can't connect
-const HS_VER = '2026-11-30c';
+const HS_VER = '2026-11-30d';
 let team = null, teamCode = '', teamKind = '';
 const peerState = new Map();
 (async () => {
@@ -10178,8 +10178,8 @@ function trainRender() {
   }
   if (train.id === 'shaft') {
     // an old climber's motto, scratched into the stone above the secret room
-    ctx.save(); ctx.font = '700 26px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,154,61,' + (0.3 + 0.08 * Math.sin(gt * 1.5)) + ')'; ctx.fillText('N E V E R L E T G O', 16.5 * TS, 28.6 * TS);
+    ctx.save(); ctx.font = '700 22px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,154,61,' + (0.3 + 0.08 * Math.sin(gt * 1.5)) + ')'; ctx.fillText('N O T T H E P A S S W O R D', 16.5 * TS, 28.6 * TS);
     ctx.font = '500 13px "Chakra Petch", sans-serif'; ctx.fillStyle = 'rgba(243,236,223,0.3)'; ctx.fillText('carved by someone who climbed here long ago', 16.5 * TS, 29.4 * TS);
     ctx.restore();
   }
