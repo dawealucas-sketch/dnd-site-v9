@@ -54,6 +54,13 @@ body { background: var(--night); color: var(--ink); font-family: var(--ui); font
 #banner.show, #wbanner.show { opacity: 1; }
 
 /* Overlay */
+.mncard { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.mncard canvas { width: 64px; height: 64px; border-radius: 10px; background: radial-gradient(ellipse at 50% 40%, #3a3366, #17132c); }
+.mncard b { font-size: 15px; } .mncard small { color: var(--dim); display: block; }
+.mngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.mngrid .cell { display: grid; justify-items: center; gap: 2px; padding: 6px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 12px; text-align: center; }
+.mngrid .cell canvas { width: 72px; height: 72px; }
+.rar-common { color: #c0c8d8; } .rar-uncommon { color: #9be15d; } .rar-rare { color: #7fb2ff; } .rar-epic { color: #c79bff; } .rar-legendary { color: #ffd34d; } .rar-mythic { color: #ff7ad9; text-shadow: 0 0 8px #ff7ad9; }
 .svcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
 .svcard { display: grid; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; font: inherit; }
 .svcard:hover:not(:disabled) { border-color: var(--mint); }
@@ -373,7 +380,7 @@ body.touch #ed-tip { display: none; }
   <div class="hud-tr"><canvas class="minimap" id="w-mini" width="440" height="220" hidden aria-label="Arena minimap"></canvas><div class="team" id="w-team"></div></div>
   <div id="wbanner"></div>
   <div class="race-top" id="t-timer" hidden></div>
-  <div class="hint" id="t-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W / S</b> reel · <b>A / D</b> swing · <b>R</b> restart · <b>Esc</b> pause</div>
+  <div class="hint" id="t-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W / S</b> reel · <b>A / D</b> swing · <b>R</b> restart<span id="t-pw" hidden> · <b>1–5</b> powers · <b>Tab</b> switch powers</span> · <b>Esc</b> pause</div>
   <div class="ult" id="w-ult" hidden><span class="k">Q</span><span id="w-ult-name"></span><span class="bar"><i id="w-ult-bar"></i></span></div>
   <div class="slots" id="w-slots"></div>
   <div class="hint" id="g-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / jump · <b>E</b> tag shot when you're IT · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
@@ -382,6 +389,7 @@ body.touch #ed-tip { display: none; }
   <div class="hint" id="k-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> attack · <b>Q</b> piece move · <b>1–8 / Tab</b> switch · <b>O</b> order all · <b>M</b> map</div>
   <div class="hint" id="pz-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> hold to pull a hooked crate or weight, tap to turn a mirror · <b>T</b> hint · <b>R</b> restart · <b>Esc</b> pause</div>
   <div class="hint" id="hs-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>1</b> smoke · <b>2</b> decoy · <b>3</b> EMP · <b>4</b> zip hook · <b>R</b> restart · <b>Esc</b> pause</div>
+  <div class="hint" id="mn-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook (hold on a knocked-out creature to catch it) · <b>Q</b> / <b>1–6</b> specials · <b>E</b> heal at camp / challenge the trainer · <b>Tab</b> team · <b>Esc</b> pause</div>
   <div class="hint" id="sv-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel · <b>E</b> yank a hooked monster · <b>Hold X, C×3</b> Grit Blast · weapons fire on their own · <b>Esc</b> pause</div>
   <div class="hint" id="mg-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>W</b> reel / yank · <b>E</b> fire your loadout weapon (hold) · <b>Q</b> call your vehicle · <b>1–5</b> abilities · <b>M</b> map · <b>Esc</b> pause</div>
   <div class="hint" id="d-hint" hidden><b>H</b> help · <b>Mouse</b> aim · <b>Space</b> hook · <b>E</b> or <b>Click</b> slash · <b>Q</b> sword power · <b>W</b> reel / yank · <b>Esc</b> pause</div>
@@ -418,6 +426,7 @@ body.touch #ed-tip { display: none; }
       </div>
       <div class="msec"><span class="label">Explore</span>
         <div class="modes">
+          <button class="mode" id="m-mon"><i class="mi" aria-hidden="true">🐾</i><b>Hookemon</b><small>Catch 30 creatures across 6 areas: knock them out, then hook and hold on. Your team fights beside you, levels up and evolves. Beat 6 trainers and the Champion. Trade and battle friends. Can you find the mythic Fin?</small></button>
           <button class="mode" id="m-world"><i class="mi" aria-hidden="true">🌍</i><b>Hookworld</b><small>An open world to swing around. Find hidden abilities.</small></button>
           <button class="mode" id="m-story"><i class="mi" aria-hidden="true">📖</i><b>Story Mode</b><small>The Fallen Spire. The whole story, in five chapters. Play solo or with a friend.</small></button>
           <button class="mode" id="m-dive"><i class="mi" aria-hidden="true">🤿</i><b>Treasure Dive</b><small>10 underwater caves. Grab treasure and get back up before your air runs out. Solo or co-op.</small></button>
@@ -1066,6 +1075,13 @@ body.touch #ed-tip { display: none; }
     <button class="link" id="b-ug-back">Back to menu</button>
   </section>
 
+  <section class="panel wide" id="scr-mon" hidden>
+    <div class="head-row"><h2>Hookemon</h2><span class="note" id="mn-rec"></span></div>
+    <div class="seg" id="mn-tabs"></div>
+    <div id="mn-body" style="display:grid;gap:12px"></div>
+    <button class="link" id="b-mn-back">Back to menu</button>
+  </section>
+
   <section class="panel wide" id="scr-hr" hidden>
     <h2>Hook Racing</h2>
     <p>Race 3 laps around a looping track. Pass every gate in order: the next one glows green, and a checkered line marks the finish. Fly through orange boost rings, find the narrow shortcuts in the middle wall, and grab <b>?</b> boxes for items (press <kbd>E</kbd> to use one).</p>
@@ -1221,7 +1237,11 @@ body.touch #ed-tip { display: none; }
         </div>
         <div class="row">
           <input class="adm-in" type="number" id="adm-ultra" min="0" max="999999" value="10" aria-label="Ultra Tokens">
-          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button><button class="btn" id="b-adm-ugmaps">Unlock all party maps</button>
+          <button class="btn" id="b-adm-uadd">Add Ultra Tokens</button><button class="btn" id="b-adm-ugmaps">Unlock all party maps</button><button class="btn" id="b-adm-fin">Give the mythic Fin (level 1)</button>
+        </div>
+        <div class="row">
+          <select class="adm-in" id="adm-mon" aria-label="Hookemon creature"></select>
+          <button class="btn" id="b-adm-mon">Give Hookemon (level 1)</button>
         </div>
         <div class="seg small">
           <button type="button" id="b-adm-items">All items and skins</button>
@@ -1282,6 +1302,7 @@ body.touch #ed-tip { display: none; }
   <div class="ed-row" id="ed-tiles"></div>
   <div class="ed-row">
     <button type="button" class="ed-b" id="ed-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button type="button" class="ed-b" id="ed-pw" title="Let players use their powers (abilities) in this level">⚡ Powers: off</button>
     <button type="button" class="ed-b" id="ed-test">▶ Test</button>
     <button type="button" class="ed-b" id="ed-save">💾 Save</button>
     <button type="button" class="ed-b" id="ed-share">🔗 Share</button>
@@ -1459,6 +1480,7 @@ const PALETTES = [
   { id: 'r_sand', n: 'Sand Racer', cols: ['#fff1c9', '#f0d58a', '#c49a5a', '#8a6a3a'], hat: 'racehelm', hc: '#f0d58a', rope: 'plain', rc: '#c49a5a', trail: 'dot', aura: 'glow', ac: '#f0d58a', glow: 8, race: 'hr_dunes' },
   { id: 'r_jungle', n: 'Jungle Racer', cols: ['#c8ff9e', '#5fd36b', '#2f8a3a', '#2f4a26'], hat: 'racehelm', hc: '#5fd36b', rope: 'plain', rc: '#8a6d52', trail: 'leaf', aura: 'orbit', ac: '#5fd36b', glow: 8, race: 'hr_jungle' },
   { id: 'r_crystal', n: 'Crystal Racer', cols: ['#ffffff', '#c7a8ff', '#7fd8ff', '#4a4068'], hat: 'racehelm', hc: '#c7a8ff', rope: 'glow', rc: '#c7a8ff', trail: 'star', aura: 'rainbowring', ac: '#c7a8ff', glow: 14, race: 'hr_crystal' },
+  { id: 'tamer', n: 'Hookemon Champion', cols: ['#ff5a6e', '#ffffff', '#2a2f3d', '#ffd34d'], hat: 'cap', hc: '#ff5a6e', rope: 'chain', rc: '#ffd34d', trail: 'star', aura: 'gring', ac: '#ffd34d', glow: 10, mon: true },
   { id: 'megachamp', n: 'Mega Champion', cols: ['#ffd34d', '#ff9a3d', '#c2402a', '#2a1e18'], hat: 'crown', hc: '#ffd34d', rope: 'chain', rc: '#ffd34d', trail: 'star', aura: 'gring', ac: '#ffd34d', glow: 14, mega: 6 },
   { id: 'neonraider', n: 'Neon Raider', cols: ['#ff4fa3', '#7f5bff', '#00e5ff', '#12101f'], hat: 'antenna', hc: '#00e5ff', rope: 'glow', rc: '#ff4fa3', trail: 'spark', aura: 'pulse', ac: '#00e5ff', glow: 14, mega: 4 },
   { id: 'phantom', n: 'Phantom Thief', cols: ['#2a2f3d', '#1b1631', '#ffd34d', '#12101f'], hat: 'top', hc: '#1b1631', rope: 'chain', rc: '#ffd34d', trail: 'dot', aura: 'pulse', ac: '#ffd34d', glow: 6, heist: true },
@@ -1480,7 +1502,7 @@ for (const s of PALETTES) PAL_BY[s.id] = s;
 const SKINS = SKIN_ORDER.map(id => PAL_BY[id]);
 const HAT_NAMES = { cap: 'Cap', beanie: 'Beanie', band: 'Headband', top: 'Top Hat', bucket: 'Hat', crown: 'Crown', prop: 'Propeller', halo: 'Halo', comet: 'Crown', flame: 'Flame', antenna: 'Antenna', tricorn: 'Tricorn', flower: 'Blossom', horns: 'Horns', bubble: 'Helmet', shards: 'Shards', moon: 'Moon', boltcrown: 'Bolt Crown', icecrown: 'Ice Crown', coralcrown: 'Coral Crown', glacier: 'Glacier Crown', forgehelm: 'Forge Helm', spirecrown: 'Spire Crown', racehelm: 'Racing Helmet' };
 const SKIN_BY = Object.create(null);
-for (const s of [...SKINS, PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, PAL_BY.megachamp, PAL_BY.neonraider, ...PALETTES.filter(p => p.race)]) {
+for (const s of [...SKINS, PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, PAL_BY.megachamp, PAL_BY.neonraider, PAL_BY.tamer, ...PALETTES.filter(p => p.race)]) {
   SKIN_BY[s.id] = s;
   const base = { r: 5, ex: true, sk: s.id };
   ITEMS.push(Object.assign({ cat: 'hat', id: 'k_' + s.id + '_h', n: s.n + ' ' + HAT_NAMES[s.hat], k: s.hat, c: s.hc || s.cols[1], c2: s.cols[0] }, base));
@@ -1546,7 +1568,7 @@ const fmtClock = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 6
 
 // ---------- save (this device only) ----------
 const SAVE_KEY = 'hookspire.save.v1';
-const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null, mega: null, ug: null };
+const save = { name: '', color: 0, best: 0, cp: 0, runs: 0, tokens: 0, hTok: 0, got: [], owned: {}, eq: Object.assign({}, NOEQ), summits: 0, fastest: 0, raceWins: 0, raceCfg: null, hw: null, pvpCfg: null, ach: null, trials: null, skinV: 2, adm: false, tagCfg: null, ctfCfg: null, kfDiff: 'medium', set: null, seen: null, last: null, kfSide: 0, story: null, grit: null, hrCfg: null, hrBest: null, hrWins: null, dive: null, pet: null, duel: null, blds: null, bldBest: null, bldDone: null, look: null, surv: null, heist: null, puz: null, mega: null, ug: null, mon: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
   if (s && typeof s === 'object') {
@@ -1593,6 +1615,7 @@ try {
     if (s.puz && typeof s.puz === 'object') save.puz = s.puz;
     if (s.mega && typeof s.mega === 'object') save.mega = s.mega;
     if (s.ug && typeof s.ug === 'object') save.ug = s.ug;
+    if (s.mon && typeof s.mon === 'object') save.mon = s.mon;
     if (s.bldBest && typeof s.bldBest === 'object') save.bldBest = s.bldBest;
     if (Array.isArray(s.bldDone)) save.bldDone = s.bldDone.slice(0, 500);
     if (typeof s.last === 'string' && /^m-[a-z]+$/.test(s.last)) save.last = s.last;
@@ -1756,7 +1779,7 @@ function musicWant() {
   if (state === 'menu') return 'menu';
   if (mode === 'story') return story && story.L && story.L.goal === 'boss' ? 'boss' : 'story';
   if (mode === 'pvp') return 'pvp';
-  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') return 'world';
+  if (mode === 'world' || mode === 'trial' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon') return 'world';
   return 'climb';
 }
 function musicTick() {
@@ -1956,14 +1979,15 @@ addEventListener('keydown', (e0) => {
     if (save.adm && !e.repeat && (e.code === 'KeyG' || e.code === 'KeyF')) admToggle(e.code === 'KeyG' ? 'god' : 'fly');
     if (e.code === 'Escape' && (kfMenuOpen() || (pvp && pvp.chess && pvp.chess.picking))) { kfCloseMenu(); pvp.chess.picking = null; }
     else if (e.code === 'Escape' || e.code === 'KeyP') pause();
-    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') {
+    else if (mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon') {
       if (mode === 'pvp' && pvp && pvp.chess) chessKey(e);
       else if (mode === 'story') { if (e.code === 'KeyR' && !e.repeat && story && !story.done) storyRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'trial') { if (e.code === 'KeyR' && !e.repeat && trial) startTrial(trial.n); }
+      else if (mode === 'mon') mnKey(e);
       else if (mode === 'surv') { if (e.code === 'KeyE' && !e.repeat) svYank(); }
       else if (mode === 'puzzle') { if (e.code === 'KeyE' && !e.repeat) pzPress(); else if (e.code === 'KeyT' && !e.repeat && puz) banner('Hint', '', puz.D.hint); else if (e.code === 'KeyR' && !e.repeat && puz && !puz.done) { if (teamKind === 'puzzle' && !puzHost) banner('Restart', '', 'Only the host can restart a co-op chamber.'); else pzPick(puz.id); } }
       else if (mode === 'heist') { if (!e.repeat && /^Digit[1-4]$/.test(e.code)) hxUseGadget(+e.code.slice(5) - 1); else if (e.code === 'KeyR' && !e.repeat && heist && !heist.done) hxPick(heist.n); }
-      else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); }
+      else if (mode === 'build') { if (e.code === 'KeyR' && !e.repeat && bld && !bld.done) { bld.cp = hw.bstart; bld.cps.clear(); bld.got.clear(); bld.time = 0; bld.deaths = 0; bld.count = 0.6; detach(); P.x = hw.bstart.x; P.y = hw.bstart.y; P.vx = 0; P.vy = 0; P.hist.length = 0; banner('Restart', bld.lv.n); } else if (e.code === 'KeyB' && !e.repeat && bld && bld.ed) bldBackToEditor(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab' && bld && bld.lv.pw && !bld.done) { e.preventDefault(); openLoadout(); } }
       else if (mode === 'dive') { if (e.code === 'KeyR' && !e.repeat && dive && !dive.done) { diveSurface(true); banner('Back to the boat', 'You dropped what you were carrying'); } else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (mode === 'train') { if (e.code === 'KeyR' && !e.repeat) trainRespawn(); else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1); else if (e.code === 'Tab') openLoadout(); }
       else if (!e.repeat && /^Digit[1-5]$/.test(e.code)) useAbility(+e.code.slice(5) - 1);
@@ -2029,7 +2053,7 @@ function rayCircle(ox, oy, ux, uy, cx, cy, r) {
 // ---------- rope wrapping: the rope bends around corners it swings into ----------
 function ropeCorners(x0, y0, x1, y1) {
   const out = [];
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') && hw) {
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon') && hw) {
     const vx0 = Math.floor(x0 / TS), vx1 = Math.ceil(x1 / TS), vy0 = Math.floor(y0 / TS), vy1 = Math.ceil(y1 / TS);
     if ((vx1 - vx0 + 1) * (vy1 - vy0 + 1) > 1600) return out;
     for (let vy = vy0; vy <= vy1; vy++) for (let vx = vx0; vx <= vx1; vx++) {
@@ -2050,7 +2074,7 @@ function ropeBlocked(ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);
   if (d < 24) return false;
   const sx = ax + dx / d * 8, sy = ay + dy / d * 8; // skip the bit of rope right at the hook or corner
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') && hw) return !wLos(sx, sy, bx, by);
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon') && hw) return !wLos(sx, sy, bx, by);
   return lineBlocked(sx, sy, bx, by, chunksBetween(Math.min(ay, by) - 60, Math.max(ay, by) + 60));
 }
 const triSide = (p, a, b) => (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
@@ -2334,7 +2358,7 @@ function burst(x, y, color, n, spd) {
 }
 let bannerTimer = 0;
 function banner(small, big, detail) {
-  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
+  const el = $(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon' ? 'wbanner' : 'banner'); // the arena modes use the world HUD
   el.textContent = '';
   const s = document.createElement('small'); s.textContent = small;
   el.append(s, document.createTextNode(big));
@@ -2567,6 +2591,7 @@ function sendPresence(dt) {
   if (teamKind === 'heist') hxPresence(pr);
   if (teamKind === 'puzzle') pzPresence(pr);
   if (teamKind === 'ug') ugPresence(pr);
+  if (teamKind === 'mon') mnPresence(pr);
   if (teamKind === 'world' || teamKind === 'pvp' || teamKind === 'story') pr.fx = (ab.active.invis > 0 ? 1 : 0) | (ab.active.shrink > 0 ? 2 : 0) | (ab.active.fly > 0 ? 4 : 0) | (ab.active.shield > 0 ? 8 : 0);
   if (teamKind === 'pvp') pvpPresence(pr);
   const kk = admKicks();
@@ -2689,7 +2714,7 @@ function followerCheck() {
 }
 
 // ---------- screens ----------
-const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-ug', 'scr-mega', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
+const screens = ['scr-menu', 'scr-coop', 'scr-start', 'scr-race', 'scr-lobby', 'scr-results', 'scr-summit', 'scr-pause', 'scr-help', 'scr-gacha', 'scr-locker', 'scr-world', 'scr-loadout', 'scr-train', 'scr-map', 'scr-pvp', 'scr-pvp-lobby', 'scr-pvp-res', 'scr-ach', 'scr-trials', 'scr-trial-res', 'scr-admin', 'scr-tag', 'scr-ctf', 'scr-hr', 'scr-mon', 'scr-ug', 'scr-mega', 'scr-puz', 'scr-pzres', 'scr-heist', 'scr-hxres', 'scr-surv', 'scr-svshop', 'scr-svres', 'scr-play', 'scr-coll', 'scr-prof', 'scr-bld', 'scr-bres', 'scr-duel', 'scr-dive', 'scr-dshop', 'scr-dive-res', 'scr-chess', 'scr-settings', 'scr-mhelp', 'scr-story', 'scr-story-res'];
 let helpReturn = 'scr-menu', current = 'scr-menu';
 var menuReturn = null;
 function show(id) {
@@ -2781,9 +2806,9 @@ function toMenu() {
   ab.active = {}; ab.cd = {};
   kfCloseMenu();
   if (typeof sDlg !== 'undefined') { sDlg.lines = null; $('dlg').hidden = true; $('radio').hidden = true; }
-  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; ug = null; ugHost = false; $('ug-bar').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
+  story = null; storyHost = false; train = null; dive = null; diveHost = false; surv = null; survHost = false; $('sv-hint').hidden = true; heist = null; heistHost = false; $('hs-hint').hidden = true; puz = null; puzHost = false; $('pz-hint').hidden = true; ug = null; ugHost = false; $('ug-bar').hidden = true; mon = null; $('mn-hint').hidden = true; bld = null; bldHost = false; bldSync = null; $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   pvp = null; pvpHost = false; pvpPm = null; $('w-ult').hidden = true; $('g-hint').hidden = true; $('c-hint').hidden = true; $('r-hint').hidden = true; $('d-hint').hidden = true; $('mg-hint').hidden = true; $('k-hint').hidden = true; $('k-roster').hidden = true;
-  trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
+  trial = null; $('t-timer').hidden = true; $('t-hint').hidden = true; $('t-pw').hidden = true; $('w-hp').hidden = false; $('w-slots').hidden = false;
   toCheckpoint(0);
   runHeight = 0;
   refreshMenu(); show('scr-menu');
@@ -4676,10 +4701,11 @@ function useAbility(i) {
   const h = hs(), id = h.slots[i];
   if (!id || state !== 'play') return;
   if (mode === 'pvp' && pvp && pvp.duel) return; // duels are sword + hook only
-  if (mode === 'build') return; // custom levels: hook only, so best times are fair
+  if (mode === 'build' && !(bld && bld.lv && bld.lv.pw)) return; // custom levels: hook only unless the creator turned powers on
   if (mode === 'heist') return; // Heist: gadgets on 1-4 instead
   if (mode === 'puzzle') return; // Puzzle Chambers: just your hook
   if (mode === 'party') return; // party races: just your hook
+  if (mode === 'mon') return; // Hookemon: 1-6 are your team's specials
   if (mode === 'surv') return; // Survival Waves: your wave weapons, the hook and the Grit Blast
   if (mode === 'pvp' && pvp && (Date.now() < pvp.start || !pvp.me.alive || pvp.over || Date.now() < pvp.me.freezeUntil)) return;
   if (ab.cd[id] > 0 || ab.active[id] > 0) return;
@@ -4984,6 +5010,7 @@ function updateWorldHud(dt) {
   if (mode === 'heist' && heist) heistHud();
   if (mode === 'puzzle' && puz) puzzleHud();
   if (mode === 'party' && ug) ugHud();
+  if (mode === 'mon' && mon) monHud();
   wHudT -= dt;
   if (wHudT > 0) return;
   wHudT = 0.4;
@@ -5071,6 +5098,7 @@ function sceneKey() {
   if (mode === 'surv') return 'dusk';
   if (mode === 'heist') return 'neon';
   if (mode === 'puzzle') return 'cave';
+  if (mode === 'mon' && mon) return mon.A.scene;
   if (mode === 'party' && ug) return (UG_MAPS.find(m => m.id === ug.map) || UG_MAPS[0]).scene;
   return 'day';
 }
@@ -5408,6 +5436,7 @@ function renderWorld(dt) {
   if (mode === 'dive' && dive) diveRender();
   if ((mode === 'edit' || mode === 'build' || mode === 'party') && bld) bldRender();
   if (mode === 'party' && ug) ugRender();
+  if (mode === 'mon' && mon) monRender();
   if (mode === 'surv' && surv) survRender();
   if (mode === 'heist' && heist) heistRender();
   if (mode === 'puzzle' && puz) puzzleRender();
@@ -5446,6 +5475,7 @@ function worldFrame(dt) {
     else if (mode === 'heist' && heist) hxTick(dt);
     else if (mode === 'puzzle' && puz) pzTick(dt);
     else if (mode === 'party' && ug) ugTick(dt);
+    else if (mode === 'mon' && mon) mnTick(dt);
   } else if (state === 'edit' && mode === 'edit' && bld) { edTick(dt); gt += dt;
   } else if (mode === 'party' && ug && (state === 'ugplace' || state === 'over')) { gt += dt; ugTick(dt);
   } else { acc = 0; wAim = null; gt += dt; }
@@ -5611,6 +5641,7 @@ function kosOf(id, views) { let n = 0; for (const v of views || pvpViews()) n +=
 function pvpPeerVisible(s) { if (pvp && pvp.chess) return false; const v = pvp && s.raw && s.raw.pv; return !!(v && typeof v === 'object' && v.id === pvp.id && v.al === 1); }
 function hookTargets() {
   if (mode === 'pvp' && pvp) return pvpViews().filter(v => !v.me && v.alive).map(v => ({ id: v.id, x: v.x, y: v.y }));
+  if (mode === 'mon' && mon) return mon.wild.filter(w => !w.out).map(w => ({ id: 'mw' + w.m.u, x: w.x, y: w.y }));
   if (mode === 'puzzle' && puz) return [...puz.crates.map((k, i) => ({ id: 'pc' + i, x: k.x, y: k.y })), ...puz.weights.map((w, i) => ({ id: 'pw' + i, x: w.bx != null ? w.bx : w.ax, y: w.by != null ? w.by : w.ay + w.L })), ...puz.mirrors.map((m, i) => ({ id: 'pm' + i, x: m.x, y: m.y }))];
   if (mode === 'surv' && surv) return svEnemyViews().filter(e => e.k !== 'boss').map(e => ({ id: 'sv' + e.id, x: e.x, y: e.y }));
   if (teamKind === 'world') return [...peerState.values()].filter(s => s.playing).map(s => ({ id: s.id, x: s.rx, y: s.ry }));
@@ -5625,6 +5656,7 @@ function hookTargets() {
 function targetPos(id) {
   if (mode === 'story' && story && typeof id === 'string' && /^core[0-2]$/.test(id)) { const i = +id[4]; return story.cores[i] && crystalsOpen() ? storyCorePos(i) : null; } // a crystal freezing over drops your hook
   if (mode === 'pvp' && pvp) { const v = pvpViews().find(w => w.id === id); return v && v.alive ? { x: v.x, y: v.y } : null; }
+  if (mode === 'mon' && mon && typeof id === 'string' && id.startsWith('mw')) { const w = mon.wild.find(q => 'mw' + q.m.u === id && !q.out); return w ? { x: w.x, y: w.y } : null; }
   if (mode === 'puzzle' && puz && typeof id === 'string' && /^p[cwm]\d+$/.test(id)) { const i = +id.slice(2), o = id[1] === 'c' ? puz.crates[i] : id[1] === 'm' ? puz.mirrors[i] : puz.weights[i]; if (!o) return null; return id[1] === 'w' ? { x: o.bx != null ? o.bx : o.ax, y: o.by != null ? o.by : o.ay + o.L } : { x: o.x, y: o.y }; }
   if (mode === 'surv' && surv && typeof id === 'string' && id.startsWith('sv')) { const e = svEnemyViews().find(q => 'sv' + q.id === id); return e ? { x: e.x, y: e.y } : null; }
   const s = peerState.get(id);
@@ -8304,7 +8336,7 @@ refreshKeyHints();
 // =================================================================
 function helpKey() {
   if (mode === 'pvp' && pvp) return pvp.mega ? 'mega' : pvp.duel ? 'duel' : pvp.chess ? 'chess' : pvp.hr ? 'hr' : pvp.ctf ? 'ctf' : pvp.tag ? 'tag' : 'pvp';
-  if (mode === 'world' || mode === 'trial' || mode === 'race' || mode === 'coop' || mode === 'story' || mode === 'dive' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'build' || mode === 'train') return mode;
+  if (mode === 'world' || mode === 'trial' || mode === 'race' || mode === 'coop' || mode === 'story' || mode === 'dive' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'build' || mode === 'train' || mode === 'mon') return mode;
   return 'climb';
 }
 function modeHelp(k) {
@@ -8368,6 +8400,9 @@ function modeHelp(k) {
     train: { t: 'Training Arena', g: 'Run drills to earn Grit and spend it on upgrades.',
       k: [...move, ['Hold X, C×3', 'Grit Blast'], ...abil, [K('reset'), 'Restart'], ['Esc', 'Pause']],
       tips: ['Drills: hit the targets, pass the gates, knock out the dummies.'] },
+    mon: { t: 'Hookemon' + (mon ? ' · ' + mon.A.n : ''), g: 'Catch creatures, build a team of 3 and beat the trainers.',
+      k: [...move, [K('hook') + ' on a knocked-out creature', 'Hold on to catch it (knock it out first; it wakes up after 20 seconds)'], ['Q / 1–6', 'Your team\'s special moves'], [K('attack'), 'Heal at the spring · battle the trainer'], [K('equip'), 'Team, box and Hookedex'], ['Esc', 'Pause']],
+      tips: ['Your team attacks wild creatures that fight back, and anything that attacks them.', 'Type matters: Fire beats Plant, Plant beats Water and Rock, Water beats Fire and Rock, Storm beats Water, Rock beats Storm and Fire.', 'Rare creatures are tougher to catch. Legendaries appear in an area after you win its badge. Somewhere out there is the mythic Fin…'] },
     chess: { t: 'Kingfall', g: 'A real-time chess battle. Play any of your 8 pieces while the rest follow your orders. Take the enemy King to win.',
       k: [...move, [K('attack'), 'Attack (each piece has its own)'], [K('special'), 'Piece move · as the King, revive a piece'], ['1–8 / ' + K('equip'), 'Switch piece'], ['Click an order', 'Give one piece a new order'], [K('map'), 'Map'], ['Esc', 'Pause']],
       tips: ['Click a piece\'s order in the list on the left to change just that piece.', 'Every 30 seconds your King can bring back a taken piece. If you aren\'t playing it, it does that on its own.', 'Knights leap, Bishops dash diagonally, Rooks charge, and the Queen dashes any way.'] },
@@ -8405,7 +8440,7 @@ function refreshLast() {
   b.hidden = !src || src.disabled;
   if (src) b.textContent = '▶ Continue: ' + src.querySelector('b').textContent;
 }
-document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz|mega|ug)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
+document.querySelectorAll('#scr-play .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-play'; if (/^m-(solo|coop|race|world|trial|pvp|tag|ctf|chess|story|dive|bld|duel|hr|surv|heist|puz|mega|ug|mon)$/.test(el.id)) { save.last = el.id; saveDirty = true; } }, true));
 document.querySelectorAll('#scr-coll .mode').forEach((el) => el.addEventListener('click', () => { menuReturn = 'scr-coll'; }, true));
 document.querySelectorAll('#scr-menu .mm-item').forEach((el) => el.addEventListener('click', () => { menuReturn = null; }, true));
 for (const [box, out] of [['scr-play', 'pl-desc'], ['scr-coll', 'co-desc']]) document.querySelectorAll('#' + box + ' .mode').forEach((el) => {
@@ -8446,7 +8481,7 @@ function drawLookPreview() {
 for (const id of ['b-pl-back', 'b-co-back', 'b-pf-back']) $(id).addEventListener('click', () => { menuReturn = null; refreshMenu(); show('scr-menu'); });
 $('m-last').addEventListener('click', () => { const src = save.last && document.getElementById(save.last); if (src) { menuReturn = 'scr-play'; src.click(); } });
 refreshLast();
-const BACKS = ['b-ug-back', 'b-mg-back', 'b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
+const BACKS = ['b-mn-back', 'b-ug-back', 'b-mg-back', 'b-pz-back', 'b-pr3-menu', 'b-hx-back', 'b-hr2-menu', 'b-sv-back', 'b-sr2-menu', 'b-pl-back', 'b-co-back', 'b-pf-back', 'b-back-coop', 'b-back-start', 'b-back-race', 'b-lobby-leave', 'b-res-menu', 'b-sum-menu', 'b-set-back', 'g-back', 'l-back', 'b-w-back', 'b-p-back', 'b-g-back', 'b-c-back', 'b-h-back', 'b-bl-back', 'b-du-back', 'b-dv-back', 'b-k-back', 'b-p-leave', 'b-pr-menu', 'b-tr-back', 'b-ach-back', 'b-help-back', 'b-adm-back', 'b-trr-list'];
 function menuBack() {
   const sec = document.getElementById(current);
   const b = sec && BACKS.map(id => sec.querySelector('#' + id)).find(Boolean);
@@ -8498,7 +8533,7 @@ function touchSeen() { if (!touchUsed) { touchUsed = true; touchRefresh(); } }
 addEventListener('touchstart', touchSeen, { passive: true, capture: true });
 function snapAim() {
   // touch aim assist: snap to the nearest ring within a thumb's width of your finger
-  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') || !hw;
+  const R2 = 70, tower = !(mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon') || !hw;
   let best = null, bd = R2;
   const consider = (x, y, toScreen) => {
     if (Math.hypot(x - P.x, y - P.y) > (tower ? RANGE * gRng() : curRange()) * 0.97) return;
@@ -8586,6 +8621,7 @@ function touchLayout() {
     tbtn(pad, 'big', tag ? 'Tag<br>shot' : pvp.hr ? 'Use<br>item' : 'Shoot', keyOf('attack'), pvp.hr ? { tap: true } : undefined);
   }
   if (mode === 'surv') tbtn(pad, 'big', 'Yank', 'KeyE', { tap: true });
+  if (mode === 'mon') { tbtn(pad, 'big', 'Heal /<br>Battle', 'KeyE', { tap: true }); for (let i = 0; i < 3; i++) tbtn(abl, 'ab', '<b>' + (i + 1) + '</b>Special', 'Digit' + (i + 1), { tap: true }); tbtn(side, 'sm', '📖', 'Tab', { tap: true }).title = 'Team'; }
   if (mode === 'puzzle') { tbtn(pad, 'big', 'Pull /<br>Turn', 'KeyE'); tbtn(side, 'sm', '💡', 'KeyT', { tap: true }).title = 'Hint'; }
   if (mode === 'heist') for (let i = 0; i < 4; i++) { const b = tbtn(abl, 'ab', '<b>' + (i + 1) + '</b>' + HX_GADGETS[i].ic, 'Digit' + (i + 1), { tap: true }); if (i >= hxGadgetsOpen()) b.style.opacity = '.4'; }
   if (mode === 'world' || mode === 'story' || mode === 'train' || mode === 'dive' || (pv && !kf)) {
@@ -10980,7 +11016,7 @@ const BT = [
 ];
 const BSIZES = [{ id: 's', n: 'Small', w: 40, h: 30 }, { id: 'm', n: 'Medium', w: 80, h: 60 }, { id: 'l', n: 'Large', w: 160, h: 100 }];
 const BLD_SLOTS = 10, BLD_SKIN_NEED = 5, BLD_AIR = 12;
-let bld = null, bldHost = false, bldSize = 'm', edTool = 1, bldSync = null, bldSyncT = 0;
+let bldDelArm = null, bld = null, bldHost = false, bldSize = 'm', edTool = 1, bldSync = null, bldSyncT = 0;
 const bldCell = (lv, x, y) => (x >= 0 && y >= 0 && x < lv.w && y < lv.h) ? lv.c[y * lv.w + x] : 2;
 function newLevel(n, sz) {
   const S = BSIZES.find(q => q.id === sz) || BSIZES[1], w = S.w, h = S.h, c = new Uint8Array(w * h);
@@ -10991,24 +11027,27 @@ function newLevel(n, sz) {
 }
 // ----- share codes: name, size and run-length cells, packed into base64 -----
 function lvCode(lv) {
+  // HS1 = plain level; HS2 adds a settings byte after the name (bit 0: powers allowed)
   const name = new TextEncoder().encode(lv.n.slice(0, 24)), out = [lv.w >> 8, lv.w & 255, lv.h >> 8, lv.h & 255, name.length, ...name];
+  if (lv.pw) out.push(1);
   for (let i = 0; i < lv.c.length;) { const v = lv.c[i]; let n = 1; while (i + n < lv.c.length && lv.c[i + n] === v && n < 255) n++; out.push(v, n); i += n; }
   let bin = ''; for (let i = 0; i < out.length; i += 4096) bin += String.fromCharCode.apply(null, out.slice(i, i + 4096));
-  return 'HS1-' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return (lv.pw ? 'HS2-' : 'HS1-') + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function lvFromCode(code) {
   try {
     code = String(code || '').trim().replace(/\s+/g, '');
-    if (!code.startsWith('HS1-')) return null;
+    const v2 = code.startsWith('HS2-'); if (!v2 && !code.startsWith('HS1-')) return null;
     let b = code.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
     const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     const w = (u[0] << 8) | u[1], h = (u[2] << 8) | u[3], nl = u[4];
-    if (!BSIZES.some(S => S.w === w && S.h === h) || 5 + nl > u.length) return null;
+    if (!BSIZES.some(S => S.w === w && S.h === h) || 5 + nl + (v2 ? 1 : 0) > u.length) return null;
+    const pw = v2 ? !!(u[5 + nl] & 1) : false, start = 5 + nl + (v2 ? 1 : 0);
     const n = new TextDecoder().decode(u.slice(5, 5 + nl)).replace(/[\u0000-\u001f]/g, '').slice(0, 24) || 'Level', c = new Uint8Array(w * h);
     let p = 0;
-    for (let i = 5 + nl; i + 1 < u.length; i += 2) { const v = u[i], k = u[i + 1]; if (v >= BT.length || !k || p + k > c.length) return null; c.fill(v, p, p + k); p += k; }
+    for (let i = start; i + 1 < u.length; i += 2) { const v = u[i], k = u[i + 1]; if (v >= BT.length || !k || p + k > c.length) return null; c.fill(v, p, p + k); p += k; }
     if (p !== c.length) return null;
-    return { n, w, h, c };
+    return { n, w, h, c, pw };
   } catch (e) { return null; }
 }
 function lvHash(code) { let h = 2166136261; for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -11069,7 +11108,8 @@ function renderEdBar() {
 function edInfo() {
   if (!bld) return;
   const room = teamKind === 'build' ? ' · building together (' + (peerState.size + 1) + ')' + (bldHost ? ' · host' : '') + ' · code ' + teamCode : '';
-  $('ed-info').textContent = bld.lv.n + ' · ' + bld.lv.w + '×' + bld.lv.h + (bld.dirty ? ' · not saved' : '') + room;
+  $('ed-info').textContent = bld.lv.n + ' · ' + bld.lv.w + '×' + bld.lv.h + (bld.lv.pw ? ' · powers on' : '') + (bld.dirty ? ' · not saved' : '') + room;
+  const pb = $('ed-pw'), pt = '⚡ Powers: ' + (bld.lv.pw ? 'on' : 'off'); if (pb.textContent !== pt) pb.textContent = pt; pb.setAttribute('aria-pressed', String(!!bld.lv.pw));
 }
 function edSet(i, v, fromNet) {
   const lv = bld.lv; if (i < 0 || i >= lv.c.length || lv.c[i] === v) return false;
@@ -11080,6 +11120,8 @@ function edSet(i, v, fromNet) {
   if (!fromNet) bldOp(i, v);
   return true;
 }
+// the powers switch travels with the edits as cell index -1
+function edSetPw(on, fromNet) { if (!bld || !!bld.lv.pw === !!on) return; bld.lv.pw = !!on; bld.dirty = true; if (!fromNet) bldOp(-1, on ? 1 : 0); edInfo(); }
 function bldOp(i, v) { if (teamKind !== 'build') return; bld.seq++; bld.ops.push([bld.seq, i, v]); if (bld.ops.length > 400) bld.ops.splice(0, bld.ops.length - 400); if (bldHost) bldSync.v++; presenceClock = 0; }
 function edPaintAt(sx, sy, erase) {
   const sc = wScale(), x = Math.floor((wcamX + sx / sc) / TS), y = Math.floor((wcamY + sy / sc) / TS);
@@ -11169,7 +11211,8 @@ function bldStart(lv, test, slot) {
   show(null); $('ed-bar').hidden = true; $('ed-tip').hidden = true;
   $('hud').hidden = true; $('whud').hidden = false;
   $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true;
-  $('t-hint').hidden = false; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = true;
+  $('t-hint').hidden = false; $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = !(lv.pw && hs().ab.length); $('t-pw').hidden = !lv.pw;
+  if (lv.pw) { buildSlots(); notice(hs().ab.length ? 'Powers are on in this level. Tab switches which powers are on keys 1-5.' : 'Powers are on in this level, but you have not found any abilities yet.'); }
   canvas.focus();
   banner(test ? 'Test run' : 'Custom level', lv.n, (hw.coins.length ? 'Grab the ' + hw.coins.length + ' coins and reach' : 'Reach') + ' the finish flag.' + (test ? ' B goes back to the editor.' : ''));
   return true;
@@ -11292,7 +11335,7 @@ function bldRoomTick() {
     for (const p of peerState.values()) {
       const ops = p.raw && p.raw.bo; if (!Array.isArray(ops)) continue;
       let last = bldSync.ack[p.id] || 0;
-      for (const o of ops) { if (!Array.isArray(o) || num(o[0]) == null || o[0] <= last) continue; const i = clampInt(o[1], 0, edB.lv.c.length - 1), v = clampInt(o[2], 0, BT.length - 1); if (bld.mode === 'edit') edSet(i, v, true); else { edB.lv.c[i] = v; } last = o[0]; bldSync.v++; }
+      for (const o of ops) { if (!Array.isArray(o) || num(o[0]) == null || o[0] <= last) continue; if (o[1] === -1) { if (bld.mode === 'edit') edSetPw(!!o[2], true); else edB.lv.pw = !!o[2]; last = o[0]; bldSync.v++; continue; } const i = clampInt(o[1], 0, edB.lv.c.length - 1), v = clampInt(o[2], 0, BT.length - 1); if (bld.mode === 'edit') edSet(i, v, true); else { edB.lv.c[i] = v; } last = o[0]; bldSync.v++; }
       bldSync.ack[p.id] = last;
     }
     if (bld.mode === 'edit' && bld.objDirty) { bldObjects(hw, bld.lv); bld.objDirty = false; edInfo(); }
@@ -11315,7 +11358,7 @@ function bldRoomTick() {
     const lv = lvFromCode(code); if (!lv) return;
     const ack = (h.raw.ba && num(h.raw.ba[myPeerId])) || 0;
     const mine = edB ? edB.ops.filter(o => o[0] > ack) : [];
-    for (const o of mine) lv.c[o[1]] = o[2];
+    for (const o of mine) { if (o[1] === -1) lv.pw = !!o[2]; else lv.c[o[1]] = o[2]; }
     bldSync = { hv };
     if (!edB) { openEditor(lv, -1); bld.ops = []; bld.seq = 0; notice('Joined the build: ' + lv.n); }
     else if (bld.mode === 'edit') { const cam = bld.cam, undo = bld.undo, ops = bld.ops, seq = bld.seq, slot = bld.slot; bld.lv = lv; hw.g.length === lv.c.length && lv.w === hw.wt ? (() => { for (let i = 0; i < lv.c.length; i++) hw.g[i] = bldSolid(lv.c[i]); bldObjects(hw, lv); })() : (hw = bldWorld(lv)); Object.assign(bld, { cam, undo, ops, seq, slot }); edInfo(); }
@@ -11335,9 +11378,9 @@ function renderBldMenu() {
     const lv = lvFromCode(q.d); if (!lv) return;
     const best = save.bldBest && save.bldBest[lvHash(q.d)];
     const r = document.createElement('div'); r.className = 'abrow';
-    const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + lv.n; const sp = document.createElement('span'); sp.textContent = lv.w + '×' + lv.h + (best ? ' · best ' + fmtTime(best / 1000) : ''); tx.append(b, sp);
+    const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + lv.n; const sp = document.createElement('span'); sp.textContent = lv.w + '×' + lv.h + (lv.pw ? ' · ⚡ powers on' : '') + (best ? ' · best ' + fmtTime(best / 1000) : ''); tx.append(b, sp);
     const bt = document.createElement('div'); bt.className = 'row'; bt.style.margin = '0';
-    for (const [lab, fn] of [['Edit', () => openEditor(lv, i)], ['Play', () => bldStart(lv, false, i)], ['Share', () => { $('bl-share').hidden = false; $('bl-share-name').textContent = lv.n; $('bl-share-code').value = q.d; $('bl-share').scrollIntoView({ block: 'nearest' }); }], ['Delete', () => { if (!confirm('Delete "' + lv.n + '"?')) return; blds().splice(i, 1); writeSave(); renderBldMenu(); }]]) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = lab; x.addEventListener('click', fn); bt.append(x); }
+    for (const [lab, fn] of [['Edit', () => openEditor(lv, i)], ['Play', () => bldStart(lv, false, i)], ['Share', () => { $('bl-share').hidden = false; $('bl-share-name').textContent = lv.n; $('bl-share-code').value = q.d; $('bl-share').scrollIntoView({ block: 'nearest' }); }], [bldDelArm === q.d ? 'Sure? Delete' : 'Delete', () => { if (bldDelArm !== q.d) { bldDelArm = q.d; renderBldMenu(); return; } bldDelArm = null; blds().splice(i, 1); writeSave(); notice('Deleted "' + lv.n + '".'); renderBldMenu(); }]]) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = lab; if (lab === 'Sure? Delete') x.style.background = '#c2402a'; x.addEventListener('click', fn); bt.append(x); }
     r.append(tx, bt); box.append(r);
   });
   const pick = $('bl-host-pick'), keep = pick.value; pick.textContent = '';
@@ -11372,7 +11415,8 @@ const tryBldJoin = async () => {
 $('b-bl-join').addEventListener('click', tryBldJoin);
 $('bl-room').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryBldJoin(); });
 $('ed-undo').addEventListener('click', edUndo);
-$('ed-test').addEventListener('click', () => { if (bld && bld.mode === 'edit') bldStart(new Object({ n: bld.lv.n, w: bld.lv.w, h: bld.lv.h, c: bld.lv.c.slice() }), true); });
+$('ed-pw').addEventListener('click', () => { if (bld && bld.mode === 'edit') { edSetPw(!bld.lv.pw); notice(bld.lv.pw ? 'Powers are on: players can use their abilities in this level.' : 'Powers are off: hook only.'); } });
+$('ed-test').addEventListener('click', () => { if (bld && bld.mode === 'edit') bldStart(new Object({ n: bld.lv.n, w: bld.lv.w, h: bld.lv.h, c: bld.lv.c.slice(), pw: !!bld.lv.pw }), true); });
 $('ed-save').addEventListener('click', () => edSave(false));
 $('ed-share').addEventListener('click', () => { if (!bld) return; const code = lvCode(bld.lv); edSave(true); try { navigator.clipboard.writeText(code).then(() => notice('Level code copied. Paste it to a friend.'), () => notice('Your level code is in the Level Builder under Share.')); } catch (e) { notice('Your level code is in the Level Builder under Share.'); } });
 $('ed-exit').addEventListener('click', edExit);
@@ -13095,6 +13139,515 @@ $('b-ug-join').addEventListener('click', tryUgJoin);
 $('ug-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUgJoin(); });
 $('b-ug-copy').addEventListener('click', () => copyCode($('b-ug-copy'), $('ug-code')));
 
+
+// =================================================================
+// ---------- Hookemon: catch, train and battle 30 creatures ----------
+// =================================================================
+const MN_TYPES = { plant: { n: 'Plant', c: '#5cb35a' }, fire: { n: 'Fire', c: '#ff7a3a' }, water: { n: 'Water', c: '#3f9fd8' }, storm: { n: 'Storm', c: '#ffd34d' }, rock: { n: 'Rock', c: '#9a8468' }, shadow: { n: 'Shadow', c: '#8a5ad8' } };
+const MN_STRONG = { fire: ['plant'], plant: ['water', 'rock'], water: ['fire', 'rock'], storm: ['water'], rock: ['storm', 'fire'], shadow: ['shadow'] };
+const MN_RAR = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+const MN_RAR_N = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
+// shape: blob / quad / bird / serpent · stage: 0 basic, 1 evolved, 2 legendary · c: body colours
+const MN = [
+  { id: 'sprigling', n: 'Sprigling', t: 'plant', r: 'common', shape: 'quad', st: 0, c: ['#8fd36b', '#4f9a3a'], hp: 22, atk: 5, evo: ['thornhound', 12] },
+  { id: 'thornhound', n: 'Thornhound', t: 'plant', r: 'uncommon', shape: 'quad', st: 1, c: ['#5cb35a', '#2f6a2a'], hp: 32, atk: 8 },
+  { id: 'mossnap', n: 'Mossnap', t: 'plant', r: 'rare', shape: 'blob', st: 0, c: ['#7fbf5a', '#3f7a2a'], hp: 28, atk: 6, evo: ['bramblemaw', 18] },
+  { id: 'bramblemaw', n: 'Bramblemaw', t: 'plant', r: 'epic', shape: 'blob', st: 1, c: ['#3f8f3f', '#1f4f1f'], hp: 44, atk: 10 },
+  { id: 'elderoak', n: 'Elderoak', t: 'plant', r: 'legendary', shape: 'quad', st: 2, c: ['#9a7a4a', '#5cb35a'], hp: 60, atk: 13 },
+  { id: 'embit', n: 'Embit', t: 'fire', r: 'common', shape: 'blob', st: 0, c: ['#ff9a3d', '#c2402a'], hp: 20, atk: 6, evo: ['cindrake', 12] },
+  { id: 'cindrake', n: 'Cindrake', t: 'fire', r: 'uncommon', shape: 'serpent', st: 1, c: ['#ff7a3a', '#a0301a'], hp: 30, atk: 9 },
+  { id: 'ashpup', n: 'Ashpup', t: 'fire', r: 'rare', shape: 'quad', st: 0, c: ['#8a7068', '#ff8a3d'], hp: 26, atk: 7, evo: ['pyrewolf', 18] },
+  { id: 'pyrewolf', n: 'Pyrewolf', t: 'fire', r: 'epic', shape: 'quad', st: 1, c: ['#c2402a', '#ffd34d'], hp: 40, atk: 12 },
+  { id: 'solarion', n: 'Solarion', t: 'fire', r: 'legendary', shape: 'bird', st: 2, c: ['#ffd34d', '#ff5a3d'], hp: 56, atk: 15 },
+  { id: 'puddlet', n: 'Puddlet', t: 'water', r: 'common', shape: 'blob', st: 0, c: ['#7fd8ff', '#3f9fd8'], hp: 24, atk: 5, evo: ['tidalot', 12] },
+  { id: 'tidalot', n: 'Tidalot', t: 'water', r: 'uncommon', shape: 'serpent', st: 1, c: ['#3f9fd8', '#1f5f9a'], hp: 34, atk: 8 },
+  { id: 'shellby', n: 'Shellby', t: 'water', r: 'rare', shape: 'blob', st: 0, c: ['#ff9a8a', '#c2685a'], hp: 30, atk: 6, evo: ['reefguard', 18] },
+  { id: 'reefguard', n: 'Reefguard', t: 'water', r: 'epic', shape: 'blob', st: 1, c: ['#ff6b8b', '#5fd8ff'], hp: 48, atk: 10 },
+  { id: 'fin', n: 'Fin', t: 'water', r: 'mythic', shape: 'quad', st: 2, c: ['#5fd8ff', '#ffd34d'], hp: 70, atk: 17, fin: true },
+  { id: 'zappip', n: 'Zappip', t: 'storm', r: 'common', shape: 'bird', st: 0, c: ['#ffe14a', '#c9a020'], hp: 18, atk: 6, evo: ['voltail', 12] },
+  { id: 'voltail', n: 'Voltail', t: 'storm', r: 'uncommon', shape: 'bird', st: 1, c: ['#ffd34d', '#7fb2ff'], hp: 28, atk: 9 },
+  { id: 'gustling', n: 'Gustling', t: 'storm', r: 'rare', shape: 'bird', st: 0, c: ['#c7d2ff', '#7f8fcf'], hp: 24, atk: 7, evo: ['tempestra', 18] },
+  { id: 'tempestra', n: 'Tempestra', t: 'storm', r: 'epic', shape: 'bird', st: 1, c: ['#7f5bff', '#c7d2ff'], hp: 38, atk: 12 },
+  { id: 'thundaris', n: 'Thundaris', t: 'storm', r: 'legendary', shape: 'bird', st: 2, c: ['#ffe14a', '#3a2f5a'], hp: 54, atk: 16 },
+  { id: 'pebbo', n: 'Pebbo', t: 'rock', r: 'common', shape: 'blob', st: 0, c: ['#a89a88', '#6a5a4a'], hp: 28, atk: 4, evo: ['bouldron', 12] },
+  { id: 'bouldron', n: 'Bouldron', t: 'rock', r: 'uncommon', shape: 'blob', st: 1, c: ['#8a7a68', '#4a3a2a'], hp: 42, atk: 7 },
+  { id: 'cragling', n: 'Cragling', t: 'rock', r: 'rare', shape: 'quad', st: 0, c: ['#b09a7a', '#6a5a4a'], hp: 32, atk: 6, evo: ['monolisk', 18] },
+  { id: 'monolisk', n: 'Monolisk', t: 'rock', r: 'epic', shape: 'quad', st: 1, c: ['#7a6a5a', '#c9b08a'], hp: 52, atk: 10 },
+  { id: 'terragon', n: 'Terragon', t: 'rock', r: 'legendary', shape: 'serpent', st: 2, c: ['#9a7a4a', '#ffd34d'], hp: 66, atk: 13 },
+  { id: 'gloomit', n: 'Gloomit', t: 'shadow', r: 'common', shape: 'blob', st: 0, c: ['#6a5a8a', '#3a2f5a'], hp: 20, atk: 6, evo: ['duskwraith', 12], float: true },
+  { id: 'duskwraith', n: 'Duskwraith', t: 'shadow', r: 'uncommon', shape: 'blob', st: 1, c: ['#4a3a6a', '#c79bff'], hp: 30, atk: 9, float: true },
+  { id: 'nightpaw', n: 'Nightpaw', t: 'shadow', r: 'rare', shape: 'quad', st: 0, c: ['#3a3550', '#c79bff'], hp: 24, atk: 8, evo: ['umbrafang', 18] },
+  { id: 'umbrafang', n: 'Umbrafang', t: 'shadow', r: 'epic', shape: 'quad', st: 1, c: ['#1b1631', '#ff5a6e'], hp: 40, atk: 13 },
+  { id: 'eclipsor', n: 'Eclipsor', t: 'shadow', r: 'legendary', shape: 'bird', st: 2, c: ['#12101f', '#ffd34d'], hp: 56, atk: 16 },
+];
+const MNB = Object.create(null); MN.forEach((m, i) => { m.i = i; MNB[m.id] = m; });
+const MN_AREAS = [
+  { id: 'forest', n: 'Whisper Forest', t: 'plant', scene: 'jungle', pal: { top: '#8fd36b', rock: '#7a6a58', deep: '#574b3f' }, lv: 3, trainer: { n: 'Ranger Ivy', team: [['sprigling', 14], ['pebbo', 14], ['mossnap', 15], ['zappip', 15], ['thornhound', 16], ['bramblemaw', 17]] } },
+  { id: 'beach', n: 'Sunny Shoals', t: 'water', scene: 'day', pal: { top: '#f0dca0', rock: '#c9b08a', deep: '#9a8468' }, lv: 8, trainer: { n: 'Captain Marlo', team: [['puddlet', 19], ['shellby', 20], ['tidalot', 20], ['voltail', 20], ['shellby', 21], ['reefguard', 22]] } },
+  { id: 'volcano', n: 'Ember Peaks', t: 'fire', scene: 'volcano', pal: { top: '#ff8a3d', rock: '#3a2a2e', deep: '#1f1518' }, lv: 13, trainer: { n: 'Blaze', team: [['embit', 24], ['ashpup', 25], ['cindrake', 25], ['bouldron', 25], ['pyrewolf', 26], ['pyrewolf', 27]] } },
+  { id: 'sky', n: 'Cloud Isles', t: 'storm', scene: 'storm', pal: { top: '#e8e4f0', rock: '#8a8ab0', deep: '#5a5a80' }, lv: 18, trainer: { n: 'Skyler', team: [['zappip', 29], ['gustling', 30], ['voltail', 30], ['cindrake', 30], ['tempestra', 31], ['tempestra', 32]] } },
+  { id: 'caves', n: 'Crystal Caves', t: 'rock', scene: 'cave', pal: { top: '#c9b08a', rock: '#5a4a3a', deep: '#3a2a1a' }, lv: 23, trainer: { n: 'Old Flint', team: [['pebbo', 34], ['cragling', 35], ['bouldron', 35], ['tidalot', 35], ['monolisk', 36], ['monolisk', 37]] } },
+  { id: 'marsh', n: 'Gloom Marsh', t: 'shadow', scene: 'haunted', pal: { top: '#6a5a8a', rock: '#3a3550', deep: '#2a2640' }, lv: 28, trainer: { n: 'Mistress Nyx', team: [['gloomit', 39], ['nightpaw', 40], ['duskwraith', 40], ['gustling', 40], ['umbrafang', 41], ['umbrafang', 42]] } },
+  { id: 'arena', n: 'Champion\'s Arena', t: null, scene: 'neon', pal: { top: '#ffd34d', rock: '#4a5268', deep: '#363c50' }, lv: 35, trainer: { n: 'Champion Aurelia', team: [['pyrewolf', 53], ['tempestra', 53], ['reefguard', 54], ['monolisk', 54], ['umbrafang', 55], ['bramblemaw', 55]] }, champ: true },
+];
+let mon = null;
+function mnSave() {
+  let d = save.mon; if (!d || typeof d !== 'object') d = save.mon = {};
+  if (!Array.isArray(d.team)) d.team = []; if (!Array.isArray(d.box)) d.box = []; if (!d.dex || typeof d.dex !== 'object') d.dex = {}; if (!Array.isArray(d.badges)) d.badges = [];
+  const ok = (m) => m && MNB[m.sp] && Number.isFinite(m.lv);
+  d.slots = clampInt(d.slots || 0, 0, MN_SLOT_COST.length);
+  // clean the lists in place: menus keep references to these arrays
+  const fix = (arr, n) => { for (let i = arr.length - 1; i >= 0; i--) if (!ok(arr[i])) arr.splice(i, 1); if (arr.length > n) arr.length = n; };
+  fix(d.team, 3 + d.slots); fix(d.box, 300);
+  for (const m of [...d.team, ...d.box]) { m.lv = clampInt(m.lv, 1, 60); m.xp = clampInt(m.xp || 0, 0, 1e6); m.hp = clamp(num(m.hp) == null ? mnMax(m) : m.hp, 0, mnMax(m)); if (!m.u) m.u = (d.nid = (d.nid || 0) + 1); }
+  d.area = clampInt(d.area || 0, 0, MN_AREAS.length - 1); d.ms = d.ms && typeof d.ms === 'object' ? d.ms : {};
+  return d;
+}
+// trainer creatures (boss) have extra health
+const mnMax = (m) => Math.round(MNB[m.sp].hp * (1 + 0.12 * (m.lv - 1)) * (m.boss || 1));
+const mnAtk = (m) => MNB[m.sp].atk * (1 + 0.1 * (m.lv - 1));
+const mnCaught = () => MN.filter(s => mnSave().dex[s.id] === 2).length;
+const mnMult = (at, dt) => (MN_STRONG[at] || []).includes(dt) ? 1.5 : (MN_STRONG[dt] || []).includes(at) ? 0.67 : 1;
+const MN_SLOT_COST = [3, 5, 8];
+function mnTeamMax() { return 3 + clampInt(mnSave().slots || 0, 0, MN_SLOT_COST.length); }
+function mnNew(sp, lv) { const d = mnSave(); const m = { u: (d.nid = (d.nid || 0) + 1), sp, lv, xp: 0 }; m.hp = mnMax(m); return m; }
+// ----- drawing a creature (also used for portraits in the menus) -----
+function drawMon(g, sp, x, y, sc, face, t, alpha) {
+  const S = MNB[sp]; if (!S) return;
+  const size = (S.st === 2 ? 1.5 : S.st === 1 ? 1.15 : 0.85) * sc, [c1, c2] = S.c, edge = 'rgba(18,14,32,0.85)', T = S.t;
+  g.save(); g.translate(x, y); g.scale(size * (face || 1), size); g.globalAlpha *= alpha == null ? 1 : alpha; g.lineJoin = 'round'; g.lineCap = 'round';
+  const bob = Math.sin(t * 4) * 1.5;
+  const eye = (ex, ey, r) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, r, 0, 6.283); g.fill(); g.fillStyle = S.r === 'mythic' ? '#ffd34d' : '#12101f'; g.beginPath(); g.arc(ex + r * 0.3, ey, r * 0.55, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + r * 0.45, ey - r * 0.3, r * 0.2, 0, 6.283); g.fill(); };
+  const out = (fn, col) => { g.fillStyle = edge; fn(1.8); g.fillStyle = col; fn(0); };
+  if (S.r === 'legendary' || S.r === 'mythic') { g.shadowBlur = 16; g.shadowColor = S.r === 'mythic' ? '#5fd8ff' : '#ffd34d'; }
+  if (S.shape === 'blob') {
+    const fl = S.float;
+    if (fl) { g.fillStyle = c2; g.beginPath(); for (let k = 0; k <= 6; k++) g.lineTo(-14 + k * 4.6, 10 + Math.sin(t * 6 + k) * 3 + (k % 2) * 3); g.lineTo(14, 0); g.lineTo(-14, 0); g.fill(); }
+    else { g.fillStyle = c2; g.fillRect(-9, 11 + bob * 0.2, 6, 4); g.fillRect(3, 11 + bob * 0.2, 6, 4); }
+    out((e) => { g.beginPath(); g.ellipse(0, bob, 15 + e, 13 + e, 0, 0, 6.283); g.fill(); }, c1);
+    g.shadowBlur = 0;
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.ellipse(-4, bob - 6, 6, 3, -0.4, 0, 6.283); g.fill();
+    eye(5, bob - 2, 3.4); eye(-3, bob - 2, 2.8);
+    g.strokeStyle = edge; g.lineWidth = 1.2; g.beginPath(); g.arc(2, bob + 4, 3, 0.2, Math.PI - 0.2); g.stroke();
+  } else if (S.shape === 'quad') {
+    const run = Math.sin(t * 10) * 3;
+    g.fillStyle = c2; for (const [lx, ph] of [[-10, 1], [-5, -1], [6, -1], [11, 1]]) g.fillRect(lx - 2, 6, 4.5, 9 + run * ph * 0.4);
+    if (S.fin) { g.fillStyle = c2; g.beginPath(); g.moveTo(-6, -8); g.lineTo(2, -20); g.lineTo(6, -8); g.closePath(); g.fill(); }
+    out((e) => { g.beginPath(); g.ellipse(0, 2, 15 + e, 8 + e, 0, 0, 6.283); g.fill(); }, c1);
+    out((e) => { g.beginPath(); g.arc(15, -5, 8 + e, 0, 6.283); g.fill(); }, c1);
+    // ears and snout
+    g.fillStyle = c2; g.beginPath(); g.moveTo(10, -10); g.lineTo(12, -18); g.lineTo(15, -11); g.fill(); g.beginPath(); g.moveTo(16, -11); g.lineTo(20, -18); g.lineTo(21, -9); g.fill();
+    g.fillStyle = c1; g.beginPath(); g.ellipse(22, -2, 5, 3.5, 0, 0, 6.283); g.fill(); g.fillStyle = edge; g.beginPath(); g.arc(26, -3, 1.6, 0, 6.283); g.fill();
+    // tail: a fish tail for Fin
+    if (S.fin) { g.fillStyle = c2; g.beginPath(); g.moveTo(-14, 0); g.lineTo(-24, -8 + Math.sin(t * 8) * 3); g.lineTo(-22, 2); g.lineTo(-24, 10 + Math.sin(t * 8) * 3); g.closePath(); g.fill(); }
+    else { g.strokeStyle = c2; g.lineWidth = 4; g.beginPath(); g.moveTo(-14, 0); g.quadraticCurveTo(-22, -6, -20 + Math.sin(t * 8) * 2, -12); g.stroke(); }
+    g.shadowBlur = 0; eye(17, -7, 2.6);
+  } else if (S.shape === 'bird') {
+    const fl = Math.sin(t * 12) * 7;
+    out((e) => { g.beginPath(); g.ellipse(0, bob, 12 + e, 10 + e, 0, 0, 6.283); g.fill(); }, c1);
+    g.fillStyle = c2; g.beginPath(); g.moveTo(-2, bob - 2); g.lineTo(-18, bob - 10 - fl); g.lineTo(-6, bob + 4); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-11, bob + 2); g.lineTo(-20, bob + 4); g.lineTo(-12, bob + 8); g.closePath(); g.fill();
+    g.fillStyle = '#ffd34d'; g.beginPath(); g.moveTo(10, bob - 2); g.lineTo(17, bob); g.lineTo(10, bob + 3); g.closePath(); g.fill();
+    g.shadowBlur = 0; eye(5, bob - 3, 3);
+  } else {
+    // serpent
+    g.strokeStyle = edge; g.lineWidth = 12; g.beginPath(); for (let k = 0; k <= 8; k++) { const xx = -20 + k * 4.5, yy = Math.sin(t * 5 + k * 0.8) * 4; if (!k) g.moveTo(xx, yy); else g.lineTo(xx, yy); } g.stroke();
+    g.strokeStyle = c1; g.lineWidth = 9; g.stroke();
+    out((e) => { g.beginPath(); g.arc(18, Math.sin(t * 5 + 8 * 0.8) * 4 - 2, 8 + e, 0, 6.283); g.fill(); }, c1);
+    g.shadowBlur = 0; eye(21, Math.sin(t * 5 + 6.4) * 4 - 4, 2.6);
+  }
+  // a type mark: flame, droplet, leaf, bolt, crack or wisp
+  g.shadowBlur = 0;
+  const hx = S.shape === 'quad' ? 14 : S.shape === 'serpent' ? 18 : 0, hy = S.shape === 'quad' ? -14 : -13;
+  if (T === 'fire') { g.fillStyle = '#ffd34d'; g.beginPath(); g.moveTo(hx - 4, hy + 2); g.quadraticCurveTo(hx, hy - 10 + Math.sin(t * 10) * 2, hx + 4, hy + 2); g.fill(); }
+  else if (T === 'water') { g.fillStyle = '#bff3ff'; g.beginPath(); g.moveTo(hx, hy - 6); g.quadraticCurveTo(hx + 4, hy, hx, hy + 2); g.quadraticCurveTo(hx - 4, hy, hx, hy - 6); g.fill(); }
+  else if (T === 'plant') { g.fillStyle = '#9be15d'; g.beginPath(); g.ellipse(hx + 2, hy - 2, 5, 2.5, -0.6, 0, 6.283); g.fill(); }
+  else if (T === 'storm') { g.strokeStyle = '#ffe14a'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy - 6); g.lineTo(hx - 3, hy - 1); g.lineTo(hx + 2, hy - 1); g.lineTo(hx - 1, hy + 4); g.stroke(); }
+  else if (T === 'rock') { g.fillStyle = c2; g.beginPath(); g.moveTo(hx - 5, hy + 2); g.lineTo(hx - 2, hy - 5); g.lineTo(hx + 1, hy + 2); g.lineTo(hx + 4, hy - 3); g.lineTo(hx + 6, hy + 2); g.fill(); }
+  else if (T === 'shadow') { g.strokeStyle = 'rgba(199,155,255,0.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(hx, hy, 4 + Math.sin(t * 3), 0, 4.5); g.stroke(); }
+  g.restore();
+}
+function monPortrait(cv, sp, known) {
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  if (!known) { g.filter = 'brightness(0)'; g.globalAlpha = 0.5; }
+  drawMon(g, sp, cv.width / 2, cv.height * 0.58, cv.width / 48, 1, 0.3);
+  g.filter = 'none'; g.globalAlpha = 1;
+}
+// ----- the world -----
+function buildMonArea(ai) {
+  const A = MN_AREAS[ai], wt = A.champ ? 50 : 130, ht = 32, g = new Uint8Array(wt * ht), r = mulberry(901 + ai * 77);
+  const get = (x, y) => (x >= 0 && y >= 0 && x < wt && y < ht) ? g[y * wt + x] : TMETAL;
+  const fill = (x0, y0, w, h, v) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (x >= 0 && y >= 0 && x < wt && y < ht) g[y * wt + x] = v; };
+  fill(0, 0, wt, 1, TMETAL); fill(0, 0, 1, ht, TMETAL); fill(wt - 1, 0, 1, ht, TMETAL);
+  let h = 24; const ground = [];
+  for (let x = 1; x < wt - 1; x++) { if (!A.champ && x > 12 && x < wt - 14 && r() < 0.18) h = clamp(h + (r() < 0.5 ? -2 : 2), 18, 27); if (x < 12 || x > wt - 14 || A.champ) h = 24; ground[x] = h; fill(x, h, 1, ht - h, TROCK); }
+  const rings = [];
+  for (let x = 10; x < wt - 8; x += 7 + Math.floor(r() * 4)) { const yy = ground[x] - 7 - Math.floor(r() * 4); if (yy > 2) rings.push({ x: x * TS + 20, y: yy * TS + 20 }); if (r() < 0.4 && !A.champ) fill(x + 2, ground[x] - 5, 3 + Math.floor(r() * 3), 1, TROCK); }
+  const pal = Object.assign({ n: A.n }, A.pal);
+  const c = { name: A.n, wt, ht, g, get, surf: new Int16Array(wt).fill(ht + 20), colB: new Array(wt).fill(pal), rings, ground, img: null,
+    camp: { x: 5 * TS, y: 24 * TS }, trainer: { x: (wt - 7) * TS, y: 24 * TS }, start: { x: 7 * TS, y: 24 * TS - PR - 2 },
+    shrines: [], chests: [], camps: [], trees: [], towers: [], turrets: [], drones: [], bars: [], shots: [], sentry: null, vault: null, treasure: null };
+  return c;
+}
+const mnGroundY = (x) => { const tx = clamp(Math.floor(x / TS), 1, hw.wt - 2); return (hw.ground[tx] || 24) * TS; };
+function startMon(ai) {
+  const d = mnSave(); if (!d.team.length) { mnOpen('start'); return; }
+  hw = buildMonArea(ai); mode = 'mon'; story = null; train = null; dive = null; trial = null; surv = null; heist = null; puz = null; bld = null; ug = null; pvp = null;
+  ab.active = {}; ab.cd = {};
+  d.area = ai;
+  mon = { ai, A: MN_AREAS[ai], wild: [], shots: [], allies: [], foes: [], battle: null, spawnT: 1, catchT: 0, msgT: 0, fx: [] };
+  for (const m of d.team) mon.allies.push(mnBody(m, 'ally'));
+  detach(); P.x = hw.start.x; P.y = hw.start.y; P.vx = 0; P.vy = 0; P.hist.length = 0;
+  particles.length = 0;
+  const sc = wScale(); wcamX = clamp(P.x - cw / sc / 2, 0, Math.max(0, hw.wt * TS - cw / sc)); wcamY = clamp(P.y - ch / sc * 0.55, 0, Math.max(0, hw.ht * TS - ch / sc));
+  wRegion = hw.name; $('w-region').textContent = hw.name; regionT = gt;
+  state = 'play'; show(null);
+  $('hud').hidden = true; $('whud').hidden = false; $('w-ult').hidden = true; $('w-mini').hidden = true; $('w-hint').hidden = true; $('p-hint').hidden = true; $('t-hint').hidden = true; $('mn-hint').hidden = false;
+  $('t-timer').hidden = false; $('w-hp').hidden = true; $('w-slots').hidden = true;
+  canvas.focus();
+  banner(mon.A.n, mon.A.champ ? 'The Champion awaits' : 'Wild Hookemon live here', 'Knock a creature out, then hook it and hold on to catch it. E at the trainer to battle.');
+}
+function mnBody(m, side, x, y) { return { m, side, x: x == null ? P.x - 40 : x, y: y == null ? P.y : y, vx: 0, vy: 0, face: 1, cd: 1 + Math.random(), sp: 0, ground: false, hitT: 0, out: false, think: 0 }; }
+function mnRoll(ai) {
+  const A = MN_AREAS[ai], d = mnSave(), rr = Math.random() * 100;
+  if (mnCaught() >= 12 && Math.random() < 0.005) return 'fin';
+  const rar = rr < 52 ? 'common' : rr < 80 ? 'uncommon' : rr < 94 ? 'rare' : rr < 99.2 ? 'epic' : 'legendary';
+  const own = Math.random() < 0.7;
+  let pool = MN.filter(s => s.r === rar && (own ? s.t === A.t : s.t !== A.t));
+  if (rar === 'legendary') pool = d.badges.includes(A.id) ? MN.filter(s => s.r === 'legendary' && s.t === A.t) : [];
+  if (!pool.length) pool = MN.filter(s => s.r === 'common' && s.t === A.t);
+  if (!pool.length) pool = MN.filter(s => s.r === 'common');
+  return pool[Math.floor(Math.random() * pool.length)].id;
+}
+function mnSpawnWild() {
+  const M = mon, A = M.A; if (A.champ) return;
+  const x = (20 + Math.random() * (hw.wt - 40)) * TS; if (Math.abs(x - P.x) < 400) return;
+  const sp = mnRoll(M.ai), S = MNB[sp], lv = A.lv + Math.floor(Math.random() * 4) + (S.r === 'legendary' ? 6 : S.r === 'mythic' ? 12 : 0);
+  const m = { sp, lv, xp: 0, u: 100000 + (M.nid = (M.nid || 0) + 1) }; m.hp = mnMax(m);
+  const b = mnBody(m, 'wild', x, mnGroundY(x) - 40); b.home = x; M.wild.push(b);
+  const d = mnSave(); if (!d.dex[sp]) d.dex[sp] = 1;
+}
+const mnFlies = (b) => MNB[b.m.sp].shape === 'bird' || MNB[b.m.sp].float;
+function mnMove(b, tx, ty, sp, dt) {
+  if (mnFlies(b)) { const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1; b.vx += (dx / d * sp - b.vx) * Math.min(1, dt * 3); b.vy += (dy / d * sp - b.vy) * Math.min(1, dt * 3); b.x += b.vx * dt; b.y += b.vy * dt; }
+  else { b.vx += (Math.sign(tx - b.x) * sp * (Math.abs(tx - b.x) > 20 ? 1 : 0) - b.vx) * Math.min(1, dt * 6); b.vy += G * dt; b.x += b.vx * dt; b.y += b.vy * dt; collideBody(b, 16, dt); if (b.ground && (ty < b.y - 60 || wSolid(Math.floor((b.x + Math.sign(b.vx) * 26) / TS), Math.floor(b.y / TS))) && Math.random() < dt * 3) { b.vy = -JUMP_V * 1.8; b.ground = false; } }
+  b.x = clamp(b.x, TS + 16, (hw.wt - 1) * TS - 16); b.y = clamp(b.y, TS + 16, hw.ht * TS);
+  if (Math.abs(b.vx) > 10) b.face = Math.sign(b.vx);
+}
+function mnShoot(from, to, power) {
+  const S = MNB[from.m.sp], dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy) || 1;
+  mon.shots.push({ x: from.x, y: from.y - 8, vx: dx / d * 520, vy: dy / d * 520, life: 1.2, from, to, dmg: mnAtk(from.m) * (from.side === 'foe' ? 1.5 : 1) * mnMult(S.t, MNB[to.m.sp].t) * (power || 1) * (0.85 + Math.random() * 0.3), c: MN_TYPES[S.t].c, big: (power || 1) > 1 });
+}
+function mnHit(b, dmg) {
+  if (b.ko) return;
+  b.m.hp = Math.max(0, b.m.hp - dmg); b.hitT = 0.15;
+  if (b.m.hp <= 0 && !b.out) {
+    // wild creatures are knocked out (and can then be caught); everyone else leaves the fight
+    if (b.side === 'wild') { b.ko = 20; b.angry = false; b.vx = 0; burst(b.x, b.y, '#ffd34d', 14, 160); banner('Hook it now to catch it', MNB[b.m.sp].n + ' is knocked out!'); }
+    else { b.out = true; burst(b.x, b.y, MN_TYPES[MNB[b.m.sp].t].c, 18, 220); }
+    if (b.side === 'wild' || b.side === 'foe') {
+      // experience for every ally still standing
+      const gain = b.m.lv * 4 * (b.side === 'foe' ? 2 : 1);
+      for (const a of mon.allies) if (!a.out) mnXp(a.m, gain);
+    } else banner(MNB[b.m.sp].n + ' fainted', mon.allies.every(a => a.out) ? 'Your whole team fainted!' : 'The rest of your team fights on');
+  }
+}
+function mnXp(m, n) {
+  m.xp += n;
+  while (m.xp >= 10 * m.lv && m.lv < 60) {
+    m.xp -= 10 * m.lv; const was = mnMax(m); m.lv++; m.hp += mnMax(m) - was;
+    const S = MNB[m.sp];
+    banner(S.n + ' grew to level ' + m.lv, '');
+    if (S.evo && m.lv >= S.evo[1]) { const old = S.n; m.sp = S.evo[0]; m.hp = mnMax(m); const d = mnSave(); d.dex[m.sp] = 2; sfx('win'); banner('What?! ' + old + ' is evolving!', old + ' became ' + MNB[m.sp].n + '!'); mnDexReward(m.sp); }
+  }
+}
+function mnTick(dt) {
+  const M = mon, d = mnSave(); if (!M) return;
+  // wild creatures appear over time
+  M.spawnT -= dt; if (M.spawnT <= 0) { M.spawnT = 2.5; if (M.wild.filter(w => !w.out && !w.ko).length < 9) mnSpawnWild(); }
+  // knocked-out creatures wake up and run off if nobody catches them
+  for (const w of M.wild) if (w.ko && !w.out && !w.held) { w.ko -= dt; if (w.ko <= 0) { w.out = true; burst(w.x, w.y, '#c0c8d8', 10, 140); } }
+  M.wild = M.wild.filter(w => !w.out || (w.fade = (w.fade || 0) + dt) < 0.6);
+  // your team fights wild creatures near you until they are knocked out
+  const foes = [...M.wild.filter(w => !w.out && !w.ko && (w.angry || Math.hypot(w.x - P.x, w.y - P.y) < 300)), ...M.foes.filter(f => !f.out)];
+  // your team follows you and fights
+  M.allies.forEach((a, i) => {
+    if (a.out) { a.x += (P.x - 60 - i * 30 - a.x) * Math.min(1, dt * 2); a.y = P.y; return; }
+    a.cd -= dt; a.sp -= dt; a.hitT -= dt;
+    let tg = null, td = 320; for (const f of foes) { const q = Math.hypot(f.x - a.x, f.y - a.y); if (q < td) { td = q; tg = f; } }
+    if (M.catching) tg = null;
+    if (tg) { mnMove(a, tg.x - Math.sign(tg.x - a.x) * 120, tg.y - 20, 210, dt); if (a.cd <= 0) { a.cd = 1.2 - Math.min(0.5, a.m.lv * 0.01); mnShoot(a, tg, 1); a.face = Math.sign(tg.x - a.x) || 1; } }
+    else mnMove(a, P.x - (P.face || 1) * (50 + i * 34), P.y - (mnFlies(a) ? 40 : 0), Math.hypot(P.x - a.x, P.y - a.y) > 300 ? 520 : 240, dt);
+    if (Math.hypot(P.x - a.x, P.y - a.y) > 900) { a.x = P.x - 40; a.y = P.y - 20; a.vx = a.vy = 0; }
+  });
+  // wild creatures wander; hit them and they fight back
+  for (const w of M.wild) {
+    if (w.out) continue;
+    if (w.ko) { w.vx = 0; if (mnFlies(w)) { w.vy += G * dt; w.y += w.vy * dt; collideBody(w, 16, dt); } else mnMove(w, w.x, w.y, 0, dt); continue; }
+    w.cd -= dt; w.hitT -= dt;
+    if (w.angry) {
+      let tg = null, td = 380; for (const a of M.allies) if (!a.out) { const q = Math.hypot(a.x - w.x, a.y - w.y); if (q < td) { td = q; tg = a; } }
+      if (tg) { mnMove(w, tg.x - Math.sign(tg.x - w.x) * 110, tg.y - 10, 180, dt); if (w.cd <= 0 && !w.held) { w.cd = 1.5; mnShoot(w, tg, 1); } }
+      else { w.angry = false; }
+    } else { w.think -= dt; if (w.think <= 0) { w.think = 2 + Math.random() * 3; w.tx = w.home + (Math.random() - 0.5) * 400; } mnMove(w, w.tx || w.x, mnFlies(w) ? mnGroundY(w.x) - 120 : w.y, 70, dt); if (MNB[w.m.sp].r !== 'common' && Math.hypot(P.x - w.x, P.y - w.y) < 140) w.angry = true; }
+  }
+  // trainer battles: their creatures come out one at a time
+  if (M.battle) {
+    for (const f of M.foes) { if (f.out) continue; f.cd -= dt; f.hitT -= dt; let tg = null, td = 1e9; for (const a of M.allies) if (!a.out) { const q = Math.hypot(a.x - f.x, a.y - f.y); if (q < td) { td = q; tg = a; } } if (tg) { mnMove(f, tg.x + 140, tg.y - 10, 200, dt); if (f.cd <= 0) { f.cd = 1.3; mnShoot(f, tg, 1); } } if (f.sp <= 0 && tg) { f.sp = 6 + Math.random() * 2; mnShoot(f, tg, 2.4); } f.sp -= dt; }
+    // the trainer keeps two creatures out at a time
+    while (M.battle.queue.length && M.foes.filter(f => !f.out).length < 2) { const [sp, lv] = M.battle.queue.shift(); const m = { sp, lv, xp: 0, boss: 1.5 }; m.hp = mnMax(m); const f = mnBody(m, 'foe', hw.trainer.x - 60 - M.foes.length % 2 * 50, hw.trainer.y - 60); f.sp = 3 + Math.random() * 3; M.foes.push(f); banner(M.battle.n, 'sends out ' + MNB[sp].n + '! (' + M.battle.queue.length + ' left)'); }
+    if (!M.battle.queue.length && M.foes.every(f => f.out)) mnBattleWon();
+  }
+  // shots
+  for (let i = M.shots.length - 1; i >= 0; i--) { const q = M.shots[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; if (q.to && !q.to.out && Math.hypot(q.x - q.to.x, q.y - q.to.y) < 24) { mnHit(q.to, q.dmg); if (q.to.side === 'wild') q.to.angry = true; burst(q.x, q.y, q.c, q.big ? 16 : 6, 160); M.shots.splice(i, 1); continue; } if (q.life <= 0) M.shots.splice(i, 1); }
+  // everyone fainted: back to camp
+  if (M.allies.length && M.allies.every(a => a.out)) { for (const a of M.allies) { a.out = false; a.m.hp = mnMax(a.m); } M.battle = null; M.foes = []; for (const w of M.wild) w.angry = false; detach(); P.x = hw.start.x; P.y = hw.start.y; P.vx = P.vy = 0; banner('Back to camp', 'Your team was healed'); }
+  // catching: hook a knocked-out wild creature and hold on
+  M.catching = null;
+  if (rope && rope.kind === 'peer' && String(rope.ref).startsWith('mw')) {
+    const w = M.wild.find(q => 'mw' + q.m.u === rope.ref || 'mw' + q.id === rope.ref);
+    if (w && !w.out) {
+      const S = MNB[w.m.sp], rk = MN_RAR.indexOf(S.r);
+      if (!w.ko) { if (gt - M.msgT > 2) { M.msgT = gt; banner('Not yet!', 'Knock ' + S.n + ' out first (take all its health)'); } detach(); }
+      else { M.catching = w; w.held = true; w.catchP = (w.catchP || 0) + dt / (0.6 * (1 + rk * 0.5)); if (w.catchP >= 1) mnCatch(w); }
+    }
+  }
+  for (const w of M.wild) if (w !== M.catching) { w.held = false; if (w.catchP) w.catchP = Math.max(0, w.catchP - dt * 0.6); }
+  // heal at camp
+  if (Math.hypot(P.x - hw.camp.x, P.y - hw.camp.y) < 120) for (const a of M.allies) { if (a.m.hp < mnMax(a.m) || a.out) { a.m.hp = Math.min(mnMax(a.m), a.m.hp + mnMax(a.m) * dt * 0.6); a.out = false; } }
+}
+function mnCatch(w) {
+  const d = mnSave(), m = w.m, S = MNB[m.sp], isNew = d.dex[m.sp] !== 2;
+  w.out = true; detach(); burst(w.x, w.y, '#ffd34d', 30, 260); sfx('win');
+  m.u = (d.nid = (d.nid || 0) + 1); m.hp = mnMax(m); d.dex[m.sp] = 2;
+  if (d.team.length < mnTeamMax()) { d.team.push(m); mon.allies.push(mnBody(m, 'ally', w.x, w.y)); } else d.box.push(m);
+  banner('Caught ' + S.n + '!', MN_RAR_N[S.r] + ' · level ' + m.lv + (d.team.includes(m) ? ' · joined your team' : ' · sent to your box'));
+  if (isNew) mnDexReward(m.sp);
+  writeSave();
+}
+function mnDexReward(sp) {
+  const d = mnSave(), S = MNB[sp], rk = MN_RAR.indexOf(S.r); if (d.ms['dex_' + sp]) return;
+  d.ms['dex_' + sp] = 1; addTokens([3, 5, 10, 20, 40, 100][rk], P.x, P.y);
+  const n = mnCaught();
+  for (const k of [10, 20, 30]) if (n >= k && !d.ms['m' + k]) { d.ms['m' + k] = 1; hxSave().ultra++; notice('Hookedex: ' + k + ' caught! +1 Ultra Token'); }
+  if (sp === 'fin') notice('You caught the mythic Fin!');
+  writeSave();
+}
+function mnChallenge() {
+  const M = mon; if (!M || M.battle) return;
+  const d = mnSave(), A = M.A;
+  if (A.champ && d.badges.length < 6) { banner('Champion Aurelia', 'Come back with all 6 badges.'); return; }
+  M.battle = { n: A.trainer.n, queue: A.trainer.team.slice() }; M.foes = [];
+  for (const w of M.wild) w.angry = false;
+  banner(A.trainer.n, 'wants to battle!', A.champ ? 'The Champion has six of the strongest Hookemon around.' : 'Six Hookemon, two at a time. Win to earn the ' + A.n + ' badge.');
+}
+function mnBattleWon() {
+  const M = mon, d = mnSave(), A = M.A; M.battle = null; M.foes = [];
+  sfx('win'); addTokens(A.champ ? 100 : 25, P.x, P.y);
+  if (A.champ) { if (!d.champ) { d.champ = 1; hxSave().ultra += 3; for (const iid of Object.values(skinEq('tamer'))) save.owned[iid] = Math.max(1, save.owned[iid] || 0); banner('You beat the Champion!', 'You are the Hookemon Champion!', 'New skin: Hookemon Champion · +3 Ultra Tokens'); } else banner('Champion defeated again!', '+100 tokens'); }
+  else if (!d.badges.includes(A.id)) { d.badges.push(A.id); banner('You won the ' + A.n + ' badge!', d.badges.length < 6 ? 'The next area is open.' : 'All 6 badges! The Champion\'s Arena is open.', 'Its legendary Hookemon can now appear here.'); }
+  else banner(A.trainer.n + ' beaten again', '+25 tokens');
+  writeSave();
+}
+function mnSpecial(i) {
+  const M = mon; if (!M) return;
+  const a = M.allies[i]; if (!a || a.out || a.sp > 0) return;
+  const foes = [...M.wild.filter(w => !w.out && !w.ko), ...M.foes.filter(f => !f.out)];
+  let tg = null, td = 420; for (const f of foes) { const q = Math.hypot(f.x - a.x, f.y - a.y); if (q < td) { td = q; tg = f; } }
+  if (!tg) { banner(MNB[a.m.sp].n, 'Nothing to hit'); return; }
+  a.sp = 8; mnShoot(a, tg, 2.4); sfx('ult', 0.5); banner(MNB[a.m.sp].n + ' used ' + { plant: 'Vine Lash', fire: 'Flare Burst', water: 'Tidal Splash', storm: 'Thunder Dive', rock: 'Rockslide', shadow: 'Night Shade' }[MNB[a.m.sp].t] + '!', '');
+}
+function mnKey(e) {
+  if (e.code === 'KeyQ' && !e.repeat) mnSpecial(0);
+  else if (!e.repeat && /^Digit[1-6]$/.test(e.code)) mnSpecial(+e.code.slice(5) - 1);
+  else if (e.code === 'KeyE' && !e.repeat) { if (Math.hypot(P.x - hw.trainer.x, P.y - hw.trainer.y) < 160) mnChallenge(); else if (Math.hypot(P.x - hw.camp.x, P.y - hw.camp.y) < 160) { for (const a of mon.allies) { a.out = false; a.m.hp = mnMax(a.m); } banner('Healed', 'Your team is back to full health'); } }
+  else if (e.code === 'Tab') { e.preventDefault(); pause(); mnOpen('team'); }
+}
+function monRender() {
+  const M = mon, now = gt;
+  // camp and trainer
+  { const c = hw.camp; ctx.fillStyle = '#7a5a3a'; ctx.fillRect(c.x - 24, c.y - 10, 48, 10); ctx.fillStyle = '#5fd8ff'; ctx.shadowBlur = 14; ctx.shadowColor = '#5fd8ff'; ctx.beginPath(); ctx.arc(c.x, c.y - 26, 12 + Math.sin(now * 3) * 2, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0; ctx.font = '600 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#bff3ff'; ctx.fillText('Healing spring (E)', c.x, c.y - 48); }
+  { const t = hw.trainer; drawPerson(t.x, t.y - 16 - 6, { skin: '#d8a57e', hair: '#5a3a26', coat: M.A.champ ? '#c2402a' : '#3f6a9a', coatLen: 10, pants: '#2a2f3d', hat: ['cap', M.A.champ ? '#ffd34d' : '#ff5a6e'] }); ctx.font = '600 13px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd34d'; ctx.fillText(M.A.trainer.n + (M.battle ? '' : ' (E to battle)'), t.x, t.y - 70); }
+  const draw = (b) => {
+    const S = MNB[b.m.sp];
+    if (b.ko && !b.out) {
+      // knocked out: tipped over with circling stars and a timer
+      ctx.save(); ctx.translate(b.x, b.y - 4); ctx.rotate(b.face > 0 ? 1.4 : -1.4); drawMon(ctx, b.m.sp, 0, 0, 1.6, b.face, 0, 0.85); ctx.restore();
+      ctx.fillStyle = '#ffd34d'; for (let k = 0; k < 3; k++) { const a2 = now * 3 + k * 2.09; ctx.beginPath(); ctx.arc(b.x + Math.cos(a2) * 20, b.y - 34 + Math.sin(a2) * 6, 3, 0, 6.283); ctx.fill(); }
+      ctx.font = '700 11px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd34d'; ctx.fillText('KO · hook it! ' + Math.ceil(b.ko) + 's', b.x, b.y - 48);
+      if (b.catchP > 0) { ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y - 4, 30, -Math.PI / 2, -Math.PI / 2 + b.catchP * 6.283); ctx.stroke(); }
+      return;
+    }
+    drawMon(ctx, b.m.sp, b.x, b.y - 4, 1.6, b.face, now + (b.m.u || 0), b.out ? Math.max(0, 1 - (b.fade || 0) * 2) * (b.side === 'ally' ? 0.3 : 1) : b.hitT > 0 ? 0.6 : 1);
+    if (b.out && b.side !== 'ally') return;
+    const pct = b.m.hp / mnMax(b.m), w = 44;
+    ctx.fillStyle = 'rgba(13,10,24,0.65)'; ctx.fillRect(b.x - w / 2 - 2, b.y - 50, w + 4, 16);
+    ctx.fillStyle = pct > 0.5 ? '#5ee66b' : pct > 0.25 ? '#ffd34d' : '#ff5a6e'; ctx.fillRect(b.x - w / 2, b.y - 38, w * pct, 3);
+    ctx.font = '600 10px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = b.side === 'ally' ? '#5ee6c1' : b.side === 'foe' ? '#ff8a7a' : ['#c0c8d8', '#9be15d', '#7fb2ff', '#c79bff', '#ffd34d', '#ff7ad9'][MN_RAR.indexOf(S.r)];
+    ctx.fillText(S.n + ' ' + b.m.lv, b.x, b.y - 40);
+    if (b.catchP > 0) { ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y - 4, 30, -Math.PI / 2, -Math.PI / 2 + b.catchP * 6.283); ctx.stroke(); }
+  };
+  for (const w of M.wild) draw(w);
+  for (const f of M.foes) if (!f.out) draw(f);
+  for (const a of M.allies) draw(a);
+  for (const q of M.shots) { ctx.fillStyle = q.c; ctx.shadowBlur = 10; ctx.shadowColor = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.big ? 10 : 6, 0, 6.283); ctx.fill(); } ctx.shadowBlur = 0;
+}
+function monHud() {
+  const M = mon, d = mnSave(), el = $('t-timer');
+  const txt = M.A.n + ' · Hookedex ' + mnCaught() + '/30 · badges ' + d.badges.length + '/6' + (M.battle ? ' · ⚔ ' + M.battle.n : '') + (M.catching ? ' · catching… ' + Math.round(M.catching.catchP * 100) + '%' : '');
+  if (el.textContent !== txt) el.textContent = txt;
+  const t2 = M.allies.map((a, i) => (i + 1) + ' ' + MNB[a.m.sp].n + ' ' + Math.ceil(a.m.hp) + '/' + mnMax(a.m) + (a.out ? ' (fainted)' : a.sp > 0 ? ' · special ' + Math.ceil(a.sp) + 's' : ' · special ready')).join('   ');
+  if ($('w-found').textContent !== t2) $('w-found').textContent = t2;
+}
+// ----- the Hookemon screen: start, team, Hookedex, areas, online -----
+let mnTab = 'areas';
+function mnOpen(tab) { mnTab = tab || mnTab; renderMon(); show('scr-mon'); }
+function renderMon() {
+  const d = mnSave(), body = $('mn-body'); body.textContent = '';
+  if (mon && state === 'paused') { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = '▶ Back to ' + mon.A.n; b.addEventListener('click', mnResume); body.append(b); }
+  $('mn-rec').textContent = 'Hookedex ' + mnCaught() + '/30 · ' + d.badges.length + '/6 badges' + (d.champ ? ' · Champion!' : '');
+  const tabs = $('mn-tabs'); tabs.textContent = '';
+  const list = d.team.length ? [['areas', 'Areas'], ['team', 'Team & box'], ['dex', 'Hookedex'], ['online', 'Trade & battle']] : [['start', 'Choose your first Hookemon']];
+  if (!d.team.length) mnTab = 'start';
+  for (const [k, n] of list) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(mnTab === k)); b.addEventListener('click', () => { mnTab = k; renderMon(); }); tabs.append(b); }
+  const card = (m, extra) => {
+    const S = MNB[m.sp], r = document.createElement('div'); r.className = 'mncard';
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; monPortrait(cv, m.sp, true);
+    const tx = document.createElement('div'); const b = document.createElement('b'); b.textContent = S.n + ' · Lv ' + m.lv; const sm = document.createElement('small'); sm.textContent = MN_TYPES[S.t].n + ' · ' + MN_RAR_N[S.r] + ' · HP ' + Math.ceil(m.hp) + '/' + mnMax(m) + ' · ATK ' + Math.round(mnAtk(m)) + (S.evo ? ' · evolves at ' + S.evo[1] : ''); sm.className = 'rar-' + S.r; tx.append(b, sm);
+    const bt = document.createElement('div'); bt.className = 'row'; bt.style.margin = '0'; if (extra) extra(bt);
+    r.append(cv, tx, bt); return r;
+  };
+  if (mnTab === 'start') {
+    const p = document.createElement('p'); p.textContent = 'Welcome, trainer! Pick your first Hookemon. It will follow you and fight beside you.'; body.append(p);
+    for (const sp of ['sprigling', 'embit', 'puddlet']) body.append(card(mnNew(sp, 5), (bt) => { const x = document.createElement('button'); x.className = 'btn primary'; x.type = 'button'; x.textContent = 'Choose ' + MNB[sp].n; x.addEventListener('click', () => { const m = mnNew(sp, 5); d.team = [m]; d.dex[sp] = 2; d.ms['dex_' + sp] = 1; writeSave(); mnTab = 'areas'; renderMon(); }); bt.append(x); }));
+  } else if (mnTab === 'areas') {
+    MN_AREAS.forEach((A, i) => {
+      const open = A.champ ? d.badges.length >= 6 : i === 0 || d.badges.includes(MN_AREAS[i - 1].id);
+      const r = document.createElement('div'); r.className = 'abrow';
+      const tx = document.createElement('div'); tx.className = 'txt'; const b = document.createElement('b'); b.textContent = (d.badges.includes(A.id) ? '🏅 ' : '') + A.n; const sp = document.createElement('span'); sp.textContent = A.champ ? 'Beat all 6 trainers to face ' + A.trainer.n + '.' : MN_TYPES[A.t].n + ' Hookemon · levels ' + A.lv + '+ · trainer: ' + A.trainer.n; tx.append(b, sp);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = open ? 'Go' : '🔒'; x.disabled = !open; x.addEventListener('click', () => startMon(i));
+      r.append(tx, x); body.append(r);
+    });
+  } else if (mnTab === 'team') {
+    const max = mnTeamMax(), all = d.team.length + d.box.length;
+    // releasing asks for a second click (browser pop-ups are blocked inside the artifact)
+    const relBtn = (m, list, idx) => { const y = document.createElement('button'); y.className = 'btn'; y.type = 'button'; const armed = mnRelArm === m.u; y.textContent = armed ? 'Sure? Release ' + MNB[m.sp].n : 'Release'; if (armed) y.style.background = '#c2402a'; y.disabled = all <= 1; y.title = all <= 1 ? 'You need at least one Hookemon' : ''; y.addEventListener('click', () => { if (mnRelArm !== m.u) { mnRelArm = m.u; renderMon(); return; } mnRelArm = 0; list.splice(idx, 1); if (mon) mon.allies = mon.allies.filter(a => a.m !== m); if (!d.team.length && d.box.length) d.team.push(d.box.shift()); writeSave(); notice(MNB[m.sp].n + ' was released.'); renderMon(); }); return y; };
+    const h = document.createElement('h3'); h.textContent = 'Team (' + d.team.length + '/' + max + ')'; body.append(h);
+    d.team.forEach((m, i) => body.append(card(m, (bt) => { if (d.team.length > 1) { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = 'To box'; x.addEventListener('click', () => { d.box.push(d.team.splice(i, 1)[0]); writeSave(); renderMon(); }); bt.append(x); } bt.append(relBtn(m, d.team, i)); })));
+    if (d.slots < MN_SLOT_COST.length) { const cost = MN_SLOT_COST[d.slots], hx = hxSave(), sb = document.createElement('button'); sb.className = 'btn primary'; sb.type = 'button'; sb.textContent = 'Buy team slot ' + (max + 1) + ' · ' + cost + ' Ultra Tokens (you have ' + (hx.ultra || 0) + ')'; sb.disabled = (hx.ultra || 0) < cost; sb.addEventListener('click', () => { const hx2 = hxSave(); if ((hx2.ultra || 0) < cost) return; hx2.ultra -= cost; d.slots++; writeSave(); sfx('win'); notice('Your team can now hold ' + mnTeamMax() + ' Hookemon.'); renderMon(); }); body.append(sb); }
+    else { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'All team slots bought.'; body.append(p); }
+    const h2 = document.createElement('h3'); h2.textContent = 'Box (' + d.box.length + ')'; body.append(h2);
+    d.box.slice(0, 120).forEach((m, i) => body.append(card(m, (bt) => { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = d.team.length < max ? 'To team' : 'Swap with #' + max; x.addEventListener('click', () => { const mm = d.box.splice(i, 1)[0]; if (d.team.length >= max) d.box.push(d.team.pop()); d.team.push(mm); writeSave(); renderMon(); }); bt.append(x, relBtn(m, d.box, i)); })));
+  } else if (mnTab === 'dex') {
+    const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Rewards: tokens for every new Hookemon (more for rarer ones), and an Ultra Token at 10, 20 and 30 caught.'; body.append(p);
+    const grid = document.createElement('div'); grid.className = 'mngrid';
+    for (const S of MN) { const st = d.dex[S.id] || 0, c2 = document.createElement('div'); c2.className = 'cell'; const cv = document.createElement('canvas'); cv.width = 144; cv.height = 144; monPortrait(cv, S.id, st === 2); const n = document.createElement('b'); n.textContent = st ? S.n : '???'; const r2 = document.createElement('span'); r2.className = 'rar-' + S.r; r2.textContent = MN_RAR_N[S.r] + (st === 2 ? ' ✓' : st === 1 ? ' · seen' : ''); c2.append(cv, n, r2); grid.append(c2); }
+    body.append(grid);
+  } else if (mnTab === 'online') mnRenderOnline(body);
+}
+// ----- trading and battling friends -----
+let mnRelArm = 0, mnOffer = null, mnLastTrade = null, mnTradeDone = '', mnBattleSeen = '', mnRoomSig = '';
+function mnPresence(pr) {
+  const d = mnSave();
+  pr.mo = { offer: mnOffer ? { sp: mnOffer.sp, lv: mnOffer.lv, u: mnOffer.u } : null, ok: mnOffer && mnOffer.ok ? 1 : 0, ready: mnOffer && mnOffer.battle ? mnOffer.battle : 0, team: d.team.map(m => [m.sp, m.lv]), tr: mnLastTrade };
+}
+function mnPartner() { for (const p of peerState.values()) if (p.raw && p.raw.mo) return p; return null; }
+function mnRenderOnline(body) {
+  const inRoom = teamKind === 'mon', d = mnSave();
+  if (!inRoom) {
+    const p = document.createElement('p'); p.textContent = !roomApi ? 'Trading and battling need an online connection.' : 'Open a room and share the code, or join a friend\'s room.'; body.append(p);
+    if (!roomApi) return;
+    const r = document.createElement('div'); r.className = 'row';
+    const host = document.createElement('button'); host.className = 'btn primary'; host.type = 'button'; host.textContent = 'Open a room'; host.addEventListener('click', async () => { try { await joinRoom('mon', newCode()); renderMon(); } catch (e) { team = null; notice('Could not open a room.'); } });
+    const inp = document.createElement('input'); inp.className = 'adm-in'; inp.placeholder = 'Room code'; inp.maxLength = 6;
+    const join = document.createElement('button'); join.className = 'btn'; join.type = 'button'; join.textContent = 'Join'; join.addEventListener('click', async () => { const code = readCode(inp); if (code.length < 4) return; try { await joinRoom('mon', code); renderMon(); } catch (e) { team = null; notice(joinErr(e, 'Could not join that room.')); } });
+    r.append(host, inp, join); body.append(r); return;
+  }
+  const pa = mnPartner(), mo = pa && pa.raw.mo;
+  const info = document.createElement('p'); info.textContent = 'Room code: ' + teamCode + ' · ' + (pa ? 'with ' + (pa.n || 'a friend') : 'waiting for a friend to join…'); body.append(info);
+  // trade
+  const h = document.createElement('h3'); h.textContent = 'Trade'; body.append(h);
+  const sel = document.createElement('select'); sel.className = 'adm-in wide'; const all = [...d.team.map((m, i) => ['t' + i, m]), ...d.box.map((m, i) => ['b' + i, m])];
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Pick a Hookemon to offer'; sel.append(o0);
+  for (const [k, m] of all) { const o = document.createElement('option'); o.value = k; o.textContent = MNB[m.sp].n + ' Lv ' + m.lv + ' (' + MN_RAR_N[MNB[m.sp].r] + ')'; if (mnOffer && mnOffer.u === m.u) o.selected = true; sel.append(o); }
+  sel.addEventListener('change', () => { const f = all.find(q => q[0] === sel.value); mnOffer = f ? { sp: f[1].sp, lv: f[1].lv, u: f[1].u, ok: false } : null; presenceClock = 0; renderMon(); });
+  body.append(sel);
+  const their = document.createElement('p'); their.textContent = 'Their offer: ' + (mo && mo.offer && MNB[mo.offer.sp] ? MNB[mo.offer.sp].n + ' Lv ' + clampInt(mo.offer.lv, 1, 60) + (mo.ok ? ' · they accepted' : '') : 'nothing yet'); body.append(their);
+  const acc = document.createElement('button'); acc.className = 'btn'; acc.type = 'button'; acc.textContent = mnOffer && mnOffer.ok ? 'Accepted (waiting)' : 'Accept trade'; acc.disabled = !mnOffer || !(mo && mo.offer); acc.addEventListener('click', () => { if (mnOffer) { mnOffer.ok = true; mnOffer.their = mo.offer.u; presenceClock = 0; renderMon(); } }); body.append(acc);
+  // battle
+  const h2 = document.createElement('h3'); h2.textContent = 'Battle'; body.append(h2);
+  const p2 = document.createElement('p'); p2.className = 'note'; p2.textContent = 'Your team vs theirs. The battle plays out on its own, the same on both screens.'; body.append(p2);
+  const bb = document.createElement('button'); bb.className = 'btn primary'; bb.type = 'button'; bb.textContent = mnOffer && mnOffer.battle ? 'Ready! Waiting for them…' : 'Ready to battle'; bb.disabled = !pa; bb.addEventListener('click', () => { mnOffer = Object.assign(mnOffer || {}, { battle: Date.now() % 1e9 }); presenceClock = 0; renderMon(); }); body.append(bb);
+  const cv = document.createElement('canvas'); cv.id = 'mn-bcv'; cv.width = 720; cv.height = 240; cv.style.width = '100%'; cv.style.borderRadius = '12px'; cv.style.background = 'linear-gradient(#2a2350, #120f24)'; cv.hidden = !mnBattleView; body.append(cv);
+}
+function mnRoomTick() {
+  if (teamKind !== 'mon') return;
+  const pa = mnPartner(), mo = pa && pa.raw.mo, d = mnSave();
+  // a trade goes through once both have accepted each other's current offer
+  // the friend may already have finished their half: their last trade then stands in for their offer
+  const tr = mo && Array.isArray(mo.tr) ? mo.tr : null, theyDid = !!(tr && mnOffer && tr[0] === mnOffer.their && tr[1] === mnOffer.u);
+  const theirs = mo && mo.offer ? mo.offer : theyDid ? { sp: tr[2], lv: tr[3], u: tr[0] } : null;
+  if (mnOffer && mnOffer.ok && mo && (mo.ok || theyDid) && theirs && MNB[theirs.sp] && theirs.u === mnOffer.their) {
+    const key = [myPeerId, mnOffer.u, pa.id, theirs.u].join(':');
+    if (mnTradeDone !== key) {
+      mnTradeDone = key;
+      const idxT = d.team.findIndex(m => m.u === mnOffer.u), idxB = d.box.findIndex(m => m.u === mnOffer.u);
+      if (idxT >= 0 || idxB >= 0) {
+        const gone = idxT >= 0 ? d.team.splice(idxT, 1)[0] : d.box.splice(idxB, 1)[0];
+        const got = mnNew(theirs.sp, clampInt(theirs.lv, 1, 60)); mnLastTrade = [gone.u, theirs.u, gone.sp, gone.lv];
+        if (idxT >= 0) d.team.splice(idxT, 0, got); else d.box.push(got);
+        const isNew = d.dex[got.sp] !== 2; d.dex[got.sp] = 2; if (isNew) mnDexReward(got.sp);
+        writeSave(); sfx('win'); notice('Traded ' + MNB[gone.sp].n + ' for ' + MNB[got.sp].n + '!');
+      }
+      mnOffer = null; presenceClock = 0;
+    }
+  }
+  // a battle starts when both are ready
+  if (mnOffer && mnOffer.battle && mo && mo.ready && Array.isArray(mo.team)) {
+    const key = [Math.min(mnOffer.battle, mo.ready), Math.max(mnOffer.battle, mo.ready)].join(':');
+    if (mnBattleSeen !== key) { mnBattleSeen = key; const seed = (mnOffer.battle ^ mo.ready) >>> 0, theirs = mo.team.filter(q => Array.isArray(q) && MNB[q[0]]).slice(0, 6).map(q => ({ sp: q[0], lv: clampInt(q[1], 1, 60) })); mnRunBattle(d.team.map(m => ({ sp: m.sp, lv: m.lv })), theirs, seed, myPeerId < pa.id); presenceClock = 0; }
+  }
+  const sig = JSON.stringify([mo, peerState.size, teamCode]);
+  if (current === 'scr-mon' && mnTab === 'online' && !mnBattleView && sig !== mnRoomSig) { mnRoomSig = sig; renderMon(); }
+}
+let mnBattleView = null;
+function mnRunBattle(mine, theirs, seed, iAmA) {
+  // a deterministic auto-battle: both screens order the teams the same way (A vs B) and use the same seed
+  const A = iAmA ? mine : theirs, B = iAmA ? theirs : mine, r = mulberry(seed || 1);
+  const mk = (q) => ({ sp: q.sp, lv: q.lv, hp: mnMax(q), max: mnMax(q), atk: mnAtk(q) });
+  const sides = [A.map(mk), B.map(mk)], log = [];
+  let turn = 0, guard = 0;
+  while (sides[0].some(m => m.hp > 0) && sides[1].some(m => m.hp > 0) && guard++ < 400) {
+    const at = sides[turn].find(m => m.hp > 0), df = sides[1 - turn].find(m => m.hp > 0);
+    const special = r() < 0.2, dmg = at.atk * mnMult(MNB[at.sp].t, MNB[df.sp].t) * (special ? 2 : 1) * (0.85 + r() * 0.3);
+    df.hp = Math.max(0, df.hp - dmg); log.push([turn, sides[turn].indexOf(at), sides[1 - turn].indexOf(df), Math.round(dmg), special]); turn = 1 - turn;
+  }
+  const winA = sides[0].some(m => m.hp > 0), iWon = winA === iAmA;
+  mnBattleView = { A: A.map(mk), B: B.map(mk), log, i: 0, t: 0, iAmA, iWon, done: false };
+  if (current !== 'scr-mon') { mnTab = 'online'; mnOpen('online'); } else renderMon();
+  const cv = $('mn-bcv'); if (cv) cv.hidden = false;
+  const step = () => {
+    const V = mnBattleView, cv2 = $('mn-bcv'); if (!V || !cv2) return;
+    if (V.i < V.log.length) { const [side, ai, di, dmg, sp] = V.log[V.i++]; const df = (side ? V.A : V.B)[di]; df.hp = Math.max(0, df.hp - dmg); V.last = { side, ai, di, dmg, sp }; }
+    const g = cv2.getContext('2d'); g.clearRect(0, 0, 720, 240);
+    [V.A, V.B].forEach((team, s) => team.forEach((m, k) => { const x = s ? 520 + k * 70 : 60 + k * 70, y = 150; drawMon(g, m.sp, x, y, 1.6, s ? -1 : 1, performance.now() / 1000 + k, m.hp > 0 ? 1 : 0.25); g.fillStyle = '#333'; g.fillRect(x - 25, y - 62, 50, 6); g.fillStyle = m.hp / m.max > 0.3 ? '#5ee66b' : '#ff5a6e'; g.fillRect(x - 25, y - 62, 50 * m.hp / m.max, 6); }));
+    g.font = '700 18px "Chakra Petch", sans-serif'; g.textAlign = 'center'; g.fillStyle = '#f3ecdf';
+    g.fillText((V.iAmA ? 'You' : 'Friend') + '  vs  ' + (V.iAmA ? 'Friend' : 'You'), 360, 30);
+    if (V.last) { g.font = '600 14px "Chakra Petch", sans-serif'; g.fillStyle = V.last.sp ? '#ffd34d' : '#c0c8d8'; g.fillText((V.last.sp ? 'Special! ' : '') + V.last.dmg + ' damage', 360, 60); }
+    if (V.i >= V.log.length) { if (!V.done) { V.done = true; sfx(V.iWon ? 'win' : 'lose'); if (V.iWon) addTokens(20, P.x, P.y); writeSave(); } g.font = '800 26px "Chakra Petch", sans-serif'; g.fillStyle = V.iWon ? '#5ee66b' : '#ff5a6e'; g.fillText(V.iWon ? 'You win! +20 tokens' : 'You lost this time', 360, 120); setTimeout(() => { if (mnBattleView === V) mnBattleView = null; if (mnOffer) mnOffer.battle = 0; presenceClock = 0; if (current === 'scr-mon' && mnTab === 'online') renderMon(); }, 4000); return; }
+    setTimeout(step, 600);
+  };
+  step();
+}
+$('m-mon').addEventListener('click', () => mnOpen(mnSave().team.length ? 'areas' : 'start'));
+function mnResume() {
+  // the team may have changed in the menu: rebuild who follows you
+  const d = mnSave(), keep = mon.allies.filter(a => d.team.includes(a.m));
+  mon.allies = d.team.map(m => keep.find(a => a.m === m) || mnBody(m, 'ally'));
+  resume();
+}
+$('b-mn-back').addEventListener('click', () => { if (mon) toMenu(); else { if (teamKind === 'mon') leaveTeam(); show('scr-menu'); } });
+
 // =================================================================
 // ---------- Achievements and skins ----------
 // =================================================================
@@ -13242,14 +13795,14 @@ function renderSkins() {
   const s = achState(), owned = SKINS.filter(k => ownsSkin(k.id)).length;
   $('l-count').textContent = 'You own ' + owned + ' of ' + SKINS.length + ' skins. Earn them with gold medals in Time Trials. Tap one to preview it.';
   const grid = $('l-items'); grid.textContent = '';
-  const list = [...(ownsSkin('admin') ? [ADMIN_SKIN] : []), PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, PAL_BY.megachamp, PAL_BY.neonraider, ...PALETTES.filter(p => p.race), ...SKINS];
+  const list = [...(ownsSkin('admin') ? [ADMIN_SKIN] : []), PAL_BY.stormbreaker, PAL_BY.frostbite, PAL_BY.tidecaller, PAL_BY.emberforged, PAL_BY.spireheart, PAL_BY.deepdiver, PAL_BY.duelist, PAL_BY.builder, PAL_BY.survivor, PAL_BY.phantom, PAL_BY.megachamp, PAL_BY.neonraider, PAL_BY.tamer, ...PALETTES.filter(p => p.race), ...SKINS];
   for (const k of list) {
-    const need = k === ADMIN_SKIN || k.story || k.race || k.dive || k.duel || k.bld || k.surv || k.heist || k.mega ? 0 : SKIN_GOLDS(k.id), own = ownsSkin(k.id), hidden = false;
+    const need = k === ADMIN_SKIN || k.story || k.race || k.dive || k.duel || k.bld || k.surv || k.heist || k.mega || k.mon ? 0 : SKIN_GOLDS(k.id), own = ownsSkin(k.id), hidden = false;
     const eq = skinEq(k.id), wearing = own && Object.keys(eq).every(c => save.eq[c] === eq[c]);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.style.borderLeftColor = k.cols[0];
     const t = document.createElement('b'); t.textContent = hidden && !own ? 'Secret skin' : k.n;
     const sm = document.createElement('small'); sm.style.color = own ? 'var(--mint)' : 'var(--dim)';
-    sm.textContent = own ? (wearing ? 'Wearing' : 'Wear set') : k.story ? 'Unlock: finish Chapter ' + k.story + ' of Story Mode' : k.dive ? 'Unlock: beat level 10 of Treasure Dive' : k.duel ? 'Unlock: win 10 duels in Duel Arena' : k.bld ? 'Unlock: beat 5 different custom levels in the Level Builder' : k.surv ? 'Unlock: beat wave 20 in Survival Waves' : k.heist ? 'Unlock: get all 24 stars in Heist' : k.mega ? 'Unlock: buy it in the Mega PvP Ultra Shop' : k.race ? 'Unlock: win a Hook Racing race on ' + ((HR_TRACKS.find(t => t.id === k.race) || {}).n || 'its track') : 'Unlock: ' + need + ' gold medals';
+    sm.textContent = own ? (wearing ? 'Wearing' : 'Wear set') : k.story ? 'Unlock: finish Chapter ' + k.story + ' of Story Mode' : k.dive ? 'Unlock: beat level 10 of Treasure Dive' : k.duel ? 'Unlock: win 10 duels in Duel Arena' : k.bld ? 'Unlock: beat 5 different custom levels in the Level Builder' : k.surv ? 'Unlock: beat wave 20 in Survival Waves' : k.heist ? 'Unlock: get all 24 stars in Heist' : k.mega ? 'Unlock: buy it in the Mega PvP Ultra Shop' : k.mon ? 'Unlock: beat the Hookemon Champion' : k.race ? 'Unlock: win a Hook Racing race on ' + ((HR_TRACKS.find(t => t.id === k.race) || {}).n || 'its track') : 'Unlock: ' + need + ' gold medals';
     const strip = document.createElement('span'); strip.className = 'strip'; strip.style.background = 'linear-gradient(90deg, ' + k.cols.join(', ') + ')';
     b.append(t, sm, strip);
     b.setAttribute('aria-pressed', String(wearing));
@@ -13873,6 +14426,15 @@ function giveGrit() {
   const g = gs(); g.atk = 1; g.arena = 1; g.sec.drill = 1; g.sec.relic = 1; g.sec.code = 1;
   for (const [k] of GSTATS) g.up[k] = 15;
 }
+function admGiveMon(sp) {
+  // admin gifts start at level 1: they have to be leveled up like any other
+  const d = mnSave(), m = mnNew(sp, 1); if (d.team.length < mnTeamMax()) d.team.push(m); else d.box.push(m); d.dex[sp] = 2;
+  if (mon && d.team.includes(m)) mon.allies.push(mnBody(m, 'ally'));
+  admDone(MNB[sp].n + ' (level ' + m.lv + ') joined your Hookemon ' + (d.team.includes(m) ? 'team' : 'box') + '.');
+}
+$('b-adm-fin').addEventListener('click', () => admGiveMon('fin'));
+for (const sp of MN) { const o = document.createElement('option'); o.value = sp.id; o.textContent = sp.n + ' (' + MN_RAR_N[sp.r] + ')'; $('adm-mon').append(o); }
+$('b-adm-mon').addEventListener('click', () => { const sp = $('adm-mon').value; if (MNB[sp]) admGiveMon(sp); });
 $('b-adm-ugmaps').addEventListener('click', () => { const d = ugSave(); d.matches = Math.max(d.matches, Math.max(...UG_MAPS.map(m => m.need))); admDone('All Ultimate Hook-Grapple maps are unlocked: ' + UG_MAPS.map(m => m.n).join(', ') + '.'); });
 $('b-adm-uadd').addEventListener('click', () => { const d = hxSave(); d.ultra = Math.min(999999, d.ultra + clampInt($('adm-ultra').value, 0, 999999)); admDone('Ultra Tokens: ' + d.ultra); });
 const pearlIn = () => clampInt($('adm-pearl').value, 0, 9999999);
@@ -13900,7 +14462,7 @@ $('b-adm-tower').addEventListener('click', () => goTower($('adm-m').value));
 $('b-adm-summit').addEventListener('click', () => goTower(TOP_M));
 
 // ---------- loop ----------
-let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0, pzLobbyT = 0, ugLobbyT = 0;
+let last = performance.now(), acc = 0, storyLobbyT = 0, diveLobbyT = 0, bldRoomT = 0, svLobbyT = 0, hxLobbyT = 0, pzLobbyT = 0, ugLobbyT = 0, mnRoomT = 0;
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   st = sharedTime();
@@ -13908,6 +14470,7 @@ function frame(ts) {
   touchTick(dt);
   admTick(dt);
   syncPeers(dt);
+  if (teamKind === 'mon') { mnRoomT -= dt; if (mnRoomT <= 0) { mnRoomT = 0.4; mnRoomTick(); } }
   if (teamKind === 'ug') { ugLobbyT -= dt; if (ugLobbyT <= 0) { ugLobbyT = 0.3; ugLobbyTick(); } }
   if (teamKind === 'puzzle') { pzLobbyT -= dt; if (pzLobbyT <= 0) { pzLobbyT = 0.3; pzLobbyTick(); } }
   if (teamKind === 'heist') { hxLobbyT -= dt; if (hxLobbyT <= 0) { hxLobbyT = 0.3; hxLobbyTick(); } }
@@ -13915,7 +14478,7 @@ function frame(ts) {
   if (teamKind === 'build') { bldRoomT -= dt; if (bldRoomT <= 0) { bldRoomT = 0.2; bldRoomTick(); } }
   if (teamKind === 'dive') { diveLobbyT -= dt; if (diveLobbyT <= 0) { diveLobbyT = 0.3; diveLobbyTick(); } }
   if (teamKind === 'story') { storyLobbyT -= dt; if (storyLobbyT <= 0) { storyLobbyT = 0.3; storyLobbyTick(); } }
-  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
+  if ((mode === 'world' || mode === 'pvp' || mode === 'trial' || mode === 'story' || mode === 'train' || mode === 'dive' || mode === 'edit' || mode === 'build' || mode === 'surv' || mode === 'heist' || mode === 'puzzle' || mode === 'party' || mode === 'mon') && hw) { worldFrame(dt); requestAnimationFrame(frame); return; }
   const camX = (W - viewW()) / 2;
   mouse.wx = camX + mouse.sx / scale; mouse.wy = camY + mouse.sy / scale;
   if (state === 'play') {
