@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}body{margin:0}</style>
+<script src="net.js"></script>
 </head>
 <body>
 <title>Hookspire</title>
@@ -2465,10 +2466,33 @@ let roomApi; // undefined while loading, null when this view can't connect
 let team = null, teamCode = '', teamKind = '';
 const peerState = new Map();
 (async () => {
-  try { roomApi = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('room') : null; }
+  try { roomApi = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('room') : window.HSNet ? p2pRooms(window.HSNet) : null; }
   catch (e) { roomApi = null; }
   refreshCoopScreen(); refreshRaceScreen();
 })();
+// Outside Claude (the GitHub page), rooms are peer-to-peer: net.js (Trystero) finds the other players
+// through public relays, then presence goes straight between browsers. Same shape as Claude's room API.
+function p2pRooms(lib) {
+  return { join: async (name) => {
+    const room = lib.joinRoom(Object.assign({ appId: 'hookspire-grapple-game', identity: 'none', password: name }, window.HSNET_RELAYS ? { relayConfig: { urls: window.HSNET_RELAYS } } : {}), name);
+    const act = room.makeAction('pr'), others = new Map();
+    let me = 'p' + Math.random().toString(36).slice(2, 10), mine = {}, mineAt = Date.now(), closed = false;
+    try { const self = await Promise.race([room.getSelf(), new Promise((_, no) => setTimeout(no, 8000))]); if (self && self.peerId) me = self.peerId; } catch (e) {}
+    act.onMessage((data, ctx) => { if (!closed && data && typeof data === 'object') others.set(ctx.peerId, { presence: data, updatedAt: Date.now() }); });
+    room.onPeerJoin((ctx) => { act.send(mine, { target: ctx.peerId }).catch(() => {}); });
+    room.onPeerLeave((ctx) => { others.delete(ctx.peerId); });
+    return {
+      peers: () => {
+        const now = Date.now(), out = [{ peer: me, sameTab: true, presence: mine, updatedAt: mineAt }];
+        for (const [id, v] of others) { if (now - v.updatedAt > 15000) { others.delete(id); continue; } out.push({ peer: id, presence: v.presence, updatedAt: v.updatedAt }); }
+        return out;
+      },
+      presence: async (pr) => { mine = pr; mineAt = Date.now(); if (!closed) await act.send(pr).catch(() => {}); },
+      leave: async () => { closed = true; others.clear(); try { await room.leave(); } catch (e) {} },
+      onPeers: () => {},
+    };
+  } };
+}
 const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
 function newCode() { let s = ''; for (let i = 0; i < 5; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return s; }
 async function joinRoom(kind, code) {
